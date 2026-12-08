@@ -3,125 +3,113 @@ import type { Conversation } from './types';
 export const initialConversations: Conversation[] = [
   {
     id: 'billing-issue',
-    name: 'Alex from Support',
-    title: 'Billing Issue #4821',
+    name: '客服 小林',
+    title: '账单问题 #4821',
     status: 'online',
     unread: 2,
-    initials: 'AS',
+    initials: '林',
     messages: [
       {
         id: 'billing-1',
         sender: 'contact',
-        author: 'Alex',
-        text: "Hi there! I can see you were charged twice for the Pro plan this month. I've already initiated a refund for the duplicate charge.",
+        author: '小林',
+        text: '你好！我看到你这个月的专业版被扣了两次费用，重复扣的那笔我已经提交退款了。',
         timestamp: '10:02'
       },
       {
         id: 'billing-2',
         sender: 'user',
-        author: 'You',
-        text: 'Thanks for catching that. How long will the refund take to process?',
+        author: '我',
+        text: '谢谢帮我发现。退款大概多久能到账？',
         timestamp: '10:05'
       },
       {
         id: 'billing-3',
         sender: 'contact',
-        author: 'Alex',
-        text: 'Typically 3-5 business days depending on your bank. You should see a pending credit within 24 hours though. Is there anything else I can help with?',
+        author: '小林',
+        text: '一般 3 到 5 个工作日，具体看开户行。24 小时内你应该就能看到一笔待入账的金额。还有其他需要帮忙的吗？',
         timestamp: '10:08'
       }
     ],
-    quickReplies: [
-      "That's perfect, thank you!",
-      'Can I get a receipt for the refund?',
-      'I also have a question about upgrading.'
-    ],
+    quickReplies: ['好的，谢谢！', '能给我一份退款凭证吗？', '我还想问一下升级套餐的事。'],
     autoReplies: [
-      "You're welcome! I've also applied a 10% discount on your next billing cycle as an apology for the inconvenience.",
-      'Absolutely — I just emailed the refund confirmation to your registered address.',
-      "Of course! I'd be happy to walk you through the available plans."
+      '不客气！为表歉意，我还给下个账期打了 9 折。',
+      '当然可以，退款确认单已经发到你注册邮箱了。',
+      '没问题，我可以把现有套餐逐个给你讲一下。'
     ]
   },
   {
     id: 'api-integration',
-    name: 'Priya from Engineering',
-    title: 'API Integration Help',
+    name: '技术 小周',
+    title: '接口对接咨询',
     status: 'online',
     unread: 0,
-    initials: 'PE',
+    initials: '周',
     messages: [
       {
         id: 'api-1',
         sender: 'user',
-        author: 'You',
-        text: "I'm getting a 429 rate limit error when calling the /api/products endpoint. We're only making about 50 requests per minute.",
+        author: '我',
+        text: '调用 /api/products 的时候一直报 429 限流，我们每分钟才 50 个请求。',
         timestamp: '09:15'
       },
       {
         id: 'api-2',
         sender: 'contact',
-        author: 'Priya',
-        text: "I checked your API key — it's on the Starter tier which has a 30 req/min limit. You'll need the Growth plan for 200 req/min. Would you like me to upgrade it?",
+        author: '小周',
+        text: '我查了你的密钥，现在是最低档，限制是每分钟 30 次。要每分钟 200 次得升级套餐，需要我帮你升吗？',
         timestamp: '09:18'
       },
       {
         id: 'api-3',
         sender: 'user',
-        author: 'You',
-        text: 'Yes please. Also, is there a way to implement retry logic that respects the Retry-After header?',
+        author: '我',
+        text: '麻烦帮我升一下。另外重试逻辑能识别 Retry-After 响应头吗？',
         timestamp: '09:22'
       },
       {
         id: 'api-4',
         sender: 'contact',
-        author: 'Priya',
-        text: "Great question — our SDK handles this automatically if you enable `autoRetry: true` in the config. I'll send you a code snippet.",
+        author: '小周',
+        text: '可以的，配置里打开 autoRetry 就会自动按 Retry-After 退避。我把示例代码发你。',
         timestamp: '09:25'
       }
     ],
-    quickReplies: [
-      'That would be very helpful.',
-      'Can you also share the rate limit docs?',
-      "We're also seeing timeouts on the webhook endpoint."
-    ],
+    quickReplies: ['那太好了。', '能顺便发下限流说明吗？', '我们的回调地址偶尔也会超时。'],
     autoReplies: [
-      "Here's the code snippet — just add `autoRetry: true` and `maxRetries: 3` to your client config.",
-      "Sure! I've shared the rate limiting guide in your inbox. It covers burst limits too.",
-      "Let me check the webhook logs for your account. Can you share the endpoint URL you're using?"
+      '示例代码在这里：客户端配置加了 autoRetry 和 maxRetries 就够了。',
+      '已经发到你邮箱了，里面也写了突发流量的处理办法。',
+      '我看一下回调日志，麻烦把你用的回调地址发我。'
     ]
   },
   {
     id: 'account-access',
-    name: 'Jordan from Security',
-    title: 'Account Access Request',
+    name: '安全 小陈',
+    title: '账号访问申请',
     status: 'offline',
     unread: 1,
-    initials: 'JS',
+    initials: '陈',
     messages: [
       {
         id: 'access-1',
         sender: 'contact',
-        author: 'Jordan',
-        text: "We noticed a login attempt from an unrecognized device in São Paulo. Was this you? We've temporarily locked the session as a precaution.",
-        timestamp: 'Yesterday'
+        author: '小陈',
+        text: '我们发现有一次来自陌生设备的登录尝试。是你本人操作吗？为保险起见，这个会话我先锁了。',
+        timestamp: '昨天'
       },
       {
         id: 'access-2',
         sender: 'user',
-        author: 'You',
-        text: "No, that wasn't me. I'm based in New York. Can you revoke that session and enable 2FA on my account?",
-        timestamp: 'Yesterday'
+        author: '我',
+        text: '不是我。麻烦把这个会话注销，并给我的账号开启两步验证。',
+        timestamp: '昨天'
       }
     ],
-    quickReplies: [
-      'Can I also see a list of all active sessions?',
-      'Please reset my password as well.',
-      'Has any data been accessed from that session?'
-    ],
+    quickReplies: ['能看一下当前所有登录会话吗？', '顺便帮我重置密码。', '那个会话有读到数据吗？'],
     autoReplies: [
-      "I've revoked all sessions except your current one and enabled 2FA. You'll get an email with the setup QR code.",
-      "Done — you'll receive a password reset link shortly. Make sure to use a unique password.",
-      'No data was accessed — the session was blocked before any API calls were made. Your account is secure.'
+      '除当前会话外的登录都已注销，两步验证也开好了，设置二维码会发到你邮箱。',
+      '已经处理，重置链接马上发出，建议换一个没有用过的密码。',
+      '没有读到数据，会话在调用接口前就被拦住了，账号是安全的。'
     ]
   }
 ];

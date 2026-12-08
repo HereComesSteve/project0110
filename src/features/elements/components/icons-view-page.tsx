@@ -18,7 +18,7 @@ export default function IconsViewPage() {
 
   return (
     <PageContainer
-      pageTitle='Icons'
+      pageTitle='图标'
       pageHeaderAction={
         <Link
           href={TABLER_ICONS_URL}
@@ -27,13 +27,13 @@ export default function IconsViewPage() {
           className={buttonVariants({ variant: 'outline' })}
         >
           <Icons.externalLink className='mr-2 h-4 w-4' />
-          <span className='hidden sm:inline'>Browse</span> Tabler Icons
+          <span className='hidden sm:inline'>浏览</span> Tabler 图标
         </Link>
       }
     >
       <div className='space-y-4'>
         <Input
-          placeholder='Search icons...'
+          placeholder='搜索图标…'
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className='max-w-sm'

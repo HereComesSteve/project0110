@@ -22,9 +22,9 @@ import { userSchema, type UserFormValues } from '../schemas/user';
 import { ROLE_OPTIONS } from './users-table/options';
 
 const STATUS_OPTIONS = [
-  { value: 'Active', label: 'Active' },
-  { value: 'Inactive', label: 'Inactive' },
-  { value: 'Invited', label: 'Invited' }
+  { value: '在职', label: '在职' },
+  { value: '停用', label: '停用' },
+  { value: '待邀请', label: '待邀请' }
 ];
 
 interface UserFormSheetProps {
@@ -40,21 +40,21 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
   const createMutation = useMutation({
     ...userMutations.create(),
     onSuccess: () => {
-      toast.success('User created');
+      toast.success('用户已创建');
       onOpenChange(false);
       form.reset();
     },
-    onError: () => toast.error("Couldn't create user. Try again."),
+    onError: () => toast.error('创建用户失败，请重试。'),
     onSettled: () => queryClient.invalidateQueries({ queryKey: userQueries.all() })
   });
 
   const updateMutation = useMutation({
     ...userMutations.update(),
     onSuccess: () => {
-      toast.success('User updated');
+      toast.success('用户已更新');
       onOpenChange(false);
     },
-    onError: () => toast.error("Couldn't update user. Try again."),
+    onError: () => toast.error('更新用户失败，请重试。'),
     onSettled: () => queryClient.invalidateQueries({ queryKey: userQueries.all() })
   });
 
@@ -65,7 +65,7 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
       email: user?.email ?? '',
       phone: user?.phone ?? '',
       role: user?.role ?? '',
-      status: user?.status ?? 'Active'
+      status: user?.status ?? '在职'
     } as UserFormValues,
     validators: {
       onSubmit: userSchema
@@ -85,11 +85,11 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className='flex flex-col'>
         <SheetHeader>
-          <SheetTitle>{isEdit ? 'Edit User' : 'New User'}</SheetTitle>
+          <SheetTitle>{isEdit ? '编辑用户' : '新增用户'}</SheetTitle>
           <SheetDescription>
             {isEdit
-              ? 'Update the user details below.'
-              : 'Fill in the details to create a new user.'}
+              ? '在下方修改用户信息。'
+              : '填写下面的信息以创建新用户。'}
           </SheetDescription>
         </SheetHeader>
 
@@ -107,13 +107,13 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                 <form.AppField
                   name='first_name'
                   children={(field) => (
-                    <field.TextField label='First Name' required placeholder='John' />
+                    <field.TextField label='名' required placeholder='三' />
                   )}
                 />
                 <form.AppField
                   name='last_name'
                   children={(field) => (
-                    <field.TextField label='Last Name' required placeholder='Doe' />
+                    <field.TextField label='姓' required placeholder='张' />
                   )}
                 />
               </div>
@@ -122,10 +122,10 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                 name='email'
                 children={(field) => (
                   <field.TextField
-                    label='Email'
+                    label='邮箱'
                     required
                     type='email'
-                    placeholder='john@example.com'
+                    placeholder='zhangsan@example.com'
                   />
                 )}
               />
@@ -133,7 +133,7 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
               <form.AppField
                 name='phone'
                 children={(field) => (
-                  <field.TextField label='Phone' required type='tel' placeholder='(555) 123-4567' />
+                  <field.TextField label='手机号' required type='tel' placeholder='138 0000 0000' />
                 )}
               />
 
@@ -141,10 +141,10 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                 name='role'
                 children={(field) => (
                   <field.SelectField
-                    label='Role'
+                    label='角色'
                     required
                     options={ROLE_OPTIONS}
-                    placeholder='Select role'
+                    placeholder='请选择角色'
                   />
                 )}
               />
@@ -153,10 +153,10 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                 name='status'
                 children={(field) => (
                   <field.SelectField
-                    label='Status'
+                    label='状态'
                     required
                     options={STATUS_OPTIONS}
-                    placeholder='Select status'
+                    placeholder='请选择状态'
                   />
                 )}
               />
@@ -166,10 +166,10 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
 
         <SheetFooter>
           <Button type='button' variant='outline' onClick={() => onOpenChange(false)}>
-            Cancel
+            取消
           </Button>
           <LoadingButton loading={isPending} type='submit' form='user-form-sheet'>
-            {isEdit ? 'Update User' : 'Create User'}
+            {isEdit ? '保存修改' : '创建用户'}
           </LoadingButton>
         </SheetFooter>
       </SheetContent>
@@ -183,7 +183,7 @@ export function UserFormSheetTrigger() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>
-        <Icons.add className='mr-2 h-4 w-4' /> Add User
+        <Icons.add className='mr-2 h-4 w-4' /> 新增用户
       </Button>
       <UserFormSheet open={open} onOpenChange={setOpen} />
     </>

@@ -28,8 +28,8 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 }
 
 function CommandDialog({
-  title = 'Command Palette',
-  description = 'Search for a command to run...',
+  title = '命令面板',
+  description = '输入命令或搜索…',
   children,
   className,
   showCloseButton = false,

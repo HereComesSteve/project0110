@@ -5,8 +5,8 @@ import NewTaskDialog from './new-task-dialog';
 export default function KanbanViewPage() {
   return (
     <PageContainer
-      pageTitle='Kanban'
-      pageDescription='Manage tasks with drag and drop'
+      pageTitle='任务看板'
+      pageDescription='拖拽调整任务进度'
       pageHeaderAction={<NewTaskDialog />}
     >
       <KanbanBoard />

@@ -8,6 +8,12 @@ interface TaskCardProps extends Omit<React.ComponentProps<typeof KanbanItem>, 'v
   task: Task;
 }
 
+const PRIORITY_LABELS: Record<Task['priority'], string> = {
+  high: '高',
+  medium: '中',
+  low: '低'
+};
+
 export function TaskCard({ task, ...props }: TaskCardProps) {
   return (
     <KanbanItem
@@ -27,9 +33,9 @@ export function TaskCard({ task, ...props }: TaskCardProps) {
                   ? 'default'
                   : 'secondary'
             }
-            className='pointer-events-none h-5 rounded-sm px-1.5 text-[11px] capitalize'
+            className='pointer-events-none h-5 rounded-sm px-1.5 text-[11px]'
           >
-            {task.priority}
+            {PRIORITY_LABELS[task.priority]}
           </Badge>
         </div>
         <div className='text-muted-foreground flex items-center justify-between text-xs'>
