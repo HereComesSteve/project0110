@@ -55,6 +55,14 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
+        title: 'AI 问答',
+        url: '/dashboard/ai-query',
+        icon: 'sparkles',
+        shortcut: ['a', 'a'],
+        isActive: false,
+        items: []
+      },
+      {
         title: 'Product',
         url: '/dashboard/product',
         icon: 'product',

@@ -124,20 +124,166 @@ export function reverseLookup(query: string, rows: StandardRow[], nameOf: NameOf
   return { hits, combos };
 }
 
-export function canonicalNames(rows: StandardRow[]): string[] {
+export function comboKeyOf(row: StandardRow): string {
+  return [...row.components].sort().join('|');
+}
+
+export function canonicalMapOf(rows: StandardRow[]): Map<string, string> {
   const groups = new Map<string, Map<string, number>>();
   for (const row of rows) {
-    const key = [...row.components].sort().join('|');
+    const key = comboKeyOf(row);
     if (!groups.has(key)) groups.set(key, new Map());
     const names = groups.get(key)!;
     names.set(row.fiber_combo, (names.get(row.fiber_combo) ?? 0) + 1);
   }
-  const result: string[] = [];
-  for (const names of groups.values()) {
+  const result = new Map<string, string>();
+  for (const [key, names] of groups) {
     const ranked = [...names.entries()].sort(
       (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh')
     );
-    result.push(ranked[0][0]);
+    result.set(key, ranked[0][0]);
   }
-  return result.sort((a, b) => a.localeCompare(b, 'zh'));
+  return result;
+}
+
+export function canonicalNames(rows: StandardRow[]): string[] {
+  return [...new Set(canonicalMapOf(rows).values())].sort((a, b) => a.localeCompare(b, 'zh'));
+}
+
+export type ComboGroup = {
+  key: string;
+  name: string;
+  aliases: string[];
+  components: string[];
+  rows: StandardRow[];
+  steps: PathStep[];
+  complete: boolean;
+  missingStages: string[];
+};
+
+/** 把同一组合的不同写法（涤/棉 与 棉/涤）并成一组，并带上三步路线 */
+export function groupCombos(rows: StandardRow[]): ComboGroup[] {
+  const canonical = canonicalMapOf(rows);
+  const buckets = new Map<string, StandardRow[]>();
+  for (const row of rows) {
+    const key = comboKeyOf(row);
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key)!.push(row);
+  }
+
+  const groups: ComboGroup[] = [];
+  for (const [key, bucket] of buckets) {
+    // 顺序颠倒的演练条目（棉/涤、羊毛/羊绒）会与主条目指向同一组合，
+    // 展示时按「环节+方法+编号」去重，避免路线里出现两条一模一样的做法。
+    // 原始行仍保留在数据文件里，供「别名归并」等功能测试。
+    const seen = new Set<string>();
+    const list = bucket.filter((row) => {
+      const identity = `${row.stage}|${row.method}|${row.standard_no}`;
+      if (seen.has(identity)) return false;
+      seen.add(identity);
+      return true;
+    });
+
+    const name = canonical.get(key) ?? list[0].fiber_combo;
+    const steps = buildDetectionPath(list);
+    const missingStages = steps.filter((step) => step.missing).map((step) => step.stage);
+    const named = list.find((row) => row.fiber_combo === name) ?? list[0];
+    groups.push({
+      key,
+      name,
+      aliases: [...new Set(bucket.map((row) => row.fiber_combo))].filter((alias) => alias !== name),
+      components: named.components,
+      rows: list,
+      steps,
+      complete: missingStages.length === 0,
+      missingStages
+    });
+  }
+
+  return groups.sort((a, b) => a.name.localeCompare(b.name, 'zh'));
+}
+
+export function standardLabel(row: StandardRow): string {
+  return row.standard_year ? `${row.standard_no}-${row.standard_year}` : row.standard_no;
+}
+
+/** 复制到检验记录里的纯文本依据清单 */
+export function citationText(group: ComboGroup): string {
+  const lines = [`${group.name} 纤维含量检验依据`];
+  if (group.components.length) lines.push(`组分：${group.components.join(' / ')}`);
+  for (const step of group.steps) {
+    if (step.missing) {
+      lines.push(`${step.step}. ${step.stage}：未收录`);
+      continue;
+    }
+    const items = step.rows.map((row) => `${row.method} ${standardLabel(row)}（${row.status}）`);
+    lines.push(`${step.step}. ${step.stage}：${items.join('；')}`);
+  }
+  lines.push(`来源：${group.rows[0]?.source ?? ''}`);
+  return lines.join('\n');
+}
+
+export type StandardLookup = {
+  hits: StandardRow[];
+  groups: ComboGroup[];
+  methods: string[];
+};
+
+/** 由标准编号反查：覆盖哪些料子、用的是哪种方法 */
+export function lookupStandard(
+  query: string,
+  rows: StandardRow[],
+  groups: ComboGroup[]
+): StandardLookup | null {
+  const keyword = query.trim().replace(/\s+/g, '').toUpperCase();
+  if (!keyword) return null;
+  const hits = rows.filter((row) =>
+    row.standard_no.replace(/\s+/g, '').toUpperCase().includes(keyword)
+  );
+  const keys = new Set(hits.map(comboKeyOf));
+  return {
+    hits,
+    groups: groups.filter((group) => keys.has(group.key)),
+    methods: [...new Set(hits.map((row) => row.method))]
+  };
+}
+
+export function countByStandard(rows: StandardRow[]): { no: string; count: number }[] {
+  const map = new Map<string, number>();
+  for (const row of rows) map.set(row.standard_no, (map.get(row.standard_no) ?? 0) + 1);
+  return [...map.entries()]
+    .map(([no, count]) => ({ no, count }))
+    .sort((a, b) => b.count - a.count || a.no.localeCompare(b.no, 'zh'));
+}
+
+const FIBER_WORDS = [
+  '涤',
+  '棉',
+  '毛',
+  '腈',
+  '羊绒',
+  '粘胶',
+  '锦纶',
+  '蚕丝',
+  '氨纶',
+  '麻',
+  '醋酯',
+  '丙纶',
+  '莱赛尔',
+  '氯纶',
+  '维纶',
+  '莫代尔'
+];
+
+/** 反问时给出候选：优先挑和用户这句话沾边的料子 */
+export function suggestCombos(question: string, groups: ComboGroup[], limit = 8): ComboGroup[] {
+  const pool = groups.filter((group) => group.complete);
+  const words = FIBER_WORDS.filter((word) => question.includes(word));
+  if (words.length === 0) return pool.slice(0, limit);
+  const matched = pool.filter(
+    (group) =>
+      words.some((word) => group.name.includes(word)) ||
+      group.components.some((component) => words.some((word) => component.includes(word)))
+  );
+  return (matched.length > 0 ? matched : pool).slice(0, limit);
 }

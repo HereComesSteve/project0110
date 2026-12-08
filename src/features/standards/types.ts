@@ -33,3 +33,17 @@ export const EMPTY_FILTERS: Filters = {
   status: '',
   q: ''
 };
+
+export const STATUS_TONE: Record<string, string> = {
+  现行: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+  待核: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+  已换版: 'bg-rose-500/10 text-rose-700 dark:text-rose-400'
+};
+
+export const VIEWS = [
+  { value: 'fiber', label: '按料子查' },
+  { value: 'standard', label: '按编号查' },
+  { value: 'all', label: '全部条目' }
+] as const;
+
+export type View = (typeof VIEWS)[number]['value'];
