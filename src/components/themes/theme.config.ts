@@ -4,45 +4,46 @@
  */
 export const DEFAULT_THEME = 'vercel';
 
+// `name` 是下拉里显示的中文名，`value` 对应 styles/themes/*.css 里的 data-theme，不要跟着改
 export const THEMES = [
   {
-    name: 'Claude',
+    name: '陶土',
     value: 'claude'
   },
   {
-    name: 'Discord',
+    name: '靛紫',
     value: 'discord'
   },
   {
-    name: 'Supabase',
+    name: '翠绿',
     value: 'supabase'
   },
   {
-    name: 'Vercel',
+    name: '黑白',
     value: 'vercel'
   },
   {
-    name: 'Mono',
+    name: '灰阶',
     value: 'mono'
   },
   {
-    name: 'Notebook',
+    name: '笔记本',
     value: 'notebook'
   },
   {
-    name: 'Light Green',
+    name: '浅绿',
     value: 'light-green'
   },
   {
-    name: 'Zen',
+    name: '禅意',
     value: 'zen'
   },
   {
-    name: 'Astro Vista',
+    name: '星野',
     value: 'astro-vista'
   },
   {
-    name: 'WhatsApp',
+    name: '青碧',
     value: 'whatsapp'
   }
 ];
