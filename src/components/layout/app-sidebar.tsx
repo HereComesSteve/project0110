@@ -257,7 +257,7 @@ function NavUser() {
             }
           >
             <Icons.account />
-            <span className='truncate'>Account</span>
+            <span className='truncate'>账户</span>
             <Icons.chevronsUpDown className='text-muted-foreground ml-auto size-4' />
           </DropdownMenuTrigger>
           {/* Desktop: opens to the right, bottom edge aligned with the content panel
@@ -271,10 +271,10 @@ function NavUser() {
             alignOffset={isMobile ? 0 : -8}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Account</DropdownMenuLabel>
+              <DropdownMenuLabel>账户</DropdownMenuLabel>
               <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
                 <Icons.notification />
-                Notifications
+                通知中心
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>

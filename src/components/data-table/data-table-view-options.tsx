@@ -55,7 +55,7 @@ export function DataTableViewOptions<TData extends RowData>({
           <FacetedTrigger
             render={
               <Button
-                aria-label='View columns'
+                aria-label='选择要显示的列'
                 variant='outline'
                 className='ms-auto hidden lg:flex'
                 disabled={disabled}
@@ -63,18 +63,18 @@ export function DataTableViewOptions<TData extends RowData>({
             }
           >
             <IconSettings className='text-muted-foreground' />
-            View
+            列设置
           </FacetedTrigger>
           <FacetedContent
-            aria-label='Columns'
+            aria-label='显示列'
             dir={dir}
             align='center'
             className={cn('w-44', className)}
             {...props}
           >
-            <FacetedInput placeholder='Search columns...' />
+            <FacetedInput placeholder='搜索列…' />
             <FacetedList>
-              <FacetedEmpty>No columns found.</FacetedEmpty>
+              <FacetedEmpty>没有可显示的列</FacetedEmpty>
               <FacetedGroup>
                 {columns.map((column) => (
                   <FacetedItem

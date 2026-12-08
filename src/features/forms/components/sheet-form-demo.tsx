@@ -32,22 +32,22 @@ import { Icons } from '@/components/icons';
 // ---------------------------------------------------------------------------
 
 const sheetFormSchema = z.object({
-  name: z.string().min(2, 'Product name must be at least 2 characters'),
-  category: z.string().min(1, 'Please select a category'),
-  price: z.number({ error: 'Price is required' }).min(0.01, 'Price must be greater than 0'),
-  description: z.string().min(10, 'Description must be at least 10 characters')
+  name: z.string().min(2, '商品名称至少 2 个字符'),
+  category: z.string().min(1, '请选择分类'),
+  price: z.number({ error: '请填写价格' }).min(0.01, '价格必须大于 0'),
+  description: z.string().min(10, '商品描述至少 10 个字符')
 });
 
 const dialogFormSchema = z.object({
   rating: z.number().min(0).max(10),
-  feedback: z.string().min(5, 'Feedback must be at least 5 characters')
+  feedback: z.string().min(5, '意见至少 5 个字符')
 });
 
 const categoryOptions = [
-  { value: 'beauty', label: 'Beauty Products' },
-  { value: 'electronics', label: 'Electronics' },
-  { value: 'home', label: 'Home & Garden' },
-  { value: 'sports', label: 'Sports & Outdoors' }
+  { value: '电子数码', label: '电子数码' },
+  { value: '家居家具', label: '家居家具' },
+  { value: '服装鞋帽', label: '服装鞋帽' },
+  { value: '食品饮料', label: '食品饮料' }
 ];
 
 // ---------------------------------------------------------------------------
@@ -68,8 +68,8 @@ function SheetFormSection() {
       onSubmit: sheetFormSchema
     },
     onSubmit: ({ value }) => {
-      toast.success('Product created successfully!', {
-        description: `${value.name} has been added.`
+      toast.success('商品创建成功！', {
+        description: `「${value.name}」已加入商品列表。`
       });
       setOpen(false);
       form.reset();
@@ -79,25 +79,22 @@ function SheetFormSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Sheet Form</CardTitle>
+        <CardTitle>抽屉表单</CardTitle>
         <CardDescription>
-          A product creation form inside a Sheet. The submit button lives in the SheetFooter,
-          outside the form element, connected via the HTML{' '}
-          <code className='bg-muted rounded px-1 text-sm'>form</code> attribute.
+          把新建商品的表单放进抽屉，提交按钮放在抽屉底部的 SheetFooter 里，通过表单的{' '}
+          <code className='bg-muted rounded px-1 text-sm'>form</code> 属性与表单关联。
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger render={<Button />}>
             <Icons.add className='mr-2 h-4 w-4' />
-            Add Product
+            新增商品
           </SheetTrigger>
           <SheetContent className='flex flex-col'>
             <SheetHeader>
-              <SheetTitle>New Product</SheetTitle>
-              <SheetDescription>
-                Fill in the details below to create a new product.
-              </SheetDescription>
+              <SheetTitle>新增商品</SheetTitle>
+              <SheetDescription>填写下面的信息以创建商品。</SheetDescription>
             </SheetHeader>
 
             <form
@@ -113,9 +110,9 @@ function SheetFormSection() {
                   name='name'
                   children={(field) => (
                     <field.TextField
-                      label='Product Name'
+                      label='商品名称'
                       required
-                      placeholder='Enter product name'
+                      placeholder='请输入商品名称'
                     />
                   )}
                 />
@@ -124,10 +121,10 @@ function SheetFormSection() {
                   name='category'
                   children={(field) => (
                     <field.SelectField
-                      label='Category'
+                      label='分类'
                       required
                       options={categoryOptions}
-                      placeholder='Select a category'
+                      placeholder='请选择分类'
                     />
                   )}
                 />
@@ -136,7 +133,7 @@ function SheetFormSection() {
                   name='price'
                   children={(field) => (
                     <field.TextField
-                      label='Price'
+                      label='价格'
                       required
                       type='number'
                       min={0}
@@ -150,9 +147,9 @@ function SheetFormSection() {
                   name='description'
                   children={(field) => (
                     <field.TextareaField
-                      label='Description'
+                      label='商品描述'
                       required
-                      placeholder='Enter product description'
+                      placeholder='请输入商品描述'
                       maxLength={500}
                       rows={4}
                     />
@@ -163,10 +160,10 @@ function SheetFormSection() {
 
             <SheetFooter className='pt-4'>
               <Button type='button' variant='outline' onClick={() => setOpen(false)}>
-                Cancel
+                取消
               </Button>
               <Button type='submit' form='sheet-form-id'>
-                Create Product
+                创建商品
               </Button>
             </SheetFooter>
           </SheetContent>
@@ -192,8 +189,8 @@ function DialogFormSection() {
       onSubmit: dialogFormSchema
     },
     onSubmit: ({ value }) => {
-      toast.success('Feedback submitted!', {
-        description: `Rating: ${value.rating}/10. Thank you!`
+      toast.success('意见已提交！', {
+        description: `评分 ${value.rating}/10，谢谢！`
       });
       setOpen(false);
       form.reset();
@@ -203,21 +200,19 @@ function DialogFormSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Dialog Form</CardTitle>
-        <CardDescription>
-          A quick feedback form inside a Dialog with the submit button in the DialogFooter.
-        </CardDescription>
+        <CardTitle>弹窗表单</CardTitle>
+        <CardDescription>把简短的意见表单放进弹窗，提交按钮放在弹窗底部。</CardDescription>
       </CardHeader>
       <CardContent>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger render={<Button variant='outline' />}>
             <Icons.send className='mr-2 h-4 w-4' />
-            Send Feedback
+            提交意见
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Quick Feedback</DialogTitle>
-              <DialogDescription>Rate your experience and leave a comment.</DialogDescription>
+              <DialogTitle>快速反馈</DialogTitle>
+              <DialogDescription>给个评分，再留一句话。</DialogDescription>
             </DialogHeader>
 
             <form
@@ -233,8 +228,8 @@ function DialogFormSection() {
                   name='rating'
                   children={(field) => (
                     <field.SliderField
-                      label='Rating'
-                      description='Rate your experience (0-10)'
+                      label='评分'
+                      description='给你的体验打个分（0-10）'
                       min={0}
                       max={10}
                       step={1}
@@ -246,9 +241,9 @@ function DialogFormSection() {
                   name='feedback'
                   children={(field) => (
                     <field.TextareaField
-                      label='Feedback'
+                      label='意见'
                       required
-                      placeholder='Tell us what you think...'
+                      placeholder='说说你的想法…'
                       maxLength={300}
                       rows={3}
                     />
@@ -259,10 +254,10 @@ function DialogFormSection() {
 
             <DialogFooter>
               <Button type='button' variant='outline' onClick={() => setOpen(false)}>
-                Cancel
+                取消
               </Button>
               <Button type='submit' form='dialog-form-id'>
-                Submit Feedback
+                提交意见
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -280,43 +275,41 @@ function ToastDemoSection() {
   return (
     <Card className='md:col-span-2'>
       <CardHeader>
-        <CardTitle>Toast Notifications</CardTitle>
-        <CardDescription>
-          Trigger different toast variants to preview notification styles.
-        </CardDescription>
+        <CardTitle>轻提示</CardTitle>
+        <CardDescription>点一下就能看到各种提示样式。</CardDescription>
       </CardHeader>
       <CardContent className='flex flex-wrap gap-2'>
-        <Button variant='outline' onClick={() => toast('Default toast notification')}>
-          Default
+        <Button variant='outline' onClick={() => toast('这是一条普通提示')}>
+          普通
         </Button>
-        <Button variant='outline' onClick={() => toast.success('Action completed successfully!')}>
+        <Button variant='outline' onClick={() => toast.success('操作已成功完成！')}>
           <Icons.circleCheck className='mr-2 h-4 w-4' />
-          Success
+          成功
         </Button>
-        <Button variant='outline' onClick={() => toast.error('Something went wrong.')}>
+        <Button variant='outline' onClick={() => toast.error('出了点问题。')}>
           <Icons.circleX className='mr-2 h-4 w-4' />
-          Error
+          错误
         </Button>
-        <Button variant='outline' onClick={() => toast.warning('Please review before continuing.')}>
+        <Button variant='outline' onClick={() => toast.warning('继续之前请先确认。')}>
           <Icons.warning className='mr-2 h-4 w-4' />
-          Warning
+          警告
         </Button>
-        <Button variant='outline' onClick={() => toast.info('Here is some useful information.')}>
+        <Button variant='outline' onClick={() => toast.info('这是一条有用信息。')}>
           <Icons.info className='mr-2 h-4 w-4' />
-          Info
+          信息
         </Button>
         <Button
           variant='outline'
           onClick={() =>
             toast.promise(new Promise((resolve) => setTimeout(resolve, 2000)), {
-              loading: 'Loading...',
-              success: 'Data loaded!',
-              error: 'Failed to load.'
+              loading: '加载中…',
+              success: '数据已加载！',
+              error: '加载失败。'
             })
           }
         >
           <Icons.spinner className='mr-2 h-4 w-4' />
-          Promise
+          异步任务
         </Button>
       </CardContent>
     </Card>

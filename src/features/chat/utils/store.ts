@@ -38,7 +38,7 @@ export const useChatStore = create<ChatState>()(
 
     sendMessage: (text, attachments) => {
       const state = get();
-      const timestamp = new Date().toLocaleTimeString('en-US', {
+      const timestamp = new Date().toLocaleTimeString('zh-CN', {
         hour: '2-digit',
         minute: '2-digit'
       });

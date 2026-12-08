@@ -27,8 +27,8 @@ export default async function OverViewLayout({
     <PageContainer>
       <div className='flex flex-1 flex-col gap-4'>
         <div>
-          <h2 className='text-2xl font-bold tracking-tight'>Welcome back</h2>
-          <p className='text-muted-foreground text-sm'>Here&apos;s how your business is doing.</p>
+          <h2 className='text-2xl font-bold tracking-tight'>欢迎回来</h2>
+          <p className='text-muted-foreground text-sm'>请看本期数据概览。</p>
         </div>
 
         <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-flow-dense lg:grid-cols-4'>

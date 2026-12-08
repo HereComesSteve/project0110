@@ -12,7 +12,7 @@ import { CATEGORY_OPTIONS } from './options';
 export const columns: ColumnDef<DataTableFeatures, Product>[] = [
   {
     accessorKey: 'photo_url',
-    header: 'IMAGE',
+    header: '图片',
     cell: ({ row }) => {
       return (
         <div className='relative aspect-square'>
@@ -30,11 +30,11 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
   {
     id: 'name',
     accessorKey: 'name',
-    header: ({ column }) => <DataTableColumnHeader column={column} label='Name' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label='商品名称' />,
     cell: ({ cell }) => <div>{cell.getValue<Product['name']>()}</div>,
     meta: {
-      label: 'Name',
-      placeholder: 'Search products...',
+      label: '商品名称',
+      placeholder: '搜索商品…',
       variant: 'text',
       icon: Icons.text
     },
@@ -44,7 +44,7 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
     id: 'category',
     accessorKey: 'category',
     enableSorting: false,
-    header: ({ column }) => <DataTableColumnHeader column={column} label='Category' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label='分类' />,
     cell: ({ cell }) => {
       const status = cell.getValue<Product['category']>();
       const Icon = status === 'active' ? Icons.circleCheck : Icons.xCircle;
@@ -58,18 +58,21 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
     },
     enableColumnFilter: true,
     meta: {
-      label: 'categories',
+      label: '分类',
       variant: 'multiSelect',
       options: CATEGORY_OPTIONS
     }
   },
   {
     accessorKey: 'price',
-    header: 'PRICE'
+    header: '价格',
+    cell: ({ cell }) => (
+      <span className='tabular-nums'>{`¥${cell.getValue<Product['price']>()}`}</span>
+    )
   },
   {
     accessorKey: 'description',
-    header: 'DESCRIPTION'
+    header: '描述'
   },
 
   {

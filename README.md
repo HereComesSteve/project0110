@@ -29,6 +29,18 @@ Every feature is a working, production-ready implementation, not static demo UI.
 
 Clone it, strip what you don't need with the built-in cleanup script, and start building on patterns you'd write yourself. It works well as a base for SaaS apps, internal tools, and admin panels.
 
+## 中文界面 / Simplified Chinese UI
+
+This fork ships with a fully localized Simplified Chinese interface:
+
+- `<html lang="zh-CN">`, Chinese metadata, page titles and breadcrumbs
+- Sidebar, header, tables, filters, pagination, forms, validation messages, toasts, empty and error states are all in Chinese
+- Mock data (products, users, kanban tasks, chat, notifications, charts) uses Chinese sample records, and currency is shown in CNY (`¥`)
+- `date-fns` `zhCN` locale for calendar pickers and `zh-CN` date formatting throughout
+- Code identifiers, file names, and URLs stay in English, so the Diff is text-only
+
+Chinese UI text is hardcoded rather than routed through an i18n library — swap in `next-intl` if you need to switch languages at runtime.
+
 ### Why This Template
 
 Most dashboard templates are static demo boilerplates: screens that look finished but need rebuilding the moment you wire in real data. This starter takes the opposite approach:
