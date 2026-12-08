@@ -1,8 +1,8 @@
 export const ROLE_OPTIONS = [
-  { value: 'Developer', label: 'Developer' },
-  { value: 'Designer', label: 'Designer' },
-  { value: 'Manager', label: 'Manager' },
-  { value: 'QA', label: 'QA' },
-  { value: 'DevOps', label: 'DevOps' },
-  { value: 'Product Owner', label: 'Product Owner' }
+  { value: '开发', label: '开发' },
+  { value: '设计', label: '设计' },
+  { value: '经理', label: '经理' },
+  { value: '测试', label: '测试' },
+  { value: '运维', label: '运维' },
+  { value: '产品负责人', label: '产品负责人' }
 ];

@@ -85,14 +85,14 @@ const getFileIcon = (fileType: string, fileName: string) => {
 const getFormattedFileType = (fileType: string, fileName: string): string => {
   const ext = getFileExtension(fileName).toUpperCase();
 
-  if (fileType.includes('msword') || fileType.includes('wordprocessing')) return 'DOC';
+  if (fileType.includes('msword') || fileType.includes('wordprocessing')) return '文档';
 
-  if (fileType.includes('spreadsheet') || fileType.includes('excel')) return 'SPREADSHEET';
+  if (fileType.includes('spreadsheet') || fileType.includes('excel')) return '表格';
 
   const typePart = fileType.split('/')[1];
 
   if (!typePart || typePart === 'octet-stream') {
-    return ext || 'FILE';
+    return ext || '文件';
   }
 
   const cleanType = typePart

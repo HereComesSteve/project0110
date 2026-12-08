@@ -22,15 +22,15 @@ export type DemoUIMessage = UIMessage<unknown, Record<string, never>, Tools>;
  * script shows off reasoning, a tool call, and streamed text across two turns.
  */
 export const demoChat = createChat<DemoUIMessage>()
-  .user('How did revenue do last month, and what should I focus on next?')
+  .user('上个月营收怎么样？接下来我该抓哪一块？')
   .sleep(500)
   .assistant(({ writer }) => {
     writer.reasoning(
-      "The user is asking two things — last month's revenue trend and a recommendation. I'll pull the numbers from the metrics tool first, then base the suggestion on what the data shows."
+      '用户问了两件事：上月营收走势，以及下一步建议。先从指标工具取数，再根据数据给建议。'
     );
     writer
       .tool('getRevenue', {
-        title: 'Fetching revenue metrics',
+        title: '正在获取营收指标',
         input: { period: 'last-month' }
       })
       .sleep(900)
@@ -38,21 +38,21 @@ export const demoChat = createChat<DemoUIMessage>()
         period: 'last-month',
         revenue: 1250,
         changePct: 12.5,
-        topDriver: 'returning customers'
+        topDriver: '回访客户'
       });
     writer.text(
-      'Last month you brought in $1,250 — up 12.5% from the month before, so revenue is clearly trending up. '
+      '上个月营收 ¥1,250，环比增长 12.5%，上升趋势明确。'
     );
-    writer.text('Most of that growth came from returning customers.');
+    writer.text('增长主要来自回访客户。');
   })
-  .user('Great. Where should I put my energy next?')
+  .user('不错。那接下来重点放哪里？')
   .sleep(500)
   .assistant(({ writer }) => {
     writer.reasoning(
-      "Revenue is healthy and driven by retention, so the weak spot is acquisition. I'll point them there with a concrete, low-lift action."
+      '营收健康、靠留存拉动，短板在获客。给出一个具体、成本低的动作建议。'
     );
     writer.text(
-      "Since returning customers are carrying growth, I'd shift focus to new-customer acquisition — it slipped about 20% this period. A referral incentive or a small targeted campaign would rebalance the funnel without much lift."
+      '既然增长主要靠回访客户，建议把重心转向新客获取——本期新客下滑约 20%。做一个老带新激励，或一次小范围定向投放，就能把漏斗补回来，投入也不大。'
     );
   });
 

@@ -1,74 +1,74 @@
 import type { InfobarContent } from '@/components/ui/infobar';
 
 export const productInfoContent: InfobarContent = {
-  title: 'Product Management',
+  title: '商品管理',
   sections: [
     {
-      title: 'Overview',
+      title: '概览',
       description:
-        'The Products page allows you to manage your product catalog. You can view all products in a table format with server-side functionality including sorting, filtering, pagination, and search capabilities. Use the "Add New" button to create new products.',
+        '商品页用来维护商品台账。表格支持服务端排序、筛选、分页和搜索，点右上角「新增商品」可以建档。',
       links: [
         {
-          title: 'Product Management Guide',
+          title: '商品管理说明',
           url: '#'
         }
       ]
     },
     {
-      title: 'Adding Products',
+      title: '新增商品',
       description:
-        'To add a new product, click the "Add New" button in the page header. You will be taken to a form where you can enter product details including name, description, price, category, and upload product images.',
+        '点页头的「新增商品」进入表单，填写名称、描述、价格、分类，并上传商品图片。标 * 的字段为必填。',
       links: [
         {
-          title: 'Adding Products Documentation',
+          title: '新增商品文档',
           url: '#'
         }
       ]
     },
     {
-      title: 'Editing Products',
+      title: '编辑商品',
       description:
-        'You can edit existing products by clicking on a product row in the table. This will open the product edit form where you can modify any product information. Changes are saved automatically when you submit the form.',
+        '在表格里点某一行的操作菜单，选择「编辑」即可修改该商品信息。提交后自动保存，并刷新列表缓存。',
       links: [
         {
-          title: 'Editing Products Guide',
+          title: '编辑商品说明',
           url: '#'
         }
       ]
     },
     {
-      title: 'Deleting Products',
+      title: '删除商品',
       description:
-        'Products can be deleted from the product listing table. Click the delete action for the product you want to remove. You will be asked to confirm the deletion before the product is permanently removed from your catalog.',
+        '在操作菜单里选择「删除」，确认后该商品会从台账中移除。删除不可恢复，请谨慎操作。',
       links: [
         {
-          title: 'Product Deletion Policy',
+          title: '删除规则',
           url: '#'
         }
       ]
     },
     {
-      title: 'Table Features',
+      title: '表格能力',
       description:
-        'The product table includes several powerful features to help you manage large product catalogs efficiently. You can sort columns by clicking on column headers, filter products using the filter controls, navigate through pages using pagination, and quickly find products using the search functionality.',
+        '点列头可以排序；用工具栏的筛选控件按名称、分类过滤；底部分页切换页码；搜索框支持模糊匹配。',
       links: [
         {
-          title: 'Table Features Documentation',
+          title: '表格功能说明',
           url: '#'
         },
         {
-          title: 'Sorting and Filtering Guide',
+          title: '排序与筛选指南',
           url: '#'
         }
       ]
     },
     {
-      title: 'Product Fields',
+      title: '字段说明',
       description:
-        'Each product can have the following fields: Name (required), Description (optional text), Price (numeric value), Category (for organizing products), and Image Upload (for product photos). All fields can be edited when creating or updating a product.',
+        '商品包含这些字段：名称（必填）、描述（选填）、价格（数字）、分类（用于归类）、商品图片（上传照片）。新增和修改时都可编辑。',
       links: [
         {
-          title: 'Product Fields Specification',
+          title: '字段规范',
           url: '#'
         }
       ]

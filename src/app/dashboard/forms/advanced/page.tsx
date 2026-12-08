@@ -2,14 +2,14 @@ import PageContainer from '@/components/layout/page-container';
 import AdvancedFormPatterns from '@/features/forms/components/advanced-form-patterns';
 
 export const metadata = {
-  title: 'Dashboard: Advanced Form Patterns'
+  title: '高级表单模式'
 };
 
 export default async function Page() {
   return (
     <PageContainer
-      pageTitle='Advanced Form Patterns'
-      pageDescription='Linked fields, async validation, dynamic rows, nested objects, cross-field validation, and form-level errors.'
+      pageTitle='高级表单模式'
+      pageDescription='字段联动、异步校验、动态增删行、嵌套对象、跨字段校验与表单级错误提示。'
     >
       <AdvancedFormPatterns />
     </PageContainer>

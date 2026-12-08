@@ -2,7 +2,6 @@
 // 🛑 Nothing in here has anything to do with Nextjs, it's just a fake database
 ////////////////////////////////////////////////////////////////////////////////
 
-import { faker } from '@faker-js/faker';
 import { matchSorter } from 'match-sorter';
 
 export const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -19,22 +18,72 @@ export type User = {
   updated_at: string;
 };
 
-function generateRandomUserData(id: number): User {
-  const roles = ['Developer', 'Designer', 'Manager', 'QA', 'DevOps', 'Product Owner'];
-  const statuses = ['Active', 'Inactive', 'Invited'];
+// 练习用示例用户：姓名、邮箱、电话都是编的
+const SURNAMES = [
+  '王',
+  '李',
+  '张',
+  '刘',
+  '陈',
+  '杨',
+  '黄',
+  '赵',
+  '周',
+  '吴',
+  '徐',
+  '孙',
+  '马',
+  '朱',
+  '胡',
+  '郭',
+  '何',
+  '林',
+  '高',
+  '罗'
+];
+const GIVEN_NAMES = [
+  '嘉怡',
+  '子轩',
+  '思远',
+  '雨桐',
+  '浩然',
+  '若曦',
+  '明哲',
+  '静仪',
+  '天佑',
+  '佳琪',
+  '文博',
+  '雅楠',
+  '星辰',
+  '沐辰',
+  '书瑶',
+  '一鸣',
+  '安然',
+  '知远',
+  '晓棠',
+  '清和'
+];
+
+function buildSampleUser(id: number): User {
+  const roles = ['开发', '设计', '经理', '测试', '运维', '产品负责人'];
+  const statuses = ['在职', '停用', '待邀请'];
+  const last_name = SURNAMES[(id - 1) % SURNAMES.length];
+  const first_name = GIVEN_NAMES[((id - 1) * 7) % GIVEN_NAMES.length];
+  const pinyin = `user${String(id).padStart(3, '0')}`;
 
   return {
     id,
-    first_name: faker.person.firstName(),
-    last_name: faker.person.lastName(),
-    email: faker.internet.email(),
-    phone: faker.phone.number({ style: 'national' }),
-    status: faker.helpers.arrayElement(statuses),
-    role: faker.helpers.arrayElement(roles),
-    created_at: faker.date.between({ from: '2022-01-01', to: '2023-12-31' }).toISOString(),
-    updated_at: faker.date.recent().toISOString()
+    first_name,
+    last_name,
+    email: `${pinyin}@example.com`,
+    phone: `1${[3, 5, 7, 8][id % 4]}${String(100000000 + id * 137911).slice(0, 9)}`,
+    status: statuses[id % statuses.length],
+    role: roles[id % roles.length],
+    created_at: new Date(Date.UTC(2023, (id - 1) % 12, ((id - 1) % 27) + 1)).toISOString(),
+    updated_at: new Date(Date.UTC(2024, 0, ((id - 1) % 27) + 1)).toISOString()
   };
 }
+
 
 // Mock user data store
 const fakeUsersStore = {
@@ -43,7 +92,7 @@ const fakeUsersStore = {
   initialize() {
     const sampleUsers: User[] = [];
     for (let i = 1; i <= 50; i++) {
-      sampleUsers.push(generateRandomUserData(i));
+      sampleUsers.push(buildSampleUser(i));
     }
 
     this.records = sampleUsers;
@@ -79,7 +128,7 @@ const fakeUsersStore = {
 
     return {
       success: true,
-      message: 'User created successfully',
+      message: '用户创建成功',
       user: newUser
     };
   },
@@ -90,7 +139,7 @@ const fakeUsersStore = {
     const index = this.records.findIndex((user) => user.id === id);
 
     if (index === -1) {
-      return { success: false, message: `User with ID ${id} not found` };
+      return { success: false, message: `未找到 ID 为 ${id} 的用户` };
     }
 
     this.records[index] = {
@@ -101,7 +150,7 @@ const fakeUsersStore = {
 
     return {
       success: true,
-      message: 'User updated successfully',
+      message: '用户更新成功',
       user: this.records[index]
     };
   },
@@ -112,14 +161,14 @@ const fakeUsersStore = {
     const index = this.records.findIndex((user) => user.id === id);
 
     if (index === -1) {
-      return { success: false, message: `User with ID ${id} not found` };
+      return { success: false, message: `未找到 ID 为 ${id} 的用户` };
     }
 
     this.records.splice(index, 1);
 
     return {
       success: true,
-      message: 'User deleted successfully'
+      message: '用户删除成功'
     };
   },
 
@@ -179,7 +228,7 @@ const fakeUsersStore = {
     return {
       success: true,
       time: new Date().toISOString(),
-      message: 'Sample data for testing and learning purposes',
+      message: '练习用示例数据，请勿当作真实数据',
       total_users: totalUsers,
       offset,
       limit,

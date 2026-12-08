@@ -8,6 +8,7 @@ import * as React from 'react';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 
 import { formatDate } from '@/lib/format';
+import { zhCN } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { useDirection } from '@/components/ui/direction';
@@ -143,7 +144,7 @@ function DataTableDateFilterContent<TData extends RowData>({
       if (!getIsDateRange(selectedDates)) return null;
 
       const hasSelectedDates = selectedDates.from || selectedDates.to;
-      const dateText = hasSelectedDates ? formatDateRange(selectedDates) : 'Select date range';
+      const dateText = hasSelectedDates ? formatDateRange(selectedDates) : '选择日期范围';
 
       return (
         <span className='flex items-center gap-2'>
@@ -164,7 +165,7 @@ function DataTableDateFilterContent<TData extends RowData>({
     if (getIsDateRange(selectedDates)) return null;
 
     const hasSelectedDate = selectedDates.length > 0;
-    const dateText = hasSelectedDate ? formatDate(selectedDates[0]) : 'Select date';
+    const dateText = hasSelectedDate ? formatDate(selectedDates[0]) : '选择日期';
 
     return (
       <span className='flex items-center gap-2'>
@@ -198,11 +199,12 @@ function DataTableDateFilterContent<TData extends RowData>({
         )}
         {label}
       </PopoverTrigger>
-      <PopoverContent aria-label={`${title} filter`} dir={dir} className='w-auto p-0' align='start'>
+      <PopoverContent aria-label={`${title}筛选`} dir={dir} className='w-auto p-0' align='start'>
         {multiple ? (
           <Calendar
             autoFocus
             captionLayout='dropdown'
+            locale={zhCN}
             mode='range'
             selected={
               getIsDateRange(selectedDates) ? selectedDates : { from: undefined, to: undefined }
@@ -212,6 +214,7 @@ function DataTableDateFilterContent<TData extends RowData>({
         ) : (
           <Calendar
             captionLayout='dropdown'
+            locale={zhCN}
             mode='single'
             selected={!getIsDateRange(selectedDates) ? selectedDates[0] : undefined}
             onSelect={onSelect}
@@ -220,12 +223,12 @@ function DataTableDateFilterContent<TData extends RowData>({
         {hasValue && (
           <div className='border-t p-3'>
             <Button
-              aria-label={`Clear ${title} filter`}
+              aria-label={`清除${title}筛选`}
               variant='outline'
               className='w-full'
               onClick={onReset}
             >
-              Clear
+              清除
             </Button>
           </div>
         )}

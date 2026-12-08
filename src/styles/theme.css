@@ -29,5 +29,12 @@ body {
   --font-mono: initial;
   --font-serif: initial;
   /* Apply font-family - will now resolve from html's [data-theme] variables */
-  font-family: var(--font-sans);
+  /* CJK fallbacks keep Latin glyphs on the theme font and Chinese on the system font */
+  font-family:
+    var(--font-sans),
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Microsoft YaHei',
+    'Noto Sans SC',
+    sans-serif;
 }

@@ -23,76 +23,76 @@ const initialColumns: Record<string, Task[]> = {
   backlog: [
     {
       id: '1',
-      title: 'Migrate to Stripe billing API',
+      title: '账单系统切换到新的支付接口',
       priority: 'high',
-      assignee: 'Sarah Chen',
+      assignee: '陈晓',
       dueDate: '2026-04-08'
     },
     {
       id: '2',
-      title: 'Add CSV export to reports',
+      title: '报表支持导出 CSV',
       priority: 'medium',
-      assignee: 'Marcus Rivera',
+      assignee: '李默',
       dueDate: '2026-04-12'
     },
     {
       id: '3',
-      title: 'Update onboarding flow copy',
+      title: '调整新用户引导文案',
       priority: 'low',
-      assignee: 'Priya Sharma',
+      assignee: '周妍',
       dueDate: '2026-04-15'
     },
     {
       id: '9',
-      title: 'Audit RBAC permissions',
+      title: '排查角色权限配置',
       priority: 'medium',
-      assignee: 'Jordan Kim',
+      assignee: '金诚',
       dueDate: '2026-04-10'
     }
   ],
   inProgress: [
     {
       id: '4',
-      title: 'Refactor notification service',
+      title: '重构消息通知服务',
       priority: 'high',
-      assignee: 'Alex Turner',
+      assignee: '林川',
       dueDate: '2026-04-03'
     },
     {
       id: '5',
-      title: 'Build team invitation flow',
+      title: '完成团队邀请流程',
       priority: 'medium',
-      assignee: 'Emily Nakamura',
+      assignee: '叶宁',
       dueDate: '2026-04-06'
     },
     {
       id: '10',
-      title: 'Fix timezone handling in scheduler',
+      title: '修正定时任务的时区处理',
       priority: 'high',
-      assignee: 'Sarah Chen',
+      assignee: '陈晓',
       dueDate: '2026-04-04'
     }
   ],
   done: [
     {
       id: '6',
-      title: 'SSO integration with Okta',
+      title: '接入统一身份登录',
       priority: 'high',
-      assignee: 'Jordan Kim',
+      assignee: '金诚',
       dueDate: '2026-03-22'
     },
     {
       id: '7',
-      title: 'Dashboard analytics charts',
+      title: '首页数据图表',
       priority: 'medium',
-      assignee: 'Marcus Rivera',
+      assignee: '李默',
       dueDate: '2026-03-20'
     },
     {
       id: '8',
-      title: 'Webhook retry mechanism',
+      title: '回调失败重试机制',
       priority: 'low',
-      assignee: 'Alex Turner',
+      assignee: '林川',
       dueDate: '2026-03-18'
     }
   ]

@@ -19,6 +19,13 @@ import { Bubble, BubbleContent } from '@/components/ui/bubble';
 import { Marker, MarkerContent, MarkerIcon } from '@/components/ui/marker';
 import { chatTransport, demoChat, initialMessages, type DemoUIMessage } from '../chat';
 
+const STATUS_LABELS: Record<string, string> = {
+  ready: '就绪',
+  submitted: '已提交',
+  streaming: '输出中',
+  error: '出错'
+};
+
 type ToolPart = {
   type: string;
   toolName?: string;
@@ -41,10 +48,10 @@ function ToolMarker({ part }: { part: ToolPart }) {
           <Icons.code />
         </MarkerIcon>
         {running ? (
-          <MarkerContent className='shimmer'>Running {name}…</MarkerContent>
+          <MarkerContent className='shimmer'>正在调用 {name}…</MarkerContent>
         ) : (
           <MarkerContent>
-            {errored ? 'Failed' : 'Called'}{' '}
+            {errored ? '调用失败' : '已调用'}{' '}
             <span className='text-foreground font-medium'>{name}</span>
           </MarkerContent>
         )}
@@ -80,11 +87,11 @@ export function AiChatDemo() {
             <Icons.sparkles className='size-4' />
           </div>
           <div className='min-w-0'>
-            <p className='text-sm font-medium'>Release Assistant</p>
-            <p className='text-muted-foreground text-xs'>Scripted demo · streamed via useChat</p>
+            <p className='text-sm font-medium'>发布助手</p>
+            <p className='text-muted-foreground text-xs'>预设脚本演示 · 通过 useChat 流式输出</p>
           </div>
-          <Badge variant='outline' className='ml-auto capitalize'>
-            {status}
+          <Badge variant='outline' className='ml-auto'>
+            {STATUS_LABELS[status] ?? status}
           </Badge>
         </div>
 
@@ -95,10 +102,7 @@ export function AiChatDemo() {
                 {messages.length === 0 ? (
                   <div className='text-muted-foreground flex flex-1 flex-col items-center justify-center gap-2 text-center text-sm'>
                     <Icons.sparkles className='size-8' />
-                    <p>
-                      Press <span className='text-foreground font-medium'>Send</span> to stream the
-                      conversation.
-                    </p>
+                    <p>点击下方按钮，把这段对话流式播放出来。</p>
                   </div>
                 ) : (
                   messages.map((message) => {
@@ -170,7 +174,7 @@ export function AiChatDemo() {
                       </MessageAvatar>
                       <MessageContent>
                         <Marker>
-                          <MarkerContent className='shimmer'>Thinking…</MarkerContent>
+                          <MarkerContent className='shimmer'>正在思考…</MarkerContent>
                         </Marker>
                       </MessageContent>
                     </Message>
@@ -189,12 +193,12 @@ export function AiChatDemo() {
             onClick={() => setMessages(demoChat.get(0))}
             disabled={isBusy || messages.length === 0}
           >
-            Restart
+            重新开始
           </Button>
           <LoadingButton
             className='ml-auto'
             loading={isBusy}
-            loadingLabel='Streaming response'
+            loadingLabel='正在输出'
             disabled={!nextMessage}
             onClick={() => {
               if (nextMessage) void sendMessage(nextMessage);
@@ -202,10 +206,10 @@ export function AiChatDemo() {
           >
             {nextMessage ? (
               <>
-                <Icons.send className='size-4' /> Send next message
+                <Icons.send className='size-4' /> 发送下一条
               </>
             ) : (
-              'End of demo'
+              '演示结束'
             )}
           </LoadingButton>
         </div>
