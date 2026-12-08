@@ -35,10 +35,10 @@ import { NavGroup } from '@/types';
  */
 export const navGroups: NavGroup[] = [
   {
-    label: 'Overview',
+    label: '总览',
     items: [
       {
-        title: 'Dashboard',
+        title: '仪表盘',
         url: '/dashboard/overview',
         icon: 'dashboard',
         isActive: false,
@@ -63,7 +63,7 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'Product',
+        title: '商品管理',
         url: '/dashboard/product',
         icon: 'product',
         shortcut: ['p', 'p'],
@@ -71,7 +71,7 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'Users',
+        title: '用户管理',
         url: '/dashboard/users',
         icon: 'teams',
         shortcut: ['u', 'u'],
@@ -79,7 +79,7 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'Kanban',
+        title: '任务看板',
         url: '/dashboard/kanban',
         icon: 'kanban',
         shortcut: ['k', 'k'],
@@ -87,7 +87,7 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'Chat',
+        title: '消息',
         url: '/dashboard/chat',
         icon: 'chat',
         shortcut: ['c', 'c'],
@@ -95,7 +95,7 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'AI Chat',
+        title: 'AI 对话',
         url: '/dashboard/ai-chat',
         icon: 'sparkles',
         shortcut: ['a', 'i'],
@@ -105,46 +105,46 @@ export const navGroups: NavGroup[] = [
     ]
   },
   {
-    label: 'Elements',
+    label: '组件示例',
     items: [
       {
-        title: 'Forms',
+        title: '表单',
         url: '#',
         icon: 'forms',
         isActive: true,
         items: [
           {
-            title: 'Basic Form',
+            title: '基础表单',
             url: '/dashboard/forms/basic',
             icon: 'forms',
             shortcut: ['f', 'f']
           },
           {
-            title: 'Multi-Step Form',
+            title: '分步表单',
             url: '/dashboard/forms/multi-step',
             icon: 'forms'
           },
           {
-            title: 'Sheet & Dialog',
+            title: '抽屉与弹窗',
             url: '/dashboard/forms/sheet-form',
             icon: 'forms'
           },
           {
-            title: 'Advanced Patterns',
+            title: '高级表单模式',
             url: '/dashboard/forms/advanced',
             icon: 'forms'
           }
         ]
       },
       {
-        title: 'React Query',
+        title: '数据请求示例',
         url: '/dashboard/react-query',
         icon: 'code',
         isActive: false,
         items: []
       },
       {
-        title: 'Icons',
+        title: '图标',
         url: '/dashboard/elements/icons',
         icon: 'palette',
         isActive: false,
@@ -156,20 +156,20 @@ export const navGroups: NavGroup[] = [
     label: '',
     items: [
       {
-        title: 'Account',
+        title: '账户',
         url: '#',
         icon: 'account',
         isActive: true,
         items: [
           {
-            title: 'Notifications',
+            title: '通知中心',
             url: '/dashboard/notifications',
             icon: 'notification',
             shortcut: ['n', 'n']
           },
 
           {
-            title: 'Login',
+            title: '登录',
             shortcut: ['l', 'l'],
             url: '/',
             icon: 'login'

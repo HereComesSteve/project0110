@@ -11,19 +11,20 @@ import { ROLE_OPTIONS } from './options';
 export const columns: ColumnDef<DataTableFeatures, User>[] = [
   {
     id: 'name',
-    accessorFn: (row) => `${row.first_name} ${row.last_name}`,
-    header: ({ column }) => <DataTableColumnHeader column={column} label='Name' />,
+    accessorFn: (row) => `${row.last_name}${row.first_name}`,
+    header: ({ column }) => <DataTableColumnHeader column={column} label='姓名' />,
     cell: ({ row }) => (
       <div className='flex flex-col'>
         <span className='font-medium'>
-          {row.original.first_name} {row.original.last_name}
+          {row.original.last_name}
+          {row.original.first_name}
         </span>
         <span className='text-muted-foreground text-xs'>{row.original.email}</span>
       </div>
     ),
     meta: {
-      label: 'Name',
-      placeholder: 'Search users...',
+      label: '姓名',
+      placeholder: '搜索用户…',
       variant: 'text' as const,
       icon: Icons.text
     },
@@ -31,13 +32,13 @@ export const columns: ColumnDef<DataTableFeatures, User>[] = [
   },
   {
     accessorKey: 'phone',
-    header: 'PHONE'
+    header: '手机号'
   },
   {
     id: 'role',
     accessorKey: 'role',
     enableSorting: false,
-    header: ({ column }) => <DataTableColumnHeader column={column} label='Role' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label='角色' />,
     cell: ({ cell }) => {
       return (
         <Badge variant='outline' className='capitalize'>
@@ -47,18 +48,18 @@ export const columns: ColumnDef<DataTableFeatures, User>[] = [
     },
     enableColumnFilter: true,
     meta: {
-      label: 'roles',
+      label: '角色',
       variant: 'multiSelect' as const,
       options: ROLE_OPTIONS
     }
   },
   {
     accessorKey: 'status',
-    header: 'STATUS',
+    header: '状态',
     cell: ({ cell }) => {
       const status = cell.getValue<User['status']>();
       const variant =
-        status === 'Active' ? 'default' : status === 'Inactive' ? 'secondary' : 'outline';
+        status === '在职' ? 'default' : status === '停用' ? 'secondary' : 'outline';
       return <Badge variant={variant}>{status}</Badge>;
     }
   },
