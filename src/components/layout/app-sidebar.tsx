@@ -25,7 +25,8 @@ import {
 } from '@/components/ui/sidebar';
 import { AboutDialog } from '@/components/layout/about-dialog';
 import { navGroups } from '@/config/nav-config';
-import { useFilteredNavGroups } from '@/hooks/use-nav';
+import { filterHiddenNavGroups, useFilteredNavGroups } from '@/hooks/use-nav';
+import { useNavVisibility } from '@/hooks/use-nav-visibility';
 import { cn } from '@/lib/utils';
 import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
@@ -48,7 +49,9 @@ const railPadding = 'group-data-[collapsible=icon]:px-1';
 
 export default function AppSidebar() {
   const pathname = usePathname();
-  const filteredGroups = useFilteredNavGroups(navGroups);
+  const developerGroups = useFilteredNavGroups(navGroups);
+  const { hidden } = useNavVisibility();
+  const filteredGroups = filterHiddenNavGroups(developerGroups, hidden);
   const activeUrl = getActiveUrl(pathname, filteredGroups);
 
   return (
