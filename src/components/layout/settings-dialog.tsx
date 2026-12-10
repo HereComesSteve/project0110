@@ -24,15 +24,87 @@ import {
 } from '@/components/ui/select';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useSettingsDialog, type SettingsSection } from '@/lib/settings-dialog-store';
 import { startThemeTransition } from '@/lib/theme-transition';
 import AiSettingsSection from '@/features/standards/ai-settings-section';
-import { useSettingsDialog } from '@/lib/settings-dialog-store';
 
 const THEME_ITEMS = THEMES.map((theme) => ({ value: theme.value, label: theme.name }));
 
+const SECTIONS: { value: SettingsSection; label: string; icon: typeof Icons.palette }[] = [
+  { value: 'theme', label: '主题', icon: Icons.palette },
+  { value: 'ai', label: 'AI', icon: Icons.sparkles }
+];
+
 export function SettingsDialog() {
   const open = useSettingsDialog((state) => state.open);
+  const section = useSettingsDialog((state) => state.section);
+  const openSettings = useSettingsDialog((state) => state.openSettings);
   const setOpen = useSettingsDialog((state) => state.setOpen);
+  const setSection = useSettingsDialog((state) => state.setSection);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton tooltip='设置' onClick={() => openSettings('theme')}>
+            <Icons.settings />
+            <span>设置</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+
+      <DialogContent className='flex h-[80dvh] flex-col gap-0 overflow-hidden p-0 sm:h-[32rem] sm:max-w-2xl'>
+        <DialogHeader className='px-4 pt-4 pb-3 pr-12'>
+          <DialogTitle>设置</DialogTitle>
+          <DialogDescription>调整界面外观与 AI 问答</DialogDescription>
+        </DialogHeader>
+
+        <Tabs
+          orientation='vertical'
+          value={section}
+          onValueChange={(value) => setSection(value as SettingsSection)}
+          className='min-h-0 min-w-0 flex-1 flex-row gap-0 overflow-hidden border-t'
+        >
+          <TabsList
+            variant='line'
+            className='h-auto w-28 shrink-0 self-stretch flex-col gap-1 border-r p-2 sm:w-32'
+            aria-label='设置分区'
+          >
+            {SECTIONS.map(({ value, label, icon: Icon }) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                className='w-full justify-start gap-2 px-2 py-1.5'
+              >
+                <Icon />
+                <span>{label}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+          <TabsContent
+            value='theme'
+            keepMounted
+            className='min-w-0 min-h-0 flex-1 overflow-y-auto p-4'
+          >
+            <ThemeSettingsForm />
+          </TabsContent>
+
+          <TabsContent
+            value='ai'
+            keepMounted
+            className='min-w-0 min-h-0 flex-1 overflow-y-auto p-4'
+          >
+            <AiSettingsSection />
+          </TabsContent>
+        </Tabs>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ThemeSettingsForm() {
   const { activeTheme, setActiveTheme } = useThemeConfig();
   const { resolvedTheme, setTheme } = useTheme();
 
@@ -47,63 +119,47 @@ export function SettingsDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton tooltip='设置' onClick={() => setOpen(true)}>
-            <Icons.settings />
-            <span>设置</span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
+    <div className='flex flex-col gap-4'>
+      <div className='flex flex-col gap-1'>
+        <span className='text-sm font-medium'>主题</span>
+        <span className='text-muted-foreground text-xs'>选择界面皮肤与深浅配色</span>
+      </div>
 
-      <DialogContent className='sm:max-w-md'>
-        <DialogHeader>
-          <DialogTitle>设置</DialogTitle>
-          <DialogDescription>调整界面外观与 AI 问答</DialogDescription>
-        </DialogHeader>
+      <div className='flex flex-col gap-2'>
+        <Label htmlFor='settings-skin'>皮肤风格</Label>
+        <Select items={THEME_ITEMS} value={activeTheme} onValueChange={handleThemeChange}>
+          <SelectTrigger id='settings-skin' className='w-full'>
+            <SelectValue placeholder='选择皮肤' />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false}>
+            <SelectGroup>
+              <SelectLabel>皮肤风格</SelectLabel>
+              {THEME_ITEMS.map((theme) => (
+                <SelectItem key={theme.value} value={theme.value}>
+                  {theme.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </div>
 
-        <div className='flex flex-col gap-5 py-2'>
-          <div className='flex flex-col gap-2'>
-            <Label htmlFor='settings-skin'>皮肤风格</Label>
-            <Select items={THEME_ITEMS} value={activeTheme} onValueChange={handleThemeChange}>
-              <SelectTrigger id='settings-skin' className='w-full'>
-                <SelectValue placeholder='选择皮肤' />
-              </SelectTrigger>
-              <SelectContent alignItemWithTrigger={false}>
-                <SelectGroup>
-                  <SelectLabel>皮肤风格</SelectLabel>
-                  {THEME_ITEMS.map((theme) => (
-                    <SelectItem key={theme.value} value={theme.value}>
-                      {theme.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className='border-border flex items-center justify-between gap-4 rounded-lg border p-3'>
-            <div className='flex flex-col gap-1'>
-              <Label htmlFor='settings-dark'>暗色模式</Label>
-              <span className='text-muted-foreground text-xs'>
-                {supportsDark ? '切换界面的深浅配色' : `${activeThemeName}皮肤不支持暗色模式`}
-              </span>
-            </div>
-            <Switch
-              id='settings-dark'
-              checked={supportsDark && isDark}
-              disabled={!supportsDark}
-              onCheckedChange={(checked) =>
-                startThemeTransition(() => setTheme(checked ? 'dark' : 'light'))
-              }
-            />
-          </div>
+      <div className='border-border flex items-center justify-between gap-4 rounded-lg border p-3'>
+        <div className='flex flex-col gap-1'>
+          <Label htmlFor='settings-dark'>暗色模式</Label>
+          <span className='text-muted-foreground text-xs'>
+            {supportsDark ? '切换界面的深浅配色' : `${activeThemeName}皮肤不支持暗色模式`}
+          </span>
         </div>
-        <div className='border-border border-t pt-5'>
-          <AiSettingsSection />
-        </div>
-      </DialogContent>
-    </Dialog>
+        <Switch
+          id='settings-dark'
+          checked={supportsDark && isDark}
+          disabled={!supportsDark}
+          onCheckedChange={(checked) =>
+            startThemeTransition(() => setTheme(checked ? 'dark' : 'light'))
+          }
+        />
+      </div>
+    </div>
   );
 }

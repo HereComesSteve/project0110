@@ -161,7 +161,7 @@ export default function AiQueryPanel({
   const config = useAiConfigStore((state) => state.config);
   const ready = useAiConfigStore((state) => state.ready);
   const hydrate = useAiConfigStore((state) => state.hydrate);
-  const openSettings = useSettingsDialog((state) => state.setOpen);
+  const openSettings = useSettingsDialog((state) => state.openSettings);
 
   const usable = !!config?.apiKey || hasServerKey;
 
@@ -203,7 +203,7 @@ export default function AiQueryPanel({
     const question = raw.trim();
     if (!question || busy) return;
     if (!usable) {
-      openSettings(true);
+      openSettings('ai');
       return;
     }
 
@@ -235,7 +235,7 @@ export default function AiQueryPanel({
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        if (response.status === 401) openSettings(true);
+        if (response.status === 401) openSettings('ai');
         throw new Error(data?.error ?? '没连上，再试一次');
       }
       if (!data) throw new Error('没连上，再试一次');
@@ -290,7 +290,7 @@ export default function AiQueryPanel({
           )}
           <button
             type='button'
-            onClick={() => openSettings(true)}
+            onClick={() => openSettings('ai')}
             className='skin-btn-secondary text-xs'
           >
             {config ? '模型设置' : '配置模型'}
@@ -412,7 +412,7 @@ export default function AiQueryPanel({
           />
           <button
             type='button'
-            onClick={() => (usable ? send(input) : openSettings(true))}
+            onClick={() => (usable ? send(input) : openSettings('ai'))}
             disabled={busy || (!usable && !input.trim())}
             className='skin-btn-primary text-sm disabled:opacity-50'
           >
