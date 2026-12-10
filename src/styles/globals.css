@@ -23,13 +23,15 @@
 @import './theme.css';
 
 /* ============================================================
-   Shittim Canvas NEXT 皮肤
-   贴图来自 ui-extract/out/kit/png，已复制到 public/ui/shittim/
-   全部只在 data-theme='shittim' 下生效，切回其他主题不受影响
+   skin-* 组件类
+   通用基础样式对所有主题生效（用当前主题的 CSS 变量），
+   shittim 下再叠加原软件贴图。这样切到其他皮肤不会退化成裸文字。
    ============================================================ */
 
-/* 窗口面板：原软件的浅灰底 + 极淡的顶部提亮 */
+/* 窗口面板 */
 @utility skin-window {
+  background-color: var(--background);
+
   &:where([data-theme='shittim'] *) {
     background-image: linear-gradient(180deg, #f7f9fa 0%, #eef1f4 42%, #e9edf1 100%);
   }
@@ -37,17 +39,27 @@
 
 /* 内容卡片：Card BG.png，480x600 原生，slice 39 37 37 34 */
 @utility skin-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 0.5rem);
+  background-color: var(--card);
+  box-shadow: var(--shadow-xs);
+
   &:where([data-theme='shittim'] *) {
     border-style: solid;
     border-width: 12px 11px 11px 10px;
     border-image: url('/ui/shittim/card.png') 39 37 37 34 fill stretch;
     border-radius: 0;
+    background-color: transparent;
     box-shadow: 0 2px 10px hsl(215 25% 20% / 0.07);
   }
 }
 
 /* 输入框：InputFieldBackground.png，32x32 原生，slice 10 */
 @utility skin-input {
+  border: 1px solid var(--input);
+  border-radius: var(--radius, 0.5rem);
+  background-color: var(--background);
+
   &:where([data-theme='shittim'] *) {
     border-style: solid;
     border-width: 6px;
@@ -60,16 +72,33 @@
 
 /* 顶部视图标签：Tab_BG / Tab_Selected_BG，1180x420，竖向等比缩到 40px */
 @utility skin-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 0.5rem);
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    filter 0.15s ease;
+
   &:where([data-theme='shittim'] *) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     height: 40px;
     padding: 0 16px 2px 12px;
     border-style: solid;
     border-width: 0 56px 0 16px;
+    border-color: initial;
     border-image: url('/ui/shittim/tab.png') 0 850 0 250 fill stretch;
     border-radius: 0;
+    background-color: transparent;
     color: #4c5259;
     font-weight: 700;
     transition: filter 0.15s ease;
@@ -77,16 +106,29 @@
 }
 
 @utility skin-tab-active {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius, 0.5rem);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+
   &:where([data-theme='shittim'] *) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     height: 40px;
     padding: 0 16px 2px 12px;
     border-style: solid;
     border-width: 0 56px 0 16px;
+    border-color: initial;
     border-image: url('/ui/shittim/tab-active.png') 0 850 0 250 fill stretch;
     border-radius: 0;
+    background-color: transparent;
     color: #ffffff;
     font-weight: 700;
   }
@@ -94,6 +136,19 @@
 
 /* 主操作按钮：button_long_primary.png，1024x512，黄色斜边 */
 @utility skin-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius, 0.5rem);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+
   &:where([data-theme='shittim'] *) {
     display: inline-flex;
     align-items: center;
@@ -104,6 +159,7 @@
     border-width: 0 45px 0 40px;
     border-image: url('/ui/shittim/btn-long-primary.png') 0 527 0 467 fill stretch;
     border-radius: 0;
+    background-color: transparent;
     color: #3b3405;
     font-weight: 700;
     text-shadow: 0 1px 0 hsl(48 90% 80% / 0.65);
@@ -114,6 +170,19 @@
 
 /* 次操作按钮：button_long_secondary.png，白底蓝三角 */
 @utility skin-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 0.5rem);
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+
   &:where([data-theme='shittim'] *) {
     display: inline-flex;
     align-items: center;
@@ -124,6 +193,7 @@
     border-width: 0 40px 0 12px;
     border-image: url('/ui/shittim/btn-long-secondary.png') 0 683 0 189 fill stretch;
     border-radius: 0;
+    background-color: transparent;
     color: #2b3a49;
     box-shadow: 0 1px 6px hsl(215 25% 20% / 0.1);
     transition: filter 0.15s ease;
@@ -132,6 +202,16 @@
 
 /* 小标签 / 胶囊：Dropdown_Selected_BG.png，300x300，slice 35 */
 @utility skin-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+  cursor: pointer;
+
   &:where([data-theme='shittim'] *) {
     border-style: solid;
     border-width: 7px;
@@ -146,11 +226,13 @@
 
 /* 页面标题带：原软件对话框的浅蓝标题区 */
 @utility skin-titleband {
+  border-left: 4px solid var(--primary);
+  border-radius: 2px;
+  padding: 10px 14px;
+  background-color: var(--muted);
+
   &:where([data-theme='shittim'] *) {
     background-image: linear-gradient(90deg, #dbe7f2 0%, #eef3f8 55%, #f6f7f8 100%);
-    border-left: 4px solid var(--primary);
-    border-radius: 2px;
-    padding: 10px 14px;
   }
 }
 
