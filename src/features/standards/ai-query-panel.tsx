@@ -9,6 +9,7 @@ import {
   suggestCombos,
   type ComboGroup
 } from './matcher';
+import AiConfigDialog, { type AiConfig } from './ai-config-dialog';
 import type { InterpretResult } from './interpret';
 import { STATUS_TONE, type StandardRow } from './types';
 
@@ -149,6 +150,8 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState('');
   const [copied, setCopied] = useState(false);
+  const [config, setConfig] = useState<AiConfig | null>(null);
+  const [configOpen, setConfigOpen] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const groups = useMemo(() => groupCombos(rows), [rows]);
@@ -183,6 +186,10 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
   async function send(raw: string) {
     const question = raw.trim();
     if (!question || busy) return;
+    if (!config) {
+      setConfigOpen(true);
+      return;
+    }
 
     const id = Date.now();
     const history = turns.flatMap((turn) =>
@@ -201,7 +208,14 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
       const response = await fetch('/api/interpret', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, history, context: { combo: lastCombo } })
+        body: JSON.stringify({
+          question,
+          history,
+          context: { combo: lastCombo },
+          provider: config.provider,
+          apiKey: config.apiKey,
+          model: config.model
+        })
       });
       if (!response.ok) throw new Error('bad response');
       const data: InterpretResult = await response.json();
@@ -224,17 +238,29 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
 
   return (
     <div className='mx-auto flex w-full max-w-3xl flex-col gap-4'>
-      {turns.length > 0 && (
-        <div className='flex justify-end'>
+      <div className='flex items-center justify-between gap-2'>
+        <span className='text-muted-foreground text-xs'>
+          {config ? `已配置 · ${config.model}` : '未配置密钥，AI 问答不可用'}
+        </span>
+        <div className='flex items-center gap-3'>
+          {turns.length > 0 && (
+            <button
+              type='button'
+              onClick={() => setTurns([])}
+              className='text-muted-foreground hover:text-foreground text-xs underline'
+            >
+              清空对话
+            </button>
+          )}
           <button
             type='button'
-            onClick={() => setTurns([])}
-            className='text-muted-foreground hover:text-foreground text-xs underline'
+            onClick={() => setConfigOpen(true)}
+            className='skin-btn-secondary text-xs'
           >
-            清空对话
+            {config ? '模型设置' : '配置模型'}
           </button>
         </div>
-      )}
+      </div>
       <div className='flex flex-col gap-5'>
         {turns.length === 0 && (
           <div className='flex flex-col gap-3 py-6'>
@@ -350,8 +376,8 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
           />
           <button
             type='button'
-            onClick={() => send(input)}
-            disabled={busy || !input.trim()}
+            onClick={() => (config ? send(input) : setConfigOpen(true))}
+            disabled={busy || (!config && !input.trim())}
             className='skin-btn-primary text-sm disabled:opacity-50'
           >
             {busy ? '…' : '发送'}
@@ -359,6 +385,13 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
         </div>
         {copied && <p className='text-muted-foreground mt-1 px-1 text-[11px]'>已复制依据清单</p>}
       </div>
+
+      <AiConfigDialog
+        open={configOpen}
+        onOpenChange={setConfigOpen}
+        config={config}
+        onSave={setConfig}
+      />
     </div>
   );
 }
