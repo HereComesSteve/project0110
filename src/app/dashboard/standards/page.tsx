@@ -1,5 +1,4 @@
 import PageContainer from '@/components/layout/page-container';
-import RoleBanner from '@/features/auth/components/role-banner';
 import StandardsWorkbench from '@/features/standards/standards-workbench';
 import type { StandardRow, View } from '@/features/standards/types';
 import rawData from '@/data/standards.mock.json';
@@ -27,7 +26,6 @@ export default async function Page({
 
   return (
     <PageContainer pageTitle='纤检对照台'>
-      <RoleBanner />
       <StandardsWorkbench rows={rawData as unknown as StandardRow[]} initial={initial} />
     </PageContainer>
   );
