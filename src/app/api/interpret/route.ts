@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import rawData from '@/data/standards.mock.json';
+import { AI_PROVIDERS, type AiProviderId } from '@/features/standards/ai-providers';
 import { canonicalNames } from '@/features/standards/matcher';
 import { buildSystemPrompt, parseAiAnswer, ruleInterpret } from '@/features/standards/interpret';
 import type { StandardRow } from '@/features/standards/types';
@@ -28,6 +29,9 @@ export async function POST(request: Request) {
   let question = '';
   let history: ChatTurn[] = [];
   let contextCombo: string | null = null;
+  let provider: AiProviderId = 'deepseek';
+  let apiKey = '';
+  let model = '';
 
   try {
     const body = await request.json();
@@ -35,6 +39,11 @@ export async function POST(request: Request) {
     history = readHistory(body?.history);
     const combo = body?.context?.combo;
     if (typeof combo === 'string' && COMBOS.includes(combo)) contextCombo = combo;
+    if (typeof body?.provider === 'string' && body.provider in AI_PROVIDERS) {
+      provider = body.provider as AiProviderId;
+    }
+    if (typeof body?.apiKey === 'string') apiKey = body.apiKey.trim().slice(0, 300);
+    if (typeof body?.model === 'string') model = body.model.trim().slice(0, 80);
   } catch {
     return NextResponse.json({ error: '没读到问题' }, { status: 400 });
   }
@@ -42,22 +51,30 @@ export async function POST(request: Request) {
   if (!question.trim()) {
     return NextResponse.json({ error: '问题不能为空' }, { status: 400 });
   }
-
-  const fallback = () => ruleInterpret(question, COMBOS, contextCombo);
-  const key = process.env.DEEPSEEK_API_KEY;
-  if (!key) return NextResponse.json(fallback());
+  const serverKey = process.env.DEEPSEEK_API_KEY?.trim();
+  if (!apiKey && !serverKey) {
+    return NextResponse.json({ error: '请先配置密钥' }, { status: 401 });
+  }
+  if (!apiKey && serverKey) {
+    apiKey = serverKey;
+    provider = 'deepseek';
+    model = process.env.DEEPSEEK_MODEL?.trim() || AI_PROVIDERS.deepseek.defaultModel;
+  }
+  if (!model) {
+    return NextResponse.json({ error: '请先选择模型' }, { status: 400 });
+  }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 9000);
   try {
-    const response = await fetch('https://api.deepseek.com/chat/completions', {
+    const response = await fetch(AI_PROVIDERS[provider].endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${key}`
+        Authorization: `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: process.env.DEEPSEEK_MODEL || 'deepseek-v4-flash',
+        model,
         messages: [
           { role: 'system', content: buildSystemPrompt(COMBOS, contextCombo) },
           ...history,
@@ -68,12 +85,24 @@ export async function POST(request: Request) {
       }),
       signal: controller.signal
     });
-    if (!response.ok) return NextResponse.json(fallback());
+    if (!response.ok) {
+      return NextResponse.json(
+        { error: `模型服务返回 ${response.status}，请检查密钥与模型名` },
+        { status: 400 }
+      );
+    }
     const data = await response.json();
     const parsed = parseAiAnswer(data?.choices?.[0]?.message?.content, COMBOS);
-    return NextResponse.json(parsed ?? fallback());
+    if (!parsed) {
+      return NextResponse.json(
+        { error: '模型没有按约定格式回答，请换个模型重试' },
+        { status: 400 }
+      );
+    }
+    return NextResponse.json(parsed);
   } catch {
-    return NextResponse.json(fallback());
+    // 超时 / 网络失败 / 密钥错误：退到本地规则，前端会标注「本地解析」。
+    return NextResponse.json(ruleInterpret(question, COMBOS, contextCombo));
   } finally {
     clearTimeout(timer);
   }

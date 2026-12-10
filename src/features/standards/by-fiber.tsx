@@ -13,7 +13,7 @@ function StepDots({ steps }: { steps: ComboGroup['steps'] }) {
           key={step.step}
           title={step.missing ? `${step.stage}未收录` : step.stage}
           className={`size-1.5 rounded-full ${
-            step.missing ? 'bg-muted-foreground/25' : 'bg-emerald-500'
+            step.missing ? 'bg-muted-foreground/25' : 'bg-chart-2'
           }`}
         />
       ))}
@@ -86,7 +86,7 @@ export default function ByFiber({
         <div className='flex items-center justify-between px-1 text-[11px] text-muted-foreground'>
           <span>{visible.length} 种料子</span>
           <span className='flex items-center gap-1'>
-            <span className='bg-emerald-500 size-1.5 rounded-full' /> 已收录
+            <span className='bg-chart-2 size-1.5 rounded-full' /> 已收录
           </span>
         </div>
         <div className='flex max-h-[62vh] flex-col gap-0.5 overflow-auto pr-1'>
@@ -151,11 +151,11 @@ export default function ByFiber({
               <div className='flex items-center gap-2'>
                 <h2 className='text-lg font-medium'>{group.name}</h2>
                 {group.complete ? (
-                  <span className='bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-700 dark:text-emerald-400'>
+                  <span className='bg-chart-2/10 text-chart-2 px-2 py-0.5 text-[11px]'>
                     三步齐全
                   </span>
                 ) : (
-                  <span className='bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-700 dark:text-amber-400'>
+                  <span className='bg-brand-yellow/10 text-brand-yellow px-2 py-0.5 text-[11px]'>
                     缺{group.missingStages.join('、')}
                   </span>
                 )}

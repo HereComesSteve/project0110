@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useTheme } from 'next-themes';
 
 import { Icons } from '@/components/icons';
@@ -26,11 +25,14 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { Switch } from '@/components/ui/switch';
 import { startThemeTransition } from '@/lib/theme-transition';
+import AiSettingsSection from '@/features/standards/ai-settings-section';
+import { useSettingsDialog } from '@/lib/settings-dialog-store';
 
 const THEME_ITEMS = THEMES.map((theme) => ({ value: theme.value, label: theme.name }));
 
 export function SettingsDialog() {
-  const [open, setOpen] = useState(false);
+  const open = useSettingsDialog((state) => state.open);
+  const setOpen = useSettingsDialog((state) => state.setOpen);
   const { activeTheme, setActiveTheme } = useThemeConfig();
   const { resolvedTheme, setTheme } = useTheme();
 
@@ -58,7 +60,7 @@ export function SettingsDialog() {
       <DialogContent className='sm:max-w-md'>
         <DialogHeader>
           <DialogTitle>设置</DialogTitle>
-          <DialogDescription>调整界面外观，改动立即生效</DialogDescription>
+          <DialogDescription>调整界面外观与 AI 问答</DialogDescription>
         </DialogHeader>
 
         <div className='flex flex-col gap-5 py-2'>
@@ -97,6 +99,9 @@ export function SettingsDialog() {
               }
             />
           </div>
+        </div>
+        <div className='border-border border-t pt-5'>
+          <AiSettingsSection />
         </div>
       </DialogContent>
     </Dialog>

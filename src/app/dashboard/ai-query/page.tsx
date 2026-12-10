@@ -10,7 +10,10 @@ export const metadata = {
 export default function Page() {
   return (
     <PageContainer pageTitle='AI 问答'>
-      <AiQueryPanel rows={rawData as unknown as StandardRow[]} />
+      <AiQueryPanel
+        rows={rawData as unknown as StandardRow[]}
+        hasServerKey={!!process.env.DEEPSEEK_API_KEY}
+      />
     </PageContainer>
   );
 }
