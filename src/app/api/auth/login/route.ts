@@ -8,6 +8,13 @@ function attemptKey(request: NextRequest, username: string): string {
   return `${ip}:${username.trim().toLowerCase()}`;
 }
 
+/** 只有 https 请求才给会话 cookie 加 Secure；局域网 http 下浏览器会直接丢弃 Secure cookie。 */
+function isHttps(request: NextRequest): boolean {
+  const forwarded = request.headers.get('x-forwarded-proto');
+  if (forwarded) return forwarded.split(',')[0].trim() === 'https';
+  return request.nextUrl.protocol === 'https:';
+}
+
 export async function POST(request: NextRequest) {
   let body: { username?: unknown; password?: unknown };
   try {
@@ -51,8 +58,7 @@ export async function POST(request: NextRequest) {
     sameSite: 'lax',
     path: '/',
     maxAge: SESSION_MAX_AGE,
-    // 默认只走 https；本地 http 开发在 .env.local 里设 AUTH_COOKIE_SECURE=false
-    secure: process.env.AUTH_COOKIE_SECURE !== 'false'
+    secure: isHttps(request)
   });
 
   return response;
