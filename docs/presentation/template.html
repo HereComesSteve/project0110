@@ -1,0 +1,2342 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>主题设计演示 · 纤检对照台</title>
+    <style>
+      :root {
+        --paper: #f7f6f2;
+        --paper-2: #f1efe9;
+        --ink: #17171a;
+        --ink-2: #55544f;
+        --ink-3: #8b8a84;
+        --line: #e2dfd8;
+        --card: #fffefb;
+        --accent: oklch(0.5772 0.2129 274);
+        --accent-soft: oklch(0.94 0.03 277);
+        --shadow: 0 30px 70px rgba(24, 22, 18, 0.16), 0 2px 6px rgba(24, 22, 18, 0.06);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        background: #0d0d0f;
+      }
+
+      body {
+        font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        color: var(--ink);
+      }
+
+      .stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 2560px;
+        height: 1440px;
+        transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+        transform-origin: center;
+        background: var(--paper);
+        overflow: hidden;
+        box-shadow: 0 0 120px rgba(0, 0, 0, 0.55);
+      }
+
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 128px 140px 112px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(26px);
+        transition:
+          opacity 0.45s ease,
+          transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+          visibility 0.45s;
+      }
+
+      .slide.is-active {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+      }
+
+      .slide.is-dark {
+        background: #131316;
+        color: #f4f2ee;
+      }
+
+      .slide.is-dark .kicker {
+        color: rgba(244, 242, 238, 0.46);
+      }
+
+      /* ---------- 通用头尾 ---------- */
+
+      .kicker {
+        position: relative;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 21px;
+        letter-spacing: 0.1em;
+        color: var(--ink-3);
+        flex: none;
+      }
+
+      .kicker .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: var(--ink-2);
+        letter-spacing: 0.06em;
+        font-weight: 600;
+      }
+
+      .mark {
+        width: 15px;
+        height: 15px;
+        border-radius: 4px;
+        background: var(--accent);
+        flex: none;
+      }
+
+      .kicker .sep {
+        color: var(--line);
+        margin: 0 4px;
+      }
+
+      .page-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 60px;
+        margin-top: 54px;
+        flex: none;
+      }
+
+      .page-head h2 {
+        font-size: 78px;
+        line-height: 1.14;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+
+      .page-head .sub {
+        max-width: 780px;
+        font-size: 26px;
+        line-height: 1.6;
+        color: var(--ink-3);
+        text-align: right;
+        padding-bottom: 10px;
+      }
+
+      /* ---------- 封面 ---------- */
+
+      .cover {
+        padding: 128px 140px 112px;
+      }
+
+      .cover-copy {
+        margin-top: 116px;
+        width: 1180px;
+        position: relative;
+        z-index: 2;
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 23px;
+        letter-spacing: 0.2em;
+        color: var(--ink-3);
+      }
+
+      .eyebrow::before {
+        content: '';
+        width: 46px;
+        height: 2px;
+        background: var(--accent);
+      }
+
+      .cover h1 {
+        margin-top: 40px;
+        font-size: 136px;
+        line-height: 1.06;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+
+      .cover h1 span {
+        color: #4b4a44;
+      }
+
+      .cover .lead {
+        margin-top: 44px;
+        font-size: 44px;
+        line-height: 1.5;
+        font-weight: 500;
+      }
+
+      .cover .body {
+        margin-top: 26px;
+        max-width: 1020px;
+        font-size: 30px;
+        line-height: 1.75;
+        color: var(--ink-2);
+      }
+
+      .stats {
+        display: flex;
+        gap: 76px;
+        margin-top: 74px;
+      }
+
+      .stat b {
+        display: block;
+        font-size: 64px;
+        line-height: 1;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+      }
+
+      .stat span {
+        display: block;
+        margin-top: 14px;
+        font-size: 23px;
+        color: var(--ink-3);
+        letter-spacing: 0.04em;
+      }
+
+      .cover-art {
+        position: absolute;
+        right: -130px;
+        top: 178px;
+        width: 1260px;
+        height: 1120px;
+        pointer-events: none;
+      }
+
+      .shot {
+        position: absolute;
+        overflow: hidden;
+        border-radius: 20px;
+        box-shadow: 0 50px 110px rgba(22, 20, 15, 0.34), 0 3px 8px rgba(22, 20, 15, 0.12);
+        outline: 1px solid rgba(0, 0, 0, 0.07);
+      }
+
+      .shot img {
+        display: block;
+        width: 100%;
+      }
+
+      .shot-a {
+        width: 1000px;
+        right: 110px;
+        top: 30px;
+        transform: rotate(-6deg);
+      }
+
+      .shot-b {
+        width: 920px;
+        right: -70px;
+        top: 520px;
+        transform: rotate(3.5deg);
+      }
+
+      .cover-footer {
+        margin-top: auto;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        font-size: 23px;
+        color: var(--ink-3);
+        position: relative;
+        z-index: 2;
+      }
+
+      .swatch-line {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+      }
+
+      .swatch-line .dots {
+        display: flex;
+        gap: 9px;
+      }
+
+      .swatch-line i {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        display: block;
+      }
+
+      /* ---------- 主张页 ---------- */
+
+      .cols {
+        display: grid;
+        grid-template-columns: 1010px 1fr;
+        gap: 96px;
+        margin-top: 46px;
+        align-items: start;
+        flex: 1;
+      }
+
+      .cols h2 {
+        font-size: 74px;
+        line-height: 1.16;
+        letter-spacing: -0.015em;
+        font-weight: 700;
+      }
+
+      .cols .lead {
+        margin-top: 30px;
+        font-size: 31px;
+        line-height: 1.7;
+        color: var(--ink-2);
+      }
+
+      .points {
+        margin-top: 48px;
+      }
+
+      .point {
+        display: grid;
+        grid-template-columns: 74px 1fr;
+        gap: 24px;
+        padding: 28px 0 30px;
+        border-top: 1px solid var(--line);
+      }
+
+      .point:last-child {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .point em {
+        font-style: normal;
+        font-size: 24px;
+        color: var(--ink-3);
+        font-variant-numeric: tabular-nums;
+        padding-top: 6px;
+      }
+
+      .point h3 {
+        font-size: 33px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+      }
+
+      .point p {
+        margin-top: 12px;
+        font-size: 27px;
+        line-height: 1.65;
+        color: var(--ink-2);
+      }
+
+      .samples {
+        align-self: center;
+        display: grid;
+        grid-template-columns: repeat(3, 360px);
+        gap: 28px;
+        padding-top: 6px;
+      }
+
+      .sample > header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        font-size: 24px;
+        font-weight: 600;
+      }
+
+      .sample > header span {
+        font-size: 17px;
+        font-weight: 400;
+        color: var(--ink-3);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .mock {
+        height: 372px;
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--line-t);
+        border-radius: var(--r);
+        padding: 22px;
+        font-family: var(--font-t);
+        box-shadow: 0 18px 40px rgba(24, 22, 18, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .mock-bar {
+        display: flex;
+        gap: 7px;
+      }
+
+      .mock-bar i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--line-t);
+      }
+
+      .mock-title {
+        font-size: 27px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .mock-sub {
+        font-size: 18px;
+        opacity: 0.6;
+        margin-top: -8px;
+      }
+
+      .mock-input {
+        border: 1px solid var(--line-t);
+        border-radius: calc(var(--r) * 0.7);
+        padding: 11px 14px;
+        font-size: 18px;
+        opacity: 0.55;
+      }
+
+      .mock-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .mock-btn {
+        background: var(--pri);
+        color: var(--pri-fg);
+        border-radius: calc(var(--r) * 0.7);
+        padding: 10px 18px;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .mock-badge {
+        border: 1px solid var(--line-t);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 15px;
+        opacity: 0.7;
+      }
+
+      .mock-bars {
+        margin-top: auto;
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        height: 96px;
+      }
+
+      .mock-bars i {
+        flex: 1;
+        border-radius: calc(var(--r) * 0.4);
+        display: block;
+      }
+
+      /* ---------- 主题全景 ---------- */
+
+      .theme-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 42px 40px;
+        margin-top: 50px;
+      }
+
+      .theme-card figure {
+        position: relative;
+      }
+
+      .theme-card img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 21 / 9;
+        object-fit: cover;
+        object-position: top center;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .theme-card .badge {
+        position: absolute;
+        left: 14px;
+        top: 14px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .theme-card .cap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 18px;
+      }
+
+      .theme-card h3 {
+        font-size: 28px;
+        font-weight: 650;
+      }
+
+      .theme-card h3 span {
+        font-size: 17px;
+        font-weight: 400;
+        color: var(--ink-3);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-left: 12px;
+      }
+
+      .dots {
+        display: flex;
+        gap: 7px;
+      }
+
+      .dots i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: block;
+      }
+
+      /* ---------- 单主题页 ---------- */
+
+      .feature-body {
+        display: grid;
+        grid-template-columns: 1fr 742px;
+        gap: 92px;
+        align-items: center;
+        margin-top: 40px;
+        flex: 1;
+      }
+
+      .feature-body.flip {
+        grid-template-columns: 742px 1fr;
+      }
+
+      .feature-shot img {
+        display: block;
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+
+      .feature-copy .index {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 21px;
+        letter-spacing: 0.16em;
+        color: var(--ink-3);
+      }
+
+      .feature-copy .index b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .feature-copy .index .pill {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+
+      .feature-copy h2 {
+        margin-top: 26px;
+        font-size: 72px;
+        line-height: 1.14;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+
+      .feature-copy .lead {
+        margin-top: 22px;
+        font-size: 29px;
+        line-height: 1.7;
+        color: var(--ink-2);
+      }
+
+      .feat-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px 30px;
+        margin-top: 38px;
+      }
+
+      .feat-list div {
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+      }
+
+      .feat-list span {
+        display: block;
+        font-size: 17px;
+        letter-spacing: 0.12em;
+        color: var(--ink-3);
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+
+      .feat-list b {
+        font-size: 26px;
+        font-weight: 600;
+      }
+
+      .palette {
+        display: flex;
+        gap: 12px;
+        margin-top: 38px;
+      }
+
+      .palette figure {
+        flex: 1;
+      }
+
+      .palette i {
+        display: block;
+        height: 74px;
+        border-radius: 9px;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+      }
+
+      .palette figcaption {
+        margin-top: 10px;
+        font-size: 16px;
+        color: var(--ink-3);
+        letter-spacing: 0.02em;
+      }
+
+      .tags {
+        display: flex;
+        gap: 10px;
+        margin-top: 32px;
+      }
+
+      .tags span {
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 9px 18px;
+        font-size: 19px;
+        color: var(--ink-2);
+      }
+
+      /* ---------- 其余主题 ---------- */
+
+      .grid-8 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 40px 40px;
+        margin-top: 50px;
+      }
+
+      .grid-8 .theme-card img {
+        aspect-ratio: 16 / 9;
+      }
+
+      .grid-8 .theme-card .cap {
+        align-items: flex-start;
+        margin-top: 16px;
+      }
+
+      .grid-8 .theme-card h3 {
+        font-size: 26px;
+      }
+
+      .grid-8 .theme-card p {
+        margin-top: 8px;
+        font-size: 21px;
+        line-height: 1.5;
+        color: var(--ink-3);
+        max-width: 400px;
+      }
+
+      .grid-8 .dots {
+        padding-top: 7px;
+      }
+
+      .foot-note {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        padding-top: 27px;
+        font-size: 22px;
+        color: var(--ink-3);
+      }
+
+      .foot-note b {
+        color: var(--ink-2);
+        font-weight: 600;
+      }
+
+      /* ---------- 深色页 ---------- */
+
+      .dark-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 64px;
+        margin-top: 64px;
+      }
+
+      .dark-body figure figcaption {
+        display: flex;
+        justify-content: space-between;
+        font-size: 23px;
+        color: rgba(244, 242, 238, 0.55);
+        margin-bottom: 18px;
+        letter-spacing: 0.04em;
+      }
+
+      .dark-body img {
+        display: block;
+        width: 100%;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.45);
+      }
+
+      .dark-foot {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        padding-top: 30px;
+        font-size: 23px;
+        color: rgba(244, 242, 238, 0.55);
+      }
+
+      .dark-foot .keys {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      kbd {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        height: 44px;
+        padding: 0 12px;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-family: inherit;
+        font-size: 20px;
+        color: var(--ink-2);
+        box-shadow: 0 2px 0 var(--line);
+      }
+
+      .is-dark kbd {
+        border-color: rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(244, 242, 238, 0.8);
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+      }
+
+      /* ---------- 切换页 ---------- */
+
+      .switch-body {
+        display: grid;
+        grid-template-columns: 900px 1fr;
+        gap: 110px;
+        margin-top: 36px;
+        align-items: center;
+        flex: 1;
+      }
+
+      .switch-body h2 {
+        font-size: 72px;
+        line-height: 1.16;
+        letter-spacing: -0.015em;
+      }
+
+      .switch-body .lead {
+        margin-top: 26px;
+        font-size: 30px;
+        line-height: 1.7;
+        color: var(--ink-2);
+      }
+
+      .key-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 40px;
+        font-size: 21px;
+        color: var(--ink-3);
+      }
+
+      .key-row b {
+        margin-left: 14px;
+        font-weight: 400;
+      }
+
+      .picker {
+        width: 720px;
+        margin-left: auto;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: 0 40px 90px rgba(24, 22, 18, 0.18), 0 2px 8px rgba(24, 22, 18, 0.05);
+        overflow: hidden;
+      }
+
+      .picker-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 22px;
+        border-bottom: 1px solid var(--line);
+        font-size: 21px;
+      }
+
+      .picker-bar .app {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 600;
+      }
+
+      .picker-bar .trigger {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 15px;
+        font-size: 19px;
+      }
+
+      .trigger i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: block;
+      }
+
+      .trigger s {
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid var(--ink-3);
+        text-decoration: none;
+        margin-left: 6px;
+      }
+
+      .picker-list {
+        padding: 10px;
+      }
+
+      .picker-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 14px;
+        height: 46px;
+        border-radius: 10px;
+        font-size: 21px;
+        color: var(--ink);
+      }
+
+      .picker-row i {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        flex: none;
+        display: block;
+      }
+
+      .picker-row span.en {
+        font-size: 16px;
+        color: var(--ink-3);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-left: auto;
+      }
+
+      .picker-row .def {
+        font-size: 15px;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-radius: 999px;
+        padding: 3px 10px;
+        margin-left: 10px;
+      }
+
+      .picker-row.on {
+        background: var(--accent-soft);
+      }
+
+      .picker-row.on .check {
+        color: var(--accent);
+        font-weight: 700;
+        margin-left: 12px;
+      }
+
+      .check {
+        width: 22px;
+        text-align: right;
+        margin-left: 12px;
+      }
+
+      /* ---------- 收尾 ---------- */
+
+      .closing h2 {
+        margin-top: 46px;
+        font-size: 78px;
+        line-height: 1.14;
+        letter-spacing: -0.015em;
+        max-width: 1500px;
+      }
+
+      .closing .lead {
+        margin-top: 26px;
+        font-size: 31px;
+        color: var(--ink-2);
+      }
+
+      .next-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 40px;
+        margin-top: 66px;
+      }
+
+      .next-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 42px 40px 40px;
+      }
+
+      .next-card em {
+        font-style: normal;
+        font-size: 20px;
+        letter-spacing: 0.14em;
+        color: var(--ink-3);
+      }
+
+      .next-card h3 {
+        margin-top: 22px;
+        font-size: 38px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+
+      .next-card p {
+        margin-top: 16px;
+        font-size: 25px;
+        line-height: 1.65;
+        color: var(--ink-2);
+      }
+
+      .next-card .tag {
+        display: inline-block;
+        margin-top: 30px;
+        font-size: 19px;
+        color: var(--ink-3);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 16px;
+      }
+
+      .closing .pull {
+        margin-top: 82px;
+        padding-left: 30px;
+        border-left: 3px solid var(--accent);
+        font-size: 50px;
+        line-height: 1.5;
+        color: var(--ink-2);
+      }
+      .closing-footer {
+        margin-top: auto;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        border-top: 1px solid var(--line);
+        padding-top: 34px;
+      }
+
+      .closing-footer .thanks {
+        font-size: 66px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .closing-footer .note {
+        font-size: 24px;
+        color: var(--ink-3);
+        text-align: right;
+        line-height: 1.6;
+      }
+
+      /* ---------- 导航 ---------- */
+
+      .chrome {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      .progress {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 4px;
+        background: rgba(23, 23, 26, 0.07);
+      }
+
+      .progress i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--accent);
+        transition: width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+
+      body.dark-chrome .progress {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .pager {
+        position: absolute;
+        right: 268px;
+        bottom: 44px;
+        font-size: 22px;
+        letter-spacing: 0.1em;
+        color: var(--ink-3);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pager b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      body.dark-chrome .pager,
+      body.dark-chrome .hint {
+        color: rgba(244, 242, 238, 0.5);
+      }
+
+      body.dark-chrome .pager b {
+        color: #f4f2ee;
+      }
+
+      .nav {
+        position: absolute;
+        right: 140px;
+        bottom: 28px;
+        display: flex;
+        gap: 10px;
+        pointer-events: auto;
+      }
+
+      .nav button {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.6);
+        color: var(--ink-2);
+        font-size: 24px;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+        font-family: inherit;
+      }
+
+      .nav button:hover {
+        background: var(--card);
+        transform: translateY(-1px);
+      }
+
+      .nav button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      body.dark-chrome .nav button {
+        border-color: rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(244, 242, 238, 0.8);
+      }
+
+      .hint {
+        position: absolute;
+        left: 1044px;
+        bottom: 44px;
+        font-size: 19px;
+        color: var(--ink-3);
+        letter-spacing: 0.06em;
+      }
+
+      .mods {
+        position: absolute;
+        left: 140px;
+        bottom: 26px;
+        display: flex;
+        gap: 30px;
+        pointer-events: auto;
+      }
+
+      .mod {
+        display: flex;
+        align-items: baseline;
+        gap: 9px;
+        padding: 4px 0 8px;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: none;
+        font-family: inherit;
+        font-size: 20px;
+        letter-spacing: 0.04em;
+        color: var(--ink-3);
+        cursor: pointer;
+        transition: color 0.2s, border-color 0.2s;
+      }
+
+      .mod em {
+        font-style: normal;
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.6;
+      }
+
+      .mod:hover {
+        color: var(--ink-2);
+      }
+
+      .mod.is-on {
+        color: var(--ink);
+        border-bottom-color: var(--accent);
+      }
+
+      body.dark-chrome .mod {
+        color: rgba(244, 242, 238, 0.42);
+      }
+
+      body.dark-chrome .mod:hover,
+      body.dark-chrome .mod.is-on {
+        color: #f4f2ee;
+      }
+
+      /* ---------- 功能页 ---------- */
+
+      .nums {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 26px;
+        margin-top: 56px;
+      }
+
+      .num-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 32px 30px 28px;
+      }
+
+      .num-card b {
+        display: block;
+        font-size: 64px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .num-card span {
+        display: block;
+        margin-top: 10px;
+        font-size: 22px;
+        color: var(--ink-3);
+      }
+
+      .num-card i {
+        display: block;
+        margin-top: 6px;
+        font-style: normal;
+        font-size: 20px;
+        color: var(--ink-3);
+      }
+
+      .status {
+        display: flex;
+        height: 20px;
+        margin-top: 52px;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .status i {
+        display: block;
+        height: 100%;
+      }
+
+      .status-legend {
+        display: flex;
+        gap: 46px;
+        margin-top: 22px;
+        font-size: 21px;
+        color: var(--ink-3);
+      }
+
+      .status-legend b {
+        color: var(--ink-2);
+        font-weight: 600;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 34px;
+        margin-top: 52px;
+      }
+
+      .step-card {
+        border-top: 2px solid var(--accent);
+        padding-top: 24px;
+      }
+
+      .step-card em {
+        font-style: normal;
+        font-size: 19px;
+        letter-spacing: 0.14em;
+        color: var(--ink-3);
+      }
+
+      .step-card h3 {
+        margin-top: 12px;
+        font-size: 34px;
+        font-weight: 650;
+      }
+
+      .step-card p {
+        margin-top: 12px;
+        font-size: 22px;
+        line-height: 1.6;
+        color: var(--ink-2);
+      }
+
+      .wide-shot {
+        margin-top: 40px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--card);
+      }
+
+      .wide-shot img {
+        display: block;
+        width: 100%;
+      }
+
+      .quote-line {
+        margin-top: auto;
+        padding-left: 30px;
+        border-left: 3px solid var(--accent);
+        font-size: 44px;
+        line-height: 1.5;
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage" id="stage">
+      <!-- 01 封面 -->
+      <section class="slide cover" data-mod="theme">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台</span>
+          <span>产品演示 · PART 01 主题设计</span>
+        </header>
+
+        <div class="cover-copy">
+          <p class="eyebrow">THEME SYSTEM</p>
+          <h1>一套界面<br /><span>十一种气质</span></h1>
+          <p class="lead">不换骨架，只换品牌语言。</p>
+          <p class="body">
+            同一套页面、同一组组件，换一组设计令牌，就能贴合不同团队的工作气质——从极简黑白，到带贴图的游戏皮肤。
+          </p>
+
+          <div class="stats">
+            <div class="stat"><b>11</b><span>套主题</span></div>
+            <div class="stat"><b>10</b><span>套支持深色</span></div>
+            <div class="stat"><b>0</b><span>处结构改动</span></div>
+          </div>
+        </div>
+
+        <div class="cover-art" aria-hidden="true">
+          <figure class="shot shot-a"><img src="{{IMG:claude}}" alt="" /></figure>
+          <figure class="shot shot-b"><img src="{{IMG:discord}}" alt="" /></figure>
+        </div>
+
+        <footer class="cover-footer">
+          <div class="swatch-line">
+            <span class="dots">
+              <i style="background: oklch(0.5772 0.2129 274)"></i>
+              <i style="background: oklch(0.6171 0.1375 39.0427)"></i>
+              <i style="background: oklch(0 0 0)"></i>
+              <i style="background: oklch(0.5555 0 0)"></i>
+              <i style="background: oklch(0.8348 0.1302 160.908)"></i>
+              <i style="background: oklch(0.8871 0.2122 128.5041)"></i>
+              <i style="background: oklch(0.4891 0 0)"></i>
+              <i style="background: oklch(0.6863 0.1743 34.2614)"></i>
+              <i style="background: oklch(0.642 0.1691 38.5815)"></i>
+              <i style="background: oklch(0.4335 0.0754 182.2315)"></i>
+              <i style="background: #5a81a2"></i>
+            </span>
+            <span>十一套主题，共用同一套页面</span>
+          </div>
+          <span>汇报人 ______ · 2026</span>
+        </footer>
+      </section>
+
+      <!-- 02 设计主张 -->
+      <section class="slide" data-mod="theme">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 主题设计</span>
+          <span>01 — 设计主张</span>
+        </header>
+
+        <div class="cols">
+          <div>
+            <h2>主题不是换色，<br />是换一套视觉语言</h2>
+            <p class="lead">
+              颜色、字体、圆角、质感，被统一抽象成一组设计令牌。换主题时页面结构不动，气质整体切换。
+            </p>
+
+            <div class="points">
+              <div class="point">
+                <em>01</em>
+                <div>
+                  <h3>统一骨架</h3>
+                  <p>页面结构、组件尺寸、交互路径完全一致。演示、培训、验收只认一套界面。</p>
+                </div>
+              </div>
+              <div class="point">
+                <em>02</em>
+                <div>
+                  <h3>全套令牌</h3>
+                  <p>背景、文字、描边、图表、侧栏、圆角与字体，全部由主题声明。</p>
+                </div>
+              </div>
+              <div class="point">
+                <em>03</em>
+                <div>
+                  <h3>皮肤可插拔</h3>
+                  <p>一套主题一个文件，新品牌气质随时加入，旧页面自动跟随。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="samples">
+            <div class="sample">
+              <header>陶土 <span>CLAUDE</span></header>
+              <div
+                class="mock"
+                style="
+                  --bg: oklch(0.9818 0.0054 95.0986);
+                  --fg: oklch(0.3438 0.0269 95.7226);
+                  --pri: oklch(0.6171 0.1375 39.0427);
+                  --pri-fg: #fff;
+                  --line-t: oklch(0.8847 0.0069 97.3627);
+                  --r: 0.5rem;
+                  --font-t: Georgia, 'Microsoft YaHei', serif;
+                "
+              >
+                <div class="mock-bar"><i></i><i></i><i></i></div>
+                <div class="mock-title">纤检对照台</div>
+                <div class="mock-sub">涤 / 棉 · 三步齐全</div>
+                <div class="mock-input">搜索纤维组合…</div>
+                <div class="mock-row"><span class="mock-btn">查标准</span><span class="mock-badge">现行</span></div>
+                <div class="mock-bars">
+                  <i style="background: oklch(0.5583 0.1276 42.9956); height: 58%"></i>
+                  <i style="background: oklch(0.6898 0.1581 290.4107); height: 92%"></i>
+                  <i style="background: oklch(0.8816 0.0276 93.128); height: 44%"></i>
+                  <i style="background: oklch(0.8822 0.0403 298.1792); height: 72%"></i>
+                  <i style="background: oklch(0.5608 0.1348 42.0584); height: 36%"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="sample">
+              <header>靛紫 <span>DISCORD</span></header>
+              <div
+                class="mock"
+                style="
+                  --bg: oklch(0.994 0 0);
+                  --fg: oklch(0 0 0);
+                  --pri: oklch(0.5772 0.2129 274);
+                  --pri-fg: #fff;
+                  --line-t: oklch(0.9401 0 0);
+                  --r: 0.75rem;
+                  --font-t: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+                "
+              >
+                <div class="mock-bar"><i></i><i></i><i></i></div>
+                <div class="mock-title">纤检对照台</div>
+                <div class="mock-sub">涤 / 棉 · 三步齐全</div>
+                <div class="mock-input">搜索纤维组合…</div>
+                <div class="mock-row"><span class="mock-btn">查标准</span><span class="mock-badge">现行</span></div>
+                <div class="mock-bars">
+                  <i style="background: oklch(0.5772 0.2129 274); height: 58%"></i>
+                  <i style="background: oklch(0.8726 0.0593 270.45); height: 92%"></i>
+                  <i style="background: oklch(0.6792 0.1659 272.92); height: 44%"></i>
+                  <i style="background: oklch(0.931 0.0312 269.69); height: 72%"></i>
+                  <i style="background: oklch(0.7896 0.105 270.59); height: 36%"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="sample">
+              <header>灰阶 <span>MONO</span></header>
+              <div
+                class="mock"
+                style="
+                  --bg: oklch(1 0 0);
+                  --fg: oklch(0.1448 0 0);
+                  --pri: oklch(0.5555 0 0);
+                  --pri-fg: #fff;
+                  --line-t: oklch(0.9219 0 0);
+                  --r: 0rem;
+                  --font-t: 'Courier New', ui-monospace, monospace;
+                "
+              >
+                <div class="mock-bar"><i></i><i></i><i></i></div>
+                <div class="mock-title">纤检对照台</div>
+                <div class="mock-sub">涤 / 棉 · 三步齐全</div>
+                <div class="mock-input">搜索纤维组合…</div>
+                <div class="mock-row"><span class="mock-btn">查标准</span><span class="mock-badge">现行</span></div>
+                <div class="mock-bars">
+                  <i style="background: oklch(0.2 0 0); height: 58%"></i>
+                  <i style="background: oklch(0.4 0 0); height: 92%"></i>
+                  <i style="background: oklch(0.55 0 0); height: 44%"></i>
+                  <i style="background: oklch(0.75 0 0); height: 72%"></i>
+                  <i style="background: oklch(0.92 0 0); height: 36%"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot-note">
+          <span>同一段界面代码，只替换设计令牌</span>
+          <span><b>组件零改动</b> · 图表零改动 · 交互零改动</span>
+        </div>
+      </section>
+
+      <!-- 03 主题全景 -->
+      <section class="slide" data-mod="theme">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 主题设计</span>
+          <span>02 — 主题全景</span>
+        </header>
+
+        <div class="page-head">
+          <h2>十一种主题，一眼看完</h2>
+          <p class="sub">同一张「涤 / 棉」对照页，只切换主题。每张卡片下方的五个圆点，就是这套主题的图表色板。</p>
+        </div>
+
+        <div class="theme-grid">
+          <article class="theme-card">
+            <figure>
+              <img src="{{IMG:discord}}" alt="靛紫主题" />
+              <span class="badge">默认</span>
+            </figure>
+            <div class="cap">
+              <h3>靛紫<span>Discord</span></h3>
+              <span class="dots">
+                <i style="background: oklch(0.5772 0.2129 274)"></i><i style="background: oklch(0.8726 0.0593 270.45)"></i
+                ><i style="background: oklch(0.6792 0.1659 272.92)"></i><i style="background: oklch(0.931 0.0312 269.69)"></i
+                ><i style="background: oklch(0.7896 0.105 270.59)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:claude}}" alt="陶土主题" /></figure>
+            <div class="cap">
+              <h3>陶土<span>Claude</span></h3>
+              <span class="dots">
+                <i style="background: oklch(0.5583 0.1276 42.9956)"></i><i style="background: oklch(0.6898 0.1581 290.4107)"></i
+                ><i style="background: oklch(0.8816 0.0276 93.128)"></i><i style="background: oklch(0.8822 0.0403 298.1792)"></i
+                ><i style="background: oklch(0.5608 0.1348 42.0584)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:vercel}}" alt="黑白主题" /></figure>
+            <div class="cap">
+              <h3>黑白<span>Vercel</span></h3>
+              <span class="dots">
+                <i style="background: oklch(0.81 0.17 75.35)"></i><i style="background: oklch(0.55 0.22 264.53)"></i
+                ><i style="background: oklch(0.72 0 0)"></i><i style="background: oklch(0.92 0 0)"></i
+                ><i style="background: oklch(0.56 0 0)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:mono}}" alt="灰阶主题" /></figure>
+            <div class="cap">
+              <h3>灰阶<span>Mono</span></h3>
+              <span class="dots">
+                <i style="background: oklch(0.2 0 0)"></i><i style="background: oklch(0.4 0 0)"></i
+                ><i style="background: oklch(0.55 0 0)"></i><i style="background: oklch(0.75 0 0)"></i
+                ><i style="background: oklch(0.92 0 0)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:supabase}}" alt="翠绿主题" /></figure>
+            <div class="cap">
+              <h3>翠绿<span>Supabase</span></h3>
+              <span class="dots">
+                <i style="background: oklch(0.8348 0.1302 160.908)"></i><i style="background: oklch(0.6231 0.188 259.8145)"></i
+                ><i style="background: oklch(0.6056 0.2189 292.7172)"></i><i style="background: oklch(0.7686 0.1647 70.0804)"></i
+                ><i style="background: oklch(0.6959 0.1491 162.4796)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:light-green}}" alt="浅绿主题" /></figure>
+            <div class="cap">
+              <h3>浅绿<span>Light Green</span></h3>
+              <span class="dots">
+                <i style="background: oklch(0.8871 0.2122 128.5041)"></i><i style="background: oklch(0.3717 0.0392 257.287)"></i
+                ><i style="background: oklch(0.7227 0.192 149.5793)"></i><i style="background: oklch(0.5544 0.0407 257.4166)"></i
+                ><i style="background: oklch(0.7107 0.0351 256.7878)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:notebook}}" alt="笔记本主题" /></figure>
+            <div class="cap">
+              <h3>笔记本<span>Notebook</span></h3>
+              <span class="dots">
+                <i style="background: oklch(0.3211 0 0)"></i><i style="background: oklch(0.4495 0 0)"></i
+                ><i style="background: oklch(0.5693 0 0)"></i><i style="background: oklch(0.683 0 0)"></i
+                ><i style="background: oklch(0.7921 0 0)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:zen}}" alt="禅意主题" /></figure>
+            <div class="cap">
+              <h3>禅意<span>Zen</span></h3>
+              <span class="dots">
+                <i style="background: oklch(0.6863 0.1743 34.2614)"></i><i style="background: oklch(0.235 0 0)"></i
+                ><i style="background: oklch(0.4688 0.0136 84.5932)"></i><i style="background: oklch(0.7057 0.025 82.0932)"></i
+                ><i style="background: oklch(0.834 0.0232 87.163)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:astro-vista}}" alt="星野主题" /></figure>
+            <div class="cap">
+              <h3>星野<span>Astro Vista</span></h3>
+              <span class="dots">
+                <i style="background: oklch(0.6693 0.0706 248.923)"></i><i style="background: oklch(0.6678 0.1546 41.62)"></i
+                ><i style="background: oklch(0.5957 0.1807 19.9763)"></i><i style="background: oklch(0.7859 0.1342 83.6986)"></i
+                ><i style="background: oklch(0.4227 0.0732 267.3899)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:whatsapp}}" alt="青碧主题" /></figure>
+            <div class="cap">
+              <h3>青碧<span>WhatsApp</span></h3>
+              <span class="dots">
+                <i style="background: oklch(0.761 0.2015 149.7403)"></i><i style="background: oklch(0.4335 0.0754 182.2315)"></i
+                ><i style="background: oklch(0.5762 0.0995 182.3964)"></i><i style="background: oklch(0.7356 0.137 232.8053)"></i
+                ><i style="background: oklch(0.6509 0.1283 170.4258)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:shittim}}" alt="基沃托斯主题" /></figure>
+            <div class="cap">
+              <h3>基沃托斯<span>Shittim</span></h3>
+              <span class="dots">
+                <i style="background: #5a81a2"></i><i style="background: #08c8f8"></i><i style="background: #f898c8"></i
+                ><i style="background: #8fb4d4"></i><i style="background: #384878"></i>
+              </span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 04 陶土 -->
+      <section class="slide" data-mod="theme">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 主题设计</span>
+          <span>03 — 重点主题</span>
+        </header>
+
+        <div class="feature-body">
+          <figure class="feature-shot"><img src="{{IMG:claude}}" alt="陶土主题的纤检对照台页面" /></figure>
+
+          <div class="feature-copy">
+            <div class="index"><b>01</b><span>陶土 · CLAUDE</span></div>
+            <h2>像纸，<br />也像陶土</h2>
+            <p class="lead">米色纸感打底，主色取陶土橙，标题换衬线。适合需要「认真读」的页面。</p>
+
+            <div class="feat-list">
+              <div><span>背景</span><b>纸感米色</b></div>
+              <div><span>强调色</span><b>只留一种陶土橙</b></div>
+              <div><span>标题</span><b>衬线字体</b></div>
+              <div><span>图表</span><b>紫 + 雾粉搭配</b></div>
+            </div>
+
+            <div class="palette">
+              <figure><i style="background: oklch(0.9818 0.0054 95.0986)"></i><figcaption>画布</figcaption></figure>
+              <figure><i style="background: oklch(0.6171 0.1375 39.0427)"></i><figcaption>主色</figcaption></figure>
+              <figure><i style="background: oklch(0.6898 0.1581 290.4107)"></i><figcaption>图表 · 紫</figcaption></figure>
+              <figure><i style="background: oklch(0.8816 0.0276 93.128)"></i><figcaption>图表 · 沙</figcaption></figure>
+              <figure><i style="background: oklch(0.3438 0.0269 95.7226)"></i><figcaption>文字</figcaption></figure>
+              <figure><i style="background: oklch(0.8847 0.0069 97.3627)"></i><figcaption>描边</figcaption></figure>
+            </div>
+
+            <div class="tags"><span>报告</span><span>审阅</span><span>正式文档</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 靛紫 -->
+      <section class="slide" data-mod="theme">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 主题设计</span>
+          <span>04 — 默认主题</span>
+        </header>
+
+        <div class="feature-body flip">
+          <div class="feature-copy">
+            <div class="index"><b>02</b><span>靛紫 · DISCORD</span><span class="pill">默认</span></div>
+            <h2>冷白、浓紫、<br />大圆角</h2>
+            <p class="lead">冷白画布上只保留一种高饱和紫，圆角更大、字距更松，界面像一块干净的屏幕。</p>
+
+            <div class="feat-list">
+              <div><span>背景</span><b>近纯白冷调</b></div>
+              <div><span>强调色</span><b>单一高饱和紫</b></div>
+              <div><span>圆角</span><b>0.75rem</b></div>
+              <div><span>图表</span><b>同族紫阶</b></div>
+            </div>
+
+            <div class="palette">
+              <figure><i style="background: oklch(0.994 0 0)"></i><figcaption>画布</figcaption></figure>
+              <figure><i style="background: oklch(0.5772 0.2129 274)"></i><figcaption>主色</figcaption></figure>
+              <figure><i style="background: oklch(0.94 0.03 277)"></i><figcaption>浅紫</figcaption></figure>
+              <figure><i style="background: oklch(0.6792 0.1659 272.92)"></i><figcaption>图表 · 中紫</figcaption></figure>
+              <figure><i style="background: oklch(0 0 0)"></i><figcaption>文字</figcaption></figure>
+              <figure><i style="background: oklch(0.9401 0 0)"></i><figcaption>描边</figcaption></figure>
+            </div>
+
+            <div class="tags"><span>日常操作</span><span>看板</span><span>协作</span></div>
+          </div>
+
+          <figure class="feature-shot"><img src="{{IMG:discord}}" alt="靛紫主题的纤检对照台页面" /></figure>
+        </div>
+      </section>
+
+      <!-- 06 其余主题 -->
+      <section class="slide" data-mod="theme">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 主题设计</span>
+          <span>05 — 其余气质</span>
+        </header>
+
+        <div class="page-head">
+          <h2>还有八种，各有各的脾气</h2>
+          <p class="sub">同样一套页面，换上另一组令牌。挑主题时看三件事：底色、字体、强调色。</p>
+        </div>
+
+        <div class="grid-8">
+          <article class="theme-card">
+            <figure><img src="{{IMG:vercel}}" alt="黑白主题" /></figure>
+            <div class="cap">
+              <div>
+                <h3>黑白</h3>
+                <p>纯黑白配无衬线字体，克制到只剩内容。</p>
+              </div>
+              <span class="dots">
+                <i style="background: oklch(0.81 0.17 75.35)"></i><i style="background: oklch(0.55 0.22 264.53)"></i
+                ><i style="background: oklch(0.72 0 0)"></i><i style="background: oklch(0.92 0 0)"></i
+                ><i style="background: oklch(0.56 0 0)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:mono}}" alt="灰阶主题" /></figure>
+            <div class="cap">
+              <div>
+                <h3>灰阶</h3>
+                <p>等宽字形、零圆角，像工程师的终端。</p>
+              </div>
+              <span class="dots">
+                <i style="background: oklch(0.2 0 0)"></i><i style="background: oklch(0.4 0 0)"></i
+                ><i style="background: oklch(0.55 0 0)"></i><i style="background: oklch(0.75 0 0)"></i
+                ><i style="background: oklch(0.92 0 0)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:supabase}}" alt="翠绿主题" /></figure>
+            <div class="cap">
+              <div>
+                <h3>翠绿</h3>
+                <p>清透绿配圆体，轻快的开发者气质。</p>
+              </div>
+              <span class="dots">
+                <i style="background: oklch(0.8348 0.1302 160.908)"></i><i style="background: oklch(0.6231 0.188 259.8145)"></i
+                ><i style="background: oklch(0.6056 0.2189 292.7172)"></i><i style="background: oklch(0.7686 0.1647 70.0804)"></i
+                ><i style="background: oklch(0.6959 0.1491 162.4796)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:light-green}}" alt="浅绿主题" /></figure>
+            <div class="cap">
+              <div>
+                <h3>浅绿</h3>
+                <p>亮绿强调与 1rem 圆角，年轻、直接。</p>
+              </div>
+              <span class="dots">
+                <i style="background: oklch(0.8871 0.2122 128.5041)"></i><i style="background: oklch(0.3717 0.0392 257.287)"></i
+                ><i style="background: oklch(0.7227 0.192 149.5793)"></i><i style="background: oklch(0.5544 0.0407 257.4166)"></i
+                ><i style="background: oklch(0.7107 0.0351 256.7878)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:notebook}}" alt="笔记本主题" /></figure>
+            <div class="cap">
+              <div>
+                <h3>笔记本</h3>
+                <p>手写字与纸本边缘，像一页工作笔记。</p>
+              </div>
+              <span class="dots">
+                <i style="background: oklch(0.3211 0 0)"></i><i style="background: oklch(0.4495 0 0)"></i
+                ><i style="background: oklch(0.5693 0 0)"></i><i style="background: oklch(0.683 0 0)"></i
+                ><i style="background: oklch(0.7921 0 0)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:zen}}" alt="禅意主题" /></figure>
+            <div class="cap">
+              <div>
+                <h3>禅意</h3>
+                <p>米灰底配衬线标题，安静、克制。</p>
+              </div>
+              <span class="dots">
+                <i style="background: oklch(0.6863 0.1743 34.2614)"></i><i style="background: oklch(0.235 0 0)"></i
+                ><i style="background: oklch(0.4688 0.0136 84.5932)"></i><i style="background: oklch(0.7057 0.025 82.0932)"></i
+                ><i style="background: oklch(0.834 0.0232 87.163)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:astro-vista}}" alt="星野主题" /></figure>
+            <div class="cap">
+              <div>
+                <h3>星野</h3>
+                <p>暖橙与旅行衬线，适合团队门户。</p>
+              </div>
+              <span class="dots">
+                <i style="background: oklch(0.6693 0.0706 248.923)"></i><i style="background: oklch(0.6678 0.1546 41.62)"></i
+                ><i style="background: oklch(0.5957 0.1807 19.9763)"></i><i style="background: oklch(0.7859 0.1342 83.6986)"></i
+                ><i style="background: oklch(0.4227 0.0732 267.3899)"></i>
+              </span>
+            </div>
+          </article>
+
+          <article class="theme-card">
+            <figure><img src="{{IMG:whatsapp}}" alt="青碧主题" /></figure>
+            <div class="cap">
+              <div>
+                <h3>青碧</h3>
+                <p>墨绿与大圆角，通信工具般的亲和。</p>
+              </div>
+              <span class="dots">
+                <i style="background: oklch(0.761 0.2015 149.7403)"></i><i style="background: oklch(0.4335 0.0754 182.2315)"></i
+                ><i style="background: oklch(0.5762 0.0995 182.3964)"></i><i style="background: oklch(0.7356 0.137 232.8053)"></i
+                ><i style="background: oklch(0.6509 0.1283 170.4258)"></i>
+              </span>
+            </div>
+          </article>
+        </div>
+
+        <div class="foot-note">
+          <span>基沃托斯是固定浅色皮肤，其余九套都带深色版本</span>
+          <span><b>八套 / 十一套</b> 气质</span>
+        </div>
+      </section>
+
+      <!-- 07 深色 -->
+      <section class="slide is-dark" data-mod="theme">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 主题设计</span>
+          <span>06 — 明暗</span>
+        </header>
+
+        <div class="page-head">
+          <h2>同一主题，<br />也有夜晚的一面</h2>
+          <p class="sub" style="color: rgba(244, 242, 238, 0.5)">深色不是反色，而是重新配过的另一组令牌：背景压暗、文字提亮、图表降饱和。</p>
+        </div>
+
+        <div class="dark-body">
+          <figure>
+            <figcaption><span>陶土 · 深色</span><span>Claude</span></figcaption>
+            <img src="{{IMG:claude-dark}}" alt="陶土主题深色模式" />
+          </figure>
+          <figure>
+            <figcaption><span>靛紫 · 深色</span><span>Discord</span></figcaption>
+            <img src="{{IMG:discord-dark}}" alt="靛紫主题深色模式" />
+          </figure>
+        </div>
+
+        <div class="dark-foot">
+          <span><b style="color: #f4f2ee">10 / 11</b> 套主题支持深色 · 基沃托斯为固定浅色皮肤</span>
+          <span class="keys">切换深浅色<kbd>⌘</kbd><kbd>⇧</kbd><kbd>D</kbd><span style="margin: 0 8px">/</span><kbd>Ctrl</kbd><kbd>⇧</kbd><kbd>D</kbd></span>
+        </div>
+      </section>
+
+      <!-- 08 切换体验 -->
+      <section class="slide" data-mod="theme">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 主题设计</span>
+          <span>07 — 切换体验</span>
+        </header>
+
+        <div class="switch-body">
+          <div>
+            <h2>换主题，<br />不必离开正在做的事</h2>
+            <p class="lead">主题切换是即时、可记忆、可被快捷键叫出来的。选完继续干活，页面不会重来。</p>
+
+            <div class="points">
+              <div class="point">
+                <em>01</em>
+                <div>
+                  <h3>即时生效</h3>
+                  <p>点一下，当前页面立刻换装，不需要刷新。</p>
+                </div>
+              </div>
+              <div class="point">
+                <em>02</em>
+                <div>
+                  <h3>记住选择</h3>
+                  <p>选择写进 cookie，下次打开还是上次的样子。</p>
+                </div>
+              </div>
+              <div class="point">
+                <em>03</em>
+                <div>
+                  <h3>图表跟随</h3>
+                  <p>图表色板来自同一套令牌，报表不会花掉。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="key-row">快捷键<kbd>D</kbd><b>再按一次 <kbd>D</kbd></b></div>
+          </div>
+
+          <div class="picker" aria-hidden="true">
+            <div class="picker-bar">
+              <span class="app"><i class="mark"></i>纤检对照台</span>
+              <span class="trigger"><i></i>靛紫<s></s></span>
+            </div>
+            <div class="picker-list">
+              <div class="picker-row on">
+                <i style="background: oklch(0.5772 0.2129 274)"></i>靛紫<span class="def">默认</span
+                ><span class="en">Discord</span><span class="check">✓</span>
+              </div>
+              <div class="picker-row">
+                <i style="background: oklch(0.6171 0.1375 39.0427)"></i>陶土<span class="en">Claude</span><span class="check"></span>
+              </div>
+              <div class="picker-row">
+                <i style="background: oklch(0 0 0)"></i>黑白<span class="en">Vercel</span><span class="check"></span>
+              </div>
+              <div class="picker-row">
+                <i style="background: oklch(0.5555 0 0)"></i>灰阶<span class="en">Mono</span><span class="check"></span>
+              </div>
+              <div class="picker-row">
+                <i style="background: oklch(0.8348 0.1302 160.908)"></i>翠绿<span class="en">Supabase</span><span class="check"></span>
+              </div>
+              <div class="picker-row">
+                <i style="background: oklch(0.8871 0.2122 128.5041)"></i>浅绿<span class="en">Light Green</span><span class="check"></span>
+              </div>
+              <div class="picker-row">
+                <i style="background: oklch(0.4891 0 0)"></i>笔记本<span class="en">Notebook</span><span class="check"></span>
+              </div>
+              <div class="picker-row">
+                <i style="background: oklch(0.235 0 0)"></i>禅意<span class="en">Zen</span><span class="check"></span>
+              </div>
+              <div class="picker-row">
+                <i style="background: oklch(0.642 0.1691 38.5815)"></i>星野<span class="en">Astro Vista</span><span class="check"></span>
+              </div>
+              <div class="picker-row">
+                <i style="background: oklch(0.4335 0.0754 182.2315)"></i>青碧<span class="en">WhatsApp</span><span class="check"></span>
+              </div>
+              <div class="picker-row">
+                <i style="background: #5a81a2"></i>基沃托斯<span class="en">Shittim</span><span class="check"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 仪表盘 · 概览 -->
+      <section class="slide" data-mod="overview">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 仪表盘</span>
+          <span>01 — 数据概览</span>
+        </header>
+
+        <div class="page-head">
+          <h2>一屏看清<br />这一批数据</h2>
+          <p class="sub">四块内容回答同一件事：收了什么、现行率多少、哪些方法用得最多、成分怎么分布。</p>
+        </div>
+
+        <div class="feature-body">
+          <figure class="feature-shot">
+            <img src="{{IMG:overview}}" alt="仪表盘页面" />
+          </figure>
+
+          <div class="feature-copy">
+            <div class="index"><b>01</b><span>OVERVIEW</span></div>
+            <div class="feat-list">
+              <div><span>条目总量</span><b>91 条，按成分看趋势</b></div>
+              <div><span>常用方法</span><b>15 种，前五已排好序</b></div>
+              <div><span>收录料子</span><b>33 种组合，90% 现行</b></div>
+              <div><span>成分占比</span><b>棉 20%、聚酯 17%、羊毛 12%</b></div>
+            </div>
+            <div class="tags"><span>周会汇报</span><span>数据体检</span><span>领导看板</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 仪表盘 · 数字来源 -->
+      <section class="slide" data-mod="overview">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 仪表盘</span>
+          <span>02 — 数字从哪来</span>
+        </header>
+
+        <div class="page-head">
+          <h2>数字都不是<br />手填的</h2>
+          <p class="sub">仪表盘只做统计，口径只有一处：对照台的标准条目。改一条标准，这里立刻跟着变。</p>
+        </div>
+
+        <div class="nums">
+          <div class="num-card"><b>91</b><span>检测条目</span><i>全部来自对照台</i></div>
+          <div class="num-card"><b>82</b><span>现行标准</span><i>占 90%</i></div>
+          <div class="num-card"><b>33</b><span>纤维组合</span><i>覆盖常见混纺</i></div>
+          <div class="num-card"><b>15</b><span>检测方法</span><i>定性 + 定量</i></div>
+        </div>
+
+        <div class="status">
+          <i style="width: 90.1%; background: var(--accent)"></i>
+          <i style="width: 6.6%; background: oklch(0.74 0.13 80)"></i>
+          <i style="width: 3.3%; background: oklch(0.72 0.02 90)"></i>
+        </div>
+        <div class="status-legend">
+          <span><b>现行 82</b> 可直接引用</span>
+          <span><b>待核 6</b> 需要确认</span>
+          <span><b>已换版 3</b> 已被替代</span>
+        </div>
+
+        <p class="quote-line">统计口径只有一处，不用二次录入。</p>
+      </section>
+
+      <!-- 12 对照台 · 概览 -->
+      <section class="slide" data-mod="standards">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 纤检对照台</span>
+          <span>01 — 按料子查</span>
+        </header>
+
+        <div class="page-head">
+          <h2>说个料子，<br />就能查到做法</h2>
+          <p class="sub">不用记标准号。选组合或直接搜，三步方法、依据与状态一起给出来。</p>
+        </div>
+
+        <div class="feature-body">
+          <figure class="feature-shot">
+            <img src="{{IMG:discord}}" alt="纤检对照台页面" />
+          </figure>
+
+          <div class="feature-copy">
+            <div class="index"><b>01</b><span>STANDARDS</span></div>
+            <div class="feat-list">
+              <div><span>检索</span><b>33 种组合，搜「涤棉」即可</b></div>
+              <div><span>路线</span><b>定性 → 定量 → 标识三步</b></div>
+              <div><span>详情</span><b>编号、年份、状态、适用范围</b></div>
+              <div><span>提醒</span><b>不适用条件直接标红</b></div>
+            </div>
+            <div class="tags"><span>新人上手</span><span>客户问询</span><span>抽检复核</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13 对照台 · 三步 -->
+      <section class="slide" data-mod="standards">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 纤检对照台</span>
+          <span>02 — 三步路线</span>
+        </header>
+
+        <div class="page-head">
+          <h2>一次查清<br />三步怎么做</h2>
+          <p class="sub">每一步都带标准编号、年份与现行状态；有替代方法时并排列出。</p>
+        </div>
+
+        <div class="wide-shot">
+          <img src="{{IMG:steps}}" alt="三步方法卡片" />
+        </div>
+
+        <div class="steps">
+          <div class="step-card">
+            <em>STEP 01 · 定性</em>
+            <h3>先认出是什么纤维</h3>
+            <p>显微镜法看截面与纵向形态，一步锁定纤维种类。</p>
+          </div>
+          <div class="step-card">
+            <em>STEP 02 · 定量</em>
+            <h3>再测各占多少</h3>
+            <p>硫酸法、甲酸/氯化锌法按溶解性分别称量，不适用的条件当场标出。</p>
+          </div>
+          <div class="step-card">
+            <em>STEP 03 · 标识</em>
+            <h3>最后核对吊牌</h3>
+            <p>含量标识与实测比例对照，判断合规与否。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14 用户管理 · 账号 -->
+      <section class="slide" data-mod="users">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 用户管理</span>
+          <span>01 — 账号与角色</span>
+        </header>
+
+        <div class="page-head">
+          <h2>账号、角色，<br />在一处管</h2>
+          <p class="sub">列表里直接看姓名、手机号、角色与状态；新增用户在一个抽屉里填完。</p>
+        </div>
+
+        <div class="feature-body">
+          <figure class="feature-shot">
+            <img src="{{IMG:users}}" alt="用户管理列表" />
+          </figure>
+
+          <div class="feature-copy">
+            <div class="index"><b>01</b><span>USERS</span></div>
+            <div class="feat-list">
+              <div><span>列表</span><b>搜索、筛选、分页</b></div>
+              <div><span>新增</span><b>抽屉式表单，四步填完</b></div>
+              <div><span>角色</span><b>超级管理员 / 管理员 / 普通用户</b></div>
+              <div><span>状态</span><b>启用、停用、待邀请</b></div>
+            </div>
+            <div class="tags"><span>入职开通</span><span>离职停用</span><span>角色调整</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15 用户管理 · 权限 -->
+      <section class="slide" data-mod="users">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 用户管理</span>
+          <span>02 — 谁能看哪一页</span>
+        </header>
+
+        <div class="page-head">
+          <h2>谁能看哪一页，<br />打勾就行</h2>
+          <p class="sub">按角色勾选可见页面，保存后对下一次请求立刻生效；没勾的页面直接拦下。</p>
+        </div>
+
+        <div class="feature-body flip">
+          <div class="feature-copy">
+            <div class="index"><b>02</b><span>ACCESS</span></div>
+            <div class="feat-list">
+              <div><span>管理端</span><b>全部页面可见</b></div>
+              <div><span>普通用户</span><b>默认只看对照台</b></div>
+              <div><span>生效方式</span><b>保存即生效，无需重新登录</b></div>
+              <div><span>越权访问</span><b>直接拦到无权限页</b></div>
+            </div>
+            <div class="tags"><span>最小权限</span><span>新人只读</span><span>客户演示</span></div>
+          </div>
+
+          <figure class="feature-shot">
+            <img src="{{IMG:accounts}}" alt="角色可见页面矩阵" />
+          </figure>
+        </div>
+      </section>
+
+      <!-- 16 AI 问答 · 对话 -->
+      <section class="slide" data-mod="ai">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> AI 问答</span>
+          <span>01 — 问一句就有答案</span>
+        </header>
+
+        <div class="page-head">
+          <h2>用大白话问，<br />给可核对的答案</h2>
+          <p class="sub">问「涤棉混纺的含量怎么测」，答案直接落到三步方法与依据，不停在聊天层面。</p>
+        </div>
+
+        <div class="feature-body">
+          <figure class="feature-shot">
+            <img src="{{IMG:ai-query}}" alt="AI 问答页面" />
+          </figure>
+
+          <div class="feature-copy">
+            <div class="index"><b>01</b><span>ASK</span></div>
+            <div class="feat-list">
+              <div><span>提问</span><b>一句话，说料子 + 想问哪一步</b></div>
+              <div><span>答案</span><b>结论 + 三步 + 依据条数</b></div>
+              <div><span>出处</span><b>标准编号与年份一起给</b></div>
+              <div><span>下一步</span><b>一键在对照台打开</b></div>
+            </div>
+            <div class="tags"><span>现场答疑</span><span>新人自学</span><span>写报告前查证</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 17 AI 问答 · 答案结构 -->
+      <section class="slide" data-mod="ai">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> AI 问答</span>
+          <span>02 — 答案怎么组织</span>
+        </header>
+
+        <div class="page-head">
+          <h2>答案不是一段话，<br />是一张对照卡</h2>
+          <p class="sub">摘要、三步、依据、追问四块固定结构，来源标注「AI 解析」还是「本地解析」。</p>
+        </div>
+
+        <div class="feature-body">
+          <figure class="feature-shot">
+            <img src="{{IMG:answer}}" alt="AI 答案卡片结构" />
+          </figure>
+
+          <div class="feature-copy">
+            <div class="index"><b>02</b><span>ANSWER</span></div>
+            <div class="feat-list">
+              <div><span>结论</span><b>先给一句人话</b></div>
+              <div><span>依据</span><b>3 步 4 条，带编号年份</b></div>
+              <div><span>来源</span><b>AI 解析 / 本地解析</b></div>
+              <div><span>追问</span><b>点一下接着问</b></div>
+            </div>
+            <div class="tags"><span>可核对</span><span>可复制</span><span>可跳转</span></div>
+          </div>
+        </div>
+      </section>
+      <!-- 09 收尾 -->
+      <section class="slide closing" data-mod="ai">
+        <header class="kicker">
+          <span class="brand"><i class="mark"></i>纤检对照台 <span class="sep">/</span> 收尾</span>
+          <span>03 — 谢谢</span>
+        </header>
+
+        <h2>五个模块，<br />一套界面</h2>
+        <p class="lead">主题给气质，仪表盘给全貌，对照台给依据，权限给边界，AI 给速度。</p>
+
+        <div class="next-grid">
+          <div class="next-card">
+            <em>01</em>
+            <h3>任务看板</h3>
+            <p>把检测任务分派、跟踪、归档在同一块板上。</p>
+            <span class="tag">待演示</span>
+          </div>
+          <div class="next-card">
+            <em>02</em>
+            <h3>商品管理</h3>
+            <p>面料与成品的分类、库存，以及关联的检测标准。</p>
+            <span class="tag">待演示</span>
+          </div>
+          <div class="next-card">
+            <em>03</em>
+            <h3>消息与通知</h3>
+            <p>标准换版、任务到期，第一时间提醒到人。</p>
+            <span class="tag">待演示</span>
+          </div>
+        </div>
+
+        <p class="pull">主题解决「第一眼」，功能解决「离不开」。</p>
+        <div class="closing-footer">
+          <div class="thanks">谢谢</div>
+          <div class="note">需要哪套主题、哪个功能先上<br />随时找我聊</div>
+        </div>
+      </section>
+
+      <div class="chrome">
+        <div class="progress"><i id="bar"></i></div>
+        <div class="mods">
+          <button class="mod" data-mod="theme"><em>01</em>主题设计</button>
+          <button class="mod" data-mod="overview"><em>02</em>仪表盘</button>
+          <button class="mod" data-mod="standards"><em>03</em>纤检对照台</button>
+          <button class="mod" data-mod="users"><em>04</em>用户管理</button>
+          <button class="mod" data-mod="ai"><em>05</em>AI 问答</button>
+        </div>
+        <div class="pager" id="pager">01 主题设计 · 1/9</div>
+        <div class="nav">
+          <button id="prev" aria-label="上一页">‹</button>
+          <button id="next" aria-label="下一页">›</button>
+        </div>
+        <div class="hint">← → 翻页 · 1–5 切模块</div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const stage = document.getElementById('stage');
+        const slides = [...document.querySelectorAll('.slide')];
+        const modButtons = [...document.querySelectorAll('.mod')];
+        const bar = document.getElementById('bar');
+        const pager = document.getElementById('pager');
+        const pad = (n) => String(n).padStart(2, '0');
+
+        const modules = modButtons.map((button) => ({
+          key: button.dataset.mod,
+          name: button.textContent.replace(/^\d+/, '').trim(),
+          slides: slides.filter((slide) => slide.dataset.mod === button.dataset.mod)
+        }));
+        const memo = modules.map(() => 0);
+        let m = 0;
+        let p = 0;
+
+        function fit() {
+          const scale = Math.min(window.innerWidth / 2560, window.innerHeight / 1440);
+          stage.style.setProperty('--stage-scale', String(scale));
+        }
+
+        function show(mi, pi, updateHash = true) {
+          mi = Math.max(0, Math.min(modules.length - 1, mi));
+          const mod = modules[mi];
+          pi = Math.max(0, Math.min(mod.slides.length - 1, pi));
+          m = mi;
+          p = pi;
+          memo[mi] = pi;
+
+          const active = mod.slides[pi];
+          slides.forEach((slide) => slide.classList.toggle('is-active', slide === active));
+          modButtons.forEach((button, i) => button.classList.toggle('is-on', i === mi));
+          bar.style.width = `${((pi + 1) / mod.slides.length) * 100}%`;
+          pager.textContent = `${pad(mi + 1)} ${mod.name} · ${pi + 1}/${mod.slides.length}`;
+          document.body.classList.toggle('dark-chrome', active.classList.contains('is-dark'));
+          if (updateHash) history.replaceState(null, '', `#m${mi + 1}-${pi + 1}`);
+        }
+
+        function next() {
+          if (p < modules[m].slides.length - 1) show(m, p + 1);
+          else if (m < modules.length - 1) show(m + 1, 0);
+        }
+
+        function prev() {
+          if (p > 0) show(m, p - 1);
+          else if (m > 0) show(m - 1, modules[m - 1].slides.length - 1);
+        }
+
+        function fromHash() {
+          const match = /^#m(\d+)-(\d+)$/.exec(location.hash);
+          if (!match) return [0, 0];
+          return [Number(match[1]) - 1, Number(match[2]) - 1];
+        }
+
+        modButtons.forEach((button, i) => {
+          button.addEventListener('click', () => show(i, memo[i]));
+        });
+
+        document.getElementById('prev').addEventListener('click', prev);
+        document.getElementById('next').addEventListener('click', next);
+
+        window.addEventListener('keydown', (event) => {
+          if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+          const key = event.key;
+          if (key === 'ArrowRight' || key === 'ArrowDown' || key === ' ' || key === 'PageDown') {
+            event.preventDefault();
+            next();
+          } else if (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'PageUp') {
+            event.preventDefault();
+            prev();
+          } else if (key === 'Home') {
+            event.preventDefault();
+            show(m, 0);
+          } else if (key === 'End') {
+            event.preventDefault();
+            show(m, modules[m].slides.length - 1);
+          } else if (/^[1-9]$/.test(key)) {
+            const target = Number(key) - 1;
+            if (target < modules.length) {
+              event.preventDefault();
+              show(target, memo[target]);
+            }
+          }
+        });
+
+        window.addEventListener('hashchange', () => {
+          const [mi, pi] = fromHash();
+          show(mi, pi, false);
+        });
+        window.addEventListener('resize', fit);
+
+        fit();
+        const [startM, startP] = fromHash();
+        show(startM, startP, false);
+      })();
+    </script>
+  </body>
+</html>
