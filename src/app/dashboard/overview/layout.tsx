@@ -1,22 +1,12 @@
 import PageContainer from '@/components/layout/page-container';
-import {
-  ActivityTile,
-  ChannelsTile,
-  GoalTile,
-  KpiTile,
-  TopProductsTile
-} from '@/features/overview/components/overview-tiles';
+import { CollectedTile, MethodTile, RateTile } from '@/features/overview/components/overview-tiles';
 import React from 'react';
 
-// Bento grid: 1 column on phones, 2 on tablets, 4 on desktop. The four slots (revenue,
-// devices, sales, weekly visitors) stream in through parallel routes with their own
-// skeletons; the other tiles render straight away. grid-flow-dense packs tiles around
-// the 2x2 revenue tile.
+// 纤检数据概览：左侧 2/3 是检测条目总量趋势与常用方法，右侧 1/3 是收录料子、现行率与成分占比。
+// 全部指标来自纤检对照台数据；趋势与成分占比通过并行路由独立流式加载，各有骨架屏。
 export default async function OverViewLayout({
-  sales,
-  pie_stats,
-  bar_stats,
-  area_stats
+  area_stats,
+  pie_stats
 }: {
   sales: React.ReactNode;
   pie_stats: React.ReactNode;
@@ -28,23 +18,17 @@ export default async function OverViewLayout({
       <div className='flex flex-1 flex-col gap-4'>
         <div>
           <h2 className='text-2xl font-bold tracking-tight'>欢迎回来</h2>
-          <p className='text-muted-foreground text-sm'>请看本期数据概览。</p>
+          <p className='text-muted-foreground text-sm'>查看本期纤维检测数据概览。</p>
         </div>
 
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-flow-dense lg:grid-cols-4'>
-          <div className='md:col-span-2 lg:row-span-2'>{area_stats}</div>
-          <KpiTile kpiKey='customers' />
-          <KpiTile kpiKey='accounts' />
-          <GoalTile />
-          <KpiTile kpiKey='orders' bars />
-
-          <ChannelsTile className='md:col-span-2' />
+        <div className='grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-[300px_auto]'>
+          <div className='md:col-span-2'>{area_stats}</div>
+          <div className='flex flex-col gap-4'>
+            <CollectedTile className='md:flex-1' />
+            <RateTile className='md:flex-1' />
+          </div>
+          <MethodTile className='md:col-span-2' />
           <div>{pie_stats}</div>
-          <div>{sales}</div>
-
-          <div className='md:col-span-2'>{bar_stats}</div>
-          <ActivityTile />
-          <TopProductsTile />
         </div>
       </div>
     </PageContainer>

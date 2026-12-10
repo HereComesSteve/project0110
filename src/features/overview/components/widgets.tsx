@@ -27,107 +27,31 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 
+import {
+  COMBO_COUNT,
+  CURRENT,
+  METHOD_COUNT,
+  RATE,
+  TOTAL,
+  comboSeries,
+  donut,
+  fiberSeries,
+  methodTop
+} from '../fiber-data';
+
 // ---------- data ----------
+// 所有指标均来自纤检对照台 standards.mock.json 的实时统计。
+// 时间范围三档只改变折线展示的成分点数量，汇总数字固定为库内总量。
 
-const revenueByRange = {
-  '7d': [
-    { label: '周一', revenue: 1840 },
-    { label: '周二', revenue: 2310 },
-    { label: '周三', revenue: 1980 },
-    { label: '周四', revenue: 2760 },
-    { label: '周五', revenue: 3120 },
-    { label: '周六', revenue: 2540 },
-    { label: '周日', revenue: 2890 }
-  ],
-  '30d': Array.from({ length: 30 }, (_, i) => ({
-    label: `${i + 1}`,
-    revenue: Math.round(1800 + Math.sin(i / 3) * 520 + i * 42 + ((i * 37) % 11) * 40)
-  })),
-  '12m': [
-    { label: '1月', revenue: 18200 },
-    { label: '2月', revenue: 21400 },
-    { label: '3月', revenue: 19800 },
-    { label: '4月', revenue: 24600 },
-    { label: '5月', revenue: 23100 },
-    { label: '6月', revenue: 27900 },
-    { label: '7月', revenue: 26300 },
-    { label: '8月', revenue: 31200 },
-    { label: '9月', revenue: 29800 },
-    { label: '10月', revenue: 34500 },
-    { label: '11月', revenue: 38100 },
-    { label: '12月', revenue: 41700 }
-  ]
-};
-export type Range = keyof typeof revenueByRange;
+export type Range = '7d' | '30d' | '12m';
 
-const rangeTotals: Record<Range, { value: string; delta: number }> = {
-  '7d': { value: '¥17,440', delta: 8.2 },
-  '30d': { value: '¥71,906', delta: 12.5 },
-  '12m': { value: '¥336,600', delta: 24.1 }
+const rangeCount: Record<Range, number> = {
+  '7d': 6,
+  '30d': 9,
+  '12m': fiberSeries.length
 };
 
-export const kpis = [
-  {
-    key: 'customers',
-    short: '客户',
-    label: '新增客户',
-    value: '1,234',
-    delta: -2.4,
-    hint: '较上月',
-    icon: Icons.teams,
-    spark: [42, 38, 45, 40, 36, 39, 34, 37, 33, 35, 31, 32]
-  },
-  {
-    key: 'accounts',
-    short: '账户',
-    label: '活跃账户',
-    value: '45,678',
-    delta: 12.5,
-    hint: '较上月',
-    icon: Icons.user,
-    spark: [20, 24, 23, 28, 30, 29, 34, 36, 35, 40, 43, 46]
-  },
-  {
-    key: 'orders',
-    short: '订单',
-    label: '订单数',
-    value: '3,921',
-    delta: 6.1,
-    hint: '较上月',
-    icon: Icons.product,
-    spark: [30, 32, 29, 35, 34, 38, 37, 41, 39, 43, 42, 45]
-  },
-  {
-    key: 'conversion',
-    short: '转化',
-    label: '转化率',
-    value: '4.5%',
-    delta: 0.8,
-    hint: '较上月',
-    icon: Icons.trendingUp,
-    spark: [3.1, 3.4, 3.3, 3.6, 3.8, 3.7, 3.9, 4.1, 4.0, 4.3, 4.4, 4.5]
-  }
-];
-
-const channels = [
-  { name: '自然搜索', value: 38, visitors: '12.4k' },
-  { name: '直接访问', value: 24, visitors: '7.8k' },
-  { name: '社交媒体', value: 18, visitors: '5.9k' },
-  { name: '引荐链接', value: 12, visitors: '3.9k' },
-  { name: '邮件', value: 8, visitors: '2.6k' }
-];
-
-const devices = [
-  { device: 'desktop', visitors: 5420, fill: 'var(--color-desktop)' },
-  { device: 'mobile', visitors: 3890, fill: 'var(--color-mobile)' },
-  { device: 'tablet', visitors: 1210, fill: 'var(--color-tablet)' }
-];
-const deviceConfig = {
-  visitors: { label: '访客' },
-  desktop: { label: '电脑端', color: 'var(--chart-1)' },
-  mobile: { label: '手机端', color: 'var(--chart-2)' },
-  tablet: { label: '平板端', color: 'var(--chart-3)' }
-} satisfies ChartConfig;
+const rangeFiber = (range: Range) => fiberSeries.slice(-rangeCount[range]);
 
 const weekly = [
   { day: '周一', new: 120, returning: 210 },
@@ -178,7 +102,13 @@ export function Delta({ value, className }: { value: number; className?: string 
   return (
     <Badge
       variant='outline'
-      className={cn('gap-1 tabular-nums', !up && 'text-destructive', className)}
+      className={cn(
+        'gap-1 border-transparent tabular-nums',
+        up
+          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+          : 'bg-destructive/10 text-destructive',
+        className
+      )}
     >
       {up ? <Icons.trendingUp /> : <Icons.trendingDown />}
       {up ? '+' : ''}
@@ -258,7 +188,7 @@ export function Sparkline({
 }
 
 const revenueConfig = {
-  revenue: { label: '营收', color: 'var(--chart-1)' }
+  revenue: { label: '纤维成分条目', color: 'var(--chart-1)' }
 } satisfies ChartConfig;
 
 export function RangeToggle({
@@ -297,7 +227,7 @@ export function RevenueChart({
 }) {
   return (
     <ChartContainer config={revenueConfig} className={cn('aspect-auto w-full', className)}>
-      <AreaChart data={revenueByRange[range]} margin={{ top: 8, right: 4, bottom: 0, left: 4 }}>
+      <AreaChart data={rangeFiber(range)} margin={{ top: 8, right: 12, bottom: 0, left: 12 }}>
         <defs>
           <linearGradient id='lab-revenue' x1='0' y1='0' x2='0' y2='1'>
             <stop offset='0%' stopColor='var(--color-revenue)' stopOpacity={0.4} />
@@ -306,11 +236,28 @@ export function RevenueChart({
         </defs>
         {axis && <CartesianGrid vertical={false} strokeDasharray='3 3' />}
         {axis && (
-          <XAxis dataKey='label' tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
+          <XAxis
+            dataKey='label'
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            interval={0}
+            tick={{ fontSize: 11 }}
+            padding={{ left: 8, right: 8 }}
+          />
         )}
-        <ChartTooltip cursor={false} content={<ChartTooltipContent indicator='line' />} />
+        <ChartTooltip
+          cursor={{ stroke: 'var(--color-revenue)', strokeDasharray: '4 4' }}
+          content={
+            <ChartTooltipContent
+              indicator='line'
+              labelFormatter={(label) => label}
+              formatter={(value) => <span className='tabular-nums'>纤维成分 {value} 条</span>}
+            />
+          }
+        />
         <Area
-          dataKey='revenue'
+          dataKey='value'
           type='monotone'
           stroke='var(--color-revenue)'
           strokeWidth={2}
@@ -332,12 +279,11 @@ export function RevenuePanel({
   axis?: boolean;
 }) {
   const [range, setRange] = useState<Range>('12m');
-  const total = rangeTotals[range];
   return (
     <div className='flex flex-1 flex-col gap-4'>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div className='flex flex-col gap-1'>
-          <span className='text-muted-foreground text-sm'>总营收</span>
+          <span className='text-muted-foreground text-sm'>检测条目总量</span>
           <div className='flex flex-wrap items-center gap-2'>
             <span
               className={cn(
@@ -345,9 +291,15 @@ export function RevenuePanel({
                 size === 'hero' ? 'text-4xl md:text-5xl' : 'text-3xl'
               )}
             >
-              {total.value}
+              {TOTAL}
             </span>
-            <Delta value={total.delta} />
+            <span className='text-muted-foreground text-lg font-normal'>条</span>
+            <Badge
+              variant='outline'
+              className='border-transparent bg-emerald-500/10 text-emerald-700 tabular-nums dark:text-emerald-400'
+            >
+              现行 {CURRENT} 条
+            </Badge>
           </div>
         </div>
         <RangeToggle value={range} onChange={setRange} />
@@ -375,29 +327,32 @@ export function GoalRing({ value, className }: { value: number; className?: stri
           <RadialBar dataKey='goal' background={{ fill: 'var(--muted)' }} cornerRadius={99} />
         </RadialBarChart>
       </ChartContainer>
-      <div className='absolute inset-0 flex flex-col items-center justify-center'>
-        <span className='text-2xl font-semibold tabular-nums'>{value}%</span>
-        <span className='text-muted-foreground text-xs'>目标完成度</span>
+      <div className='absolute inset-0 flex flex-col items-center justify-center leading-tight'>
+        <span className='text-lg font-semibold tabular-nums'>{value}%</span>
+        <span className='text-muted-foreground text-[9px] whitespace-nowrap'>现行占比</span>
       </div>
     </div>
   );
 }
 
-export function ChannelBars() {
+/** 常用检测方法 TOP5：条数 + 占比两列，条形按条数归一化。 */
+export function MethodBars() {
+  const max = methodTop[0]?.count ?? 1;
   return (
     <ul className='flex flex-col gap-3'>
-      {channels.map((c) => (
-        <li key={c.name} className='flex flex-col gap-1.5'>
-          <div className='flex items-center justify-between text-sm'>
-            <span>{c.name}</span>
-            <span className='text-muted-foreground tabular-nums'>
-              {c.visitors} · {c.value}%
+      {methodTop.map((m) => (
+        <li key={m.name} className='flex flex-col gap-1.5'>
+          <div className='flex items-center justify-between text-xs'>
+            <span>{m.name}</span>
+            <span className='text-muted-foreground flex items-baseline gap-6 tabular-nums'>
+              <span>{m.count}</span>
+              <span>{m.pct}%</span>
             </span>
           </div>
           <div className='bg-muted h-1.5 overflow-hidden rounded-full'>
             <div
               className='bg-chart-1 h-full rounded-full'
-              style={{ width: `${(c.value / channels[0].value) * 100}%` }}
+              style={{ width: `${(m.count / max) * 100}%` }}
             />
           </div>
         </li>
@@ -406,44 +361,39 @@ export function ChannelBars() {
   );
 }
 
-export function DeviceDonut({ className }: { className?: string }) {
-  const total = devices.reduce((sum, d) => sum + d.visitors, 0);
+/** 纤维成分占比环形图 + 图例。 */
+export function FiberDonut({ className }: { className?: string }) {
+  const config = Object.fromEntries(
+    donut.map((d) => [d.key, { label: d.name, color: d.color }])
+  ) as ChartConfig;
+  const pieData = donut.map((d) => ({ ...d, fill: d.color }));
   return (
-    <div className='flex flex-col gap-4'>
-      <div className={cn('relative mx-auto aspect-square w-full max-w-44', className)}>
-        <ChartContainer config={deviceConfig} className='aspect-square w-full'>
+    <div className='flex flex-1 items-center gap-3'>
+      <div className={cn('relative aspect-square w-full max-w-24 shrink-0', className)}>
+        <ChartContainer config={config} className='aspect-square w-full'>
           <PieChart>
-            <ChartTooltip content={<ChartTooltipContent nameKey='device' hideLabel />} />
+            <ChartTooltip content={<ChartTooltipContent nameKey='name' hideLabel />} />
             <Pie
-              data={devices}
-              dataKey='visitors'
-              nameKey='device'
-              innerRadius='68%'
+              data={pieData}
+              dataKey='value'
+              nameKey='name'
+              cx='50%'
+              cy='50%'
+              innerRadius='62%'
               outerRadius='100%'
-              paddingAngle={3}
-              cornerRadius={6}
+              paddingAngle={2}
               stroke='none'
+              isAnimationActive={false}
             />
           </PieChart>
         </ChartContainer>
-        <div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center'>
-          <span className='text-xl font-semibold tabular-nums'>{(total / 1000).toFixed(1)}k</span>
-          <span className='text-muted-foreground text-xs'>访客</span>
-        </div>
       </div>
-      <ul className='grid grid-cols-3 gap-2 text-xs'>
-        {devices.map((d) => (
-          <li key={d.device} className='flex flex-col items-center gap-0.5'>
-            <span className='flex items-center gap-1.5 capitalize'>
-              <span
-                className='size-2 rounded-full'
-                style={{ background: deviceConfig[d.device as 'desktop'].color }}
-              />
-              {d.device}
-            </span>
-            <span className='text-muted-foreground tabular-nums'>
-              {Math.round((d.visitors / total) * 100)}%
-            </span>
+      <ul className='flex min-w-0 flex-1 flex-col gap-2 text-xs'>
+        {donut.map((d) => (
+          <li key={d.key} className='flex items-center gap-1.5 whitespace-nowrap'>
+            <span className='size-1.5 shrink-0 rounded-full' style={{ background: d.color }} />
+            <span className='shrink-0'>{d.name}</span>
+            <span className='text-muted-foreground ml-auto shrink-0 tabular-nums'>{d.pct}%</span>
           </li>
         ))}
       </ul>
