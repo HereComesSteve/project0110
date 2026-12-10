@@ -2,10 +2,14 @@
  * Default theme that loads when no user preference is set
  * Change this value to set a different default theme
  */
-export const DEFAULT_THEME = 'vercel';
+export const DEFAULT_THEME = 'shittim';
 
 // `name` 是下拉里显示的中文名，`value` 对应 styles/themes/*.css 里的 data-theme，不要跟着改
 export const THEMES = [
+  {
+    name: '基沃托斯',
+    value: 'shittim'
+  },
   {
     name: '陶土',
     value: 'claude'

@@ -29,12 +29,12 @@ const EXAMPLES = [
 function StepCard({ step, highlight }: { step: ComboGroup['steps'][number]; highlight: boolean }) {
   return (
     <div
-      className={`flex flex-col gap-1 rounded-md border p-2 ${
+      className={`flex flex-col gap-1 ${
         step.missing
-          ? 'border-dashed border-border bg-muted/30'
+          ? 'border-border bg-muted/30 rounded-md border border-dashed p-2'
           : highlight
-            ? 'border-primary/50 bg-primary/[0.04] ring-1 ring-primary/30'
-            : 'border-border bg-card'
+            ? 'skin-card ring-primary/50 ring-1'
+            : 'skin-card p-2'
       }`}
     >
       <div className='flex items-center justify-between gap-1 text-[10px] text-muted-foreground'>
@@ -130,13 +130,13 @@ function Answer({
         <button
           type='button'
           onClick={() => onCopy(citationText(group))}
-          className='border-border bg-background hover:bg-muted rounded-md border px-2.5 py-1'
+          className='skin-btn-secondary text-xs'
         >
           复制依据
         </button>
         <Link
           href={`/dashboard/standards?combo=${encodeURIComponent(group.name)}`}
-          className='border-border bg-background hover:bg-muted rounded-md border px-2.5 py-1'
+          className='skin-btn-secondary text-xs'
         >
           在对照台打开
         </Link>
@@ -245,7 +245,7 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
                   key={example}
                   type='button'
                   onClick={() => send(example)}
-                  className='border-border bg-card hover:bg-muted rounded-lg border px-3 py-2 text-left text-sm'
+                  className='skin-card px-3 py-2 text-left text-sm hover:brightness-[0.99]'
                 >
                   {example}
                 </button>
@@ -262,7 +262,7 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
               </div>
             </div>
 
-            <div className='bg-card text-card-foreground border-border max-w-[95%] rounded-2xl rounded-bl-sm border p-3'>
+            <div className='skin-card text-card-foreground max-w-[95%] p-3'>
               {turn.status === 'loading' && (
                 <span className='text-muted-foreground animate-pulse text-xs'>正在理解…</span>
               )}
@@ -294,7 +294,7 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
                             key={group.key}
                             type='button'
                             onClick={() => send(`${group.name} 怎么测`)}
-                            className='border-border bg-background hover:bg-muted rounded-full border px-2.5 py-0.5 text-xs'
+                            className='skin-chip hover:brightness-105'
                           >
                             {group.name}
                           </button>
@@ -325,7 +325,7 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
                   type='button'
                   onClick={() => send(item.question)}
                   disabled={busy}
-                  className='border-border bg-background hover:bg-muted rounded-full border px-2.5 py-1 text-xs disabled:opacity-50'
+                  className='skin-chip hover:brightness-105 disabled:opacity-50'
                 >
                   {item.label}
                 </button>
@@ -337,10 +337,10 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
         <div ref={endRef} />
       </div>
 
-      <div className='bg-card border-border sticky bottom-2 rounded-lg border p-2'>
+      <div className='skin-card sticky bottom-2 p-2'>
         <div className='flex gap-2'>
           <input
-            className='bg-background flex-1 rounded-md px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            className='skin-input flex-1 px-3 py-2 text-sm outline-none'
             placeholder='例如：涤棉混纺的含量怎么测'
             value={input}
             onChange={(event) => setInput(event.target.value)}
@@ -352,7 +352,7 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
             type='button'
             onClick={() => send(input)}
             disabled={busy || !input.trim()}
-            className='bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm disabled:opacity-50'
+            className='skin-btn-primary text-sm disabled:opacity-50'
           >
             {busy ? '…' : '发送'}
           </button>

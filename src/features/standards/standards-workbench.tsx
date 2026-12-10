@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { cn } from '@/lib/utils';
 import { groupCombos } from './matcher';
 import { VIEWS, type StandardRow, type View } from './types';
 import AllEntries from './all-entries';
@@ -40,17 +41,18 @@ export default function StandardsWorkbench({
   return (
     <div className='flex flex-col gap-4'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div className='bg-muted inline-flex rounded-lg p-0.5 text-sm'>
+        <div className='-ml-2 flex flex-wrap items-end gap-y-1 text-sm'>
           {VIEWS.map((item) => (
             <button
               key={item.value}
               type='button'
               onClick={() => setView(item.value)}
-              className={`rounded-md px-3 py-1 transition-colors ${
+              className={cn(
+                '-mr-2.5 transition-[filter] last:mr-0',
                 view === item.value
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+                  ? 'skin-tab-active relative z-10'
+                  : 'skin-tab hover:brightness-105'
+              )}
             >
               {item.label}
             </button>

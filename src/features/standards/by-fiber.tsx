@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { cn } from '@/lib/utils';
 import { citationText, standardLabel, type ComboGroup } from './matcher';
 import { STATUS_TONE, type StandardRow } from './types';
 
@@ -74,10 +75,10 @@ export default function ByFiber({
   };
 
   return (
-    <div className='grid gap-4 lg:grid-cols-[290px_minmax(0,1fr)]'>
-      <div className='bg-card text-card-foreground border-border flex h-fit flex-col gap-3 rounded-lg border p-3 lg:sticky lg:top-4'>
+    <div className='grid min-w-0 gap-4 lg:grid-cols-[290px_minmax(0,1fr)]'>
+      <div className='skin-card text-card-foreground flex h-fit min-w-0 flex-col gap-3 p-3 lg:sticky lg:top-4'>
         <input
-          className='border-border bg-background w-full rounded-md border px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+          className='skin-input w-full px-3 py-1.5 text-sm outline-none'
           placeholder='搜料子，如 涤棉 / 羊绒'
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -99,12 +100,14 @@ export default function ByFiber({
                   onSelect(item.key);
                   setPickedRowId(null);
                 }}
-                className={`flex flex-col gap-0.5 rounded-md px-2 py-1.5 text-left transition-colors ${
+                className={`flex min-w-0 flex-col gap-0.5 rounded-md px-2 py-1.5 text-left transition-colors ${
                   active ? 'bg-primary/10 text-foreground' : 'hover:bg-muted/60'
                 }`}
               >
-                <span className='flex items-center justify-between gap-2'>
-                  <span className={`text-sm ${active ? 'font-medium' : ''}`}>{item.name}</span>
+                <span className='flex min-w-0 items-center justify-between gap-2'>
+                  <span className={`truncate text-sm ${active ? 'font-medium' : ''}`}>
+                    {item.name}
+                  </span>
                   <StepDots steps={item.steps} />
                 </span>
                 <span className='text-muted-foreground truncate text-[11px]'>
@@ -121,7 +124,7 @@ export default function ByFiber({
       </div>
 
       {!group ? (
-        <div className='bg-card border-border flex min-h-[320px] flex-col items-center justify-center gap-3 rounded-lg border p-6 text-center'>
+        <div className='skin-card flex min-h-[320px] flex-col items-center justify-center gap-3 p-6 text-center'>
           <p className='text-muted-foreground text-sm'>
             从左边选一种料子，右边会列出它的三步检测路线
           </p>
@@ -134,7 +137,7 @@ export default function ByFiber({
                   key={item.key}
                   type='button'
                   onClick={() => onSelect(item.key)}
-                  className='border-border bg-background hover:bg-muted rounded-full border px-3 py-1 text-xs'
+                  className='skin-chip hover:brightness-105'
                 >
                   {item.name}
                 </button>
@@ -165,7 +168,7 @@ export default function ByFiber({
             <button
               type='button'
               onClick={() => copy(citationText(group), 'list')}
-              className='border-border bg-background hover:bg-muted rounded-md border px-3 py-1.5 text-xs'
+              className='skin-btn-secondary text-xs'
             >
               {copied === 'list' ? '已复制' : '复制依据清单'}
             </button>
@@ -175,9 +178,12 @@ export default function ByFiber({
             {group.steps.map((step) => (
               <div
                 key={step.step}
-                className={`flex flex-col gap-2 rounded-lg border p-3 ${
-                  step.missing ? 'border-dashed border-border bg-muted/30' : 'border-border bg-card'
-                }`}
+                className={cn(
+                  'flex flex-col gap-2',
+                  step.missing
+                    ? 'border-border bg-muted/30 rounded-lg border border-dashed p-3'
+                    : 'skin-card p-2'
+                )}
               >
                 <div className='flex items-center justify-between gap-1 text-[11px]'>
                   <span className='text-muted-foreground'>第 {step.step} 步</span>
@@ -223,7 +229,7 @@ export default function ByFiber({
           </div>
 
           {activeRow && (
-            <div className='bg-card text-card-foreground border-border rounded-lg border p-4'>
+            <div className='skin-card text-card-foreground p-3'>
               <div className='mb-3 flex items-center justify-between'>
                 <span className='text-sm font-medium'>
                   依据 · {activeRow.method} {standardLabel(activeRow)}

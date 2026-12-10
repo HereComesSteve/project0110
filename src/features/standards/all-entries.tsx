@@ -64,7 +64,7 @@ export default function AllEntries({
     <div className='flex flex-col gap-3'>
       <div className='flex flex-wrap items-center gap-2'>
         <input
-          className='border-border bg-background min-w-[200px] flex-1 rounded-md border px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+          className='skin-input min-w-[200px] flex-1 px-3 py-1.5 text-sm outline-none'
           placeholder='搜料子 / 方法 / 编号'
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -120,7 +120,7 @@ export default function AllEntries({
       </div>
 
       <div className='grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px]'>
-        <div className='bg-card text-card-foreground border-border overflow-hidden rounded-lg border'>
+        <div className='skin-card text-card-foreground overflow-hidden'>
           <div className='max-h-[600px] overflow-auto'>
             <table className='w-full text-left text-sm'>
               <thead className='bg-muted/60 text-muted-foreground sticky top-0 z-10 text-xs'>
@@ -193,7 +193,7 @@ export default function AllEntries({
           )}
         </div>
 
-        <div className='bg-card text-card-foreground border-border h-fit rounded-lg border p-4'>
+        <div className='skin-card text-card-foreground h-fit p-4'>
           <div className='mb-3 text-sm font-medium'>条目详情</div>
           {selected ? (
             <dl className='flex flex-col gap-2 text-xs'>

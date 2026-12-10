@@ -19,10 +19,10 @@ export default function ByStandard({
 
   return (
     <div className='flex flex-col gap-4'>
-      <div className='bg-card text-card-foreground border-border flex flex-col gap-3 rounded-lg border p-4'>
+      <div className='skin-card text-card-foreground flex flex-col gap-3 p-4'>
         <div className='flex flex-col gap-2 sm:flex-row'>
           <input
-            className='border-border bg-background flex-1 rounded-md border px-3 py-2 font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            className='skin-input flex-1 px-3 py-2 font-mono text-sm outline-none'
             placeholder='输入标准编号，如 GB/T 9201'
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -31,7 +31,7 @@ export default function ByStandard({
             <button
               type='button'
               onClick={() => setQuery('')}
-              className='border-border bg-background hover:bg-muted rounded-md border px-3 py-2 text-sm'
+              className='skin-btn-secondary text-sm'
             >
               清空
             </button>
@@ -44,10 +44,8 @@ export default function ByStandard({
               key={item.no}
               type='button'
               onClick={() => setQuery(item.no)}
-              className={`rounded border px-2 py-0.5 font-mono text-[11px] transition-colors ${
-                query.trim() === item.no
-                  ? 'border-primary bg-primary/10'
-                  : 'border-border hover:bg-muted'
+              className={`skin-chip font-mono transition-[filter] ${
+                query.trim() === item.no ? 'brightness-95' : 'hover:brightness-105'
               }`}
             >
               {item.no}
@@ -58,11 +56,11 @@ export default function ByStandard({
       </div>
 
       {!result ? (
-        <div className='bg-card border-border text-muted-foreground flex min-h-[240px] items-center justify-center rounded-lg border text-sm'>
+        <div className='skin-card text-muted-foreground flex min-h-[240px] items-center justify-center text-sm'>
           输入一个编号，看它管哪些料子、用的是哪种方法
         </div>
       ) : result.hits.length === 0 ? (
-        <div className='bg-card border-border flex min-h-[240px] flex-col items-center justify-center gap-2 rounded-lg border text-sm'>
+        <div className='skin-card flex min-h-[240px] flex-col items-center justify-center gap-2 text-sm'>
           <span className='font-medium'>没有这个编号</span>
           <span className='text-muted-foreground text-xs'>
             对照表里收录的编号共 {common.length} 个，点上面任意一个试试
@@ -70,7 +68,7 @@ export default function ByStandard({
         </div>
       ) : (
         <>
-          <div className='bg-card text-card-foreground border-border flex flex-col gap-3 rounded-lg border p-4'>
+          <div className='skin-card text-card-foreground flex flex-col gap-3 p-4'>
             <div className='flex flex-wrap items-center gap-x-4 gap-y-1'>
               <span className='font-mono text-sm font-medium'>{result.hits[0].standard_no}</span>
               <span className='text-sm'>{result.methods.join(' / ')}</span>
@@ -84,7 +82,7 @@ export default function ByStandard({
                   key={group.key}
                   type='button'
                   onClick={() => onPickCombo(group.key)}
-                  className='border-border bg-background hover:bg-muted rounded-full border px-2.5 py-0.5 text-xs'
+                  className='skin-chip hover:brightness-105'
                 >
                   {group.name}
                 </button>
@@ -92,7 +90,7 @@ export default function ByStandard({
             </div>
           </div>
 
-          <div className='bg-card text-card-foreground border-border overflow-hidden rounded-lg border'>
+          <div className='skin-card text-card-foreground overflow-hidden'>
             <table className='w-full text-left text-sm'>
               <thead className='bg-muted/60 text-muted-foreground text-xs'>
                 <tr>
