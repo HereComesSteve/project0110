@@ -28,12 +28,22 @@
    shittim 下再叠加原软件贴图。这样切到其他皮肤不会退化成裸文字。
    ============================================================ */
 
-/* 窗口面板 */
+/* 窗口面板：原软件页面底是 #f8f8f8，再叠一层三角网格底纹（BG1.png），铺满整屏 */
 @utility skin-window {
   background-color: var(--background);
 
   &:where([data-theme='shittim'] *) {
-    background-image: linear-gradient(180deg, #f7f9fa 0%, #eef1f4 42%, #e9edf1 100%);
+    background-color: #f8f9fa;
+    background-image:
+      linear-gradient(rgba(248, 249, 250, 0.25), rgba(248, 249, 250, 0.25)),
+      url('/ui/shittim/bg-page.png');
+    background-size:
+      100% 100%,
+      620px auto;
+    background-position:
+      center,
+      center top;
+    background-repeat: no-repeat, repeat;
   }
 }
 
@@ -163,7 +173,8 @@
     color: #3b3405;
     font-weight: 700;
     text-shadow: 0 1px 0 hsl(48 90% 80% / 0.65);
-    box-shadow: 0 2px 8px hsl(48 80% 45% / 0.25);
+    /* 同次要按钮：贴图白色填充会露成白底，混合后只剩黄色块与右侧三角 */
+    mix-blend-mode: multiply;
     transition: filter 0.15s ease;
   }
 }
@@ -195,7 +206,8 @@
     border-radius: 0;
     background-color: transparent;
     color: #2b3a49;
-    box-shadow: 0 1px 6px hsl(215 25% 20% / 0.1);
+    /* 贴图自带的白色填充压在浅灰底上会像贴了张白纸，混合后让白底融进背景、只留描边和三角 */
+    mix-blend-mode: multiply;
     transition: filter 0.15s ease;
   }
 }
@@ -251,21 +263,6 @@
   [data-theme='shittim'] [data-slot='sidebar-inset'] {
     position: relative;
     isolation: isolate;
-  }
-
-  [data-theme='shittim'] [data-slot='sidebar-inset']::before {
-    content: '';
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    z-index: -1;
-    width: min(560px, 62%);
-    aspect-ratio: 1;
-    background: url('/ui/shittim/panel.png') right bottom / contain no-repeat;
-    opacity: 0.45;
-    pointer-events: none;
-    -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0%, #000 50%, transparent 76%);
-    mask-image: radial-gradient(circle at 100% 100%, #000 0%, #000 50%, transparent 76%);
   }
 
   /* 滚动条换成原软件的细杆形态 */
