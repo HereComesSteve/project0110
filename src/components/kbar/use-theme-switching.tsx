@@ -1,11 +1,12 @@
 import { useRegisterActions } from 'kbar';
 import { useTheme } from 'next-themes';
 import { useThemeConfig } from '@/components/themes/active-theme';
-import { THEMES } from '@/components/themes/theme.config';
+import { THEMES, themeSupportsDark } from '@/components/themes/theme.config';
 
 const useThemeSwitching = () => {
   const { theme, setTheme } = useTheme();
   const { activeTheme, setActiveTheme } = useThemeConfig();
+  const supportsDark = themeSupportsDark(activeTheme);
 
   const toggleDarkLight = () => {
     setTheme(theme === 'light' ? 'dark' : 'light');
@@ -26,27 +27,31 @@ const useThemeSwitching = () => {
       perform: cycleTheme
     },
     {
-      id: 'toggleDarkLight',
-      name: '切换深色/浅色模式',
-      shortcut: ['d', 'd'],
-      section: '主题',
-      perform: toggleDarkLight
-    },
-    {
       id: 'setLightTheme',
       name: '使用浅色主题',
       section: '主题',
       perform: () => setTheme('light')
     },
-    {
-      id: 'setDarkTheme',
-      name: '使用深色主题',
-      section: '主题',
-      perform: () => setTheme('dark')
-    }
+    ...(supportsDark
+      ? [
+          {
+            id: 'toggleDarkLight',
+            name: '切换深色/浅色模式',
+            shortcut: ['d', 'd'],
+            section: '主题',
+            perform: toggleDarkLight
+          },
+          {
+            id: 'setDarkTheme',
+            name: '使用深色主题',
+            section: '主题',
+            perform: () => setTheme('dark')
+          }
+        ]
+      : [])
   ];
 
-  useRegisterActions(themeActions, [theme, activeTheme]);
+  useRegisterActions(themeActions, [theme, activeTheme, supportsDark]);
 };
 
 export default useThemeSwitching;

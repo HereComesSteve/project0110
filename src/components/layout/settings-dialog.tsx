@@ -1,10 +1,11 @@
 'use client';
 
-import * as React from 'react';
+import { useState } from 'react';
 import { useTheme } from 'next-themes';
 
+import { Icons } from '@/components/icons';
 import { useThemeConfig } from '@/components/themes/active-theme';
-import { THEMES } from '@/components/themes/theme.config';
+import { THEMES, themeSupportsDark } from '@/components/themes/theme.config';
 import {
   Dialog,
   DialogContent,
@@ -22,28 +23,38 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { Switch } from '@/components/ui/switch';
+import { startThemeTransition } from '@/lib/theme-transition';
 
-export function SettingsDialog({
-  open,
-  onOpenChange
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+const THEME_ITEMS = THEMES.map((theme) => ({ value: theme.value, label: theme.name }));
+
+export function SettingsDialog() {
+  const [open, setOpen] = useState(false);
   const { activeTheme, setActiveTheme } = useThemeConfig();
   const { resolvedTheme, setTheme } = useTheme();
 
-  // 基沃托斯皮肤只有浅色贴图，进入该皮肤时强制回到浅色，避免开关已禁用却仍是暗色
-  const isShittim = activeTheme === 'shittim';
+  const supportsDark = themeSupportsDark(activeTheme);
+  const activeThemeName = THEMES.find((theme) => theme.value === activeTheme)?.name ?? activeTheme;
   const isDark = resolvedTheme === 'dark';
 
-  React.useEffect(() => {
-    if (isShittim && isDark) setTheme('light');
-  }, [isShittim, isDark, setTheme]);
+  function handleThemeChange(value: string | null) {
+    if (value === null) return;
+    setActiveTheme(value);
+    if (!themeSupportsDark(value)) setTheme('light');
+  }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton tooltip='设置' onClick={() => setOpen(true)}>
+            <Icons.settings />
+            <span>设置</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+
       <DialogContent className='sm:max-w-md'>
         <DialogHeader>
           <DialogTitle>设置</DialogTitle>
@@ -53,24 +64,16 @@ export function SettingsDialog({
         <div className='flex flex-col gap-5 py-2'>
           <div className='flex flex-col gap-2'>
             <Label htmlFor='settings-skin'>皮肤风格</Label>
-            <Select
-              items={THEMES.map((theme) => ({ value: theme.value, label: theme.name }))}
-              value={activeTheme}
-              onValueChange={(value) => {
-                if (value === null) return;
-                setActiveTheme(value);
-                if (value === 'shittim') setTheme('light');
-              }}
-            >
+            <Select items={THEME_ITEMS} value={activeTheme} onValueChange={handleThemeChange}>
               <SelectTrigger id='settings-skin' className='w-full'>
                 <SelectValue placeholder='选择皮肤' />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
                 <SelectGroup>
                   <SelectLabel>皮肤风格</SelectLabel>
-                  {THEMES.map((theme) => (
+                  {THEME_ITEMS.map((theme) => (
                     <SelectItem key={theme.value} value={theme.value}>
-                      {theme.name}
+                      {theme.label}
                     </SelectItem>
                   ))}
                 </SelectGroup>
@@ -82,14 +85,16 @@ export function SettingsDialog({
             <div className='flex flex-col gap-1'>
               <Label htmlFor='settings-dark'>暗色模式</Label>
               <span className='text-muted-foreground text-xs'>
-                {isShittim ? '基沃托斯风格不支持暗色模式' : '切换界面的深浅配色'}
+                {supportsDark ? '切换界面的深浅配色' : `${activeThemeName}皮肤不支持暗色模式`}
               </span>
             </div>
             <Switch
               id='settings-dark'
-              checked={!isShittim && isDark}
-              disabled={isShittim}
-              onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
+              checked={supportsDark && isDark}
+              disabled={!supportsDark}
+              onCheckedChange={(checked) =>
+                startThemeTransition(() => setTheme(checked ? 'dark' : 'light'))
+              }
             />
           </div>
         </div>

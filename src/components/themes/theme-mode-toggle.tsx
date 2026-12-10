@@ -1,6 +1,8 @@
 'use client';
 
 import { Icons } from '@/components/icons';
+import { useThemeConfig } from '@/components/themes/active-theme';
+import { themeSupportsDark } from '@/components/themes/theme.config';
 import { useTheme } from 'next-themes';
 import * as React from 'react';
 
@@ -11,15 +13,18 @@ import { startThemeTransition } from '@/lib/theme-transition';
 
 export function ThemeModeToggle() {
   const { setTheme, resolvedTheme } = useTheme();
+  const { activeTheme } = useThemeConfig();
+  const supportsDark = themeSupportsDark(activeTheme);
 
   const handleThemeToggle = React.useCallback(
     (e?: React.MouseEvent) => {
+      if (!supportsDark) return;
       const newMode = resolvedTheme === 'dark' ? 'light' : 'dark';
       // Circular reveal from the click point (falls back to center for the
       // keyboard shortcut, which passes no event).
       startThemeTransition(() => setTheme(newMode), e);
     },
-    [resolvedTheme, setTheme]
+    [resolvedTheme, setTheme, supportsDark]
   );
 
   // Cmd/Ctrl+Shift+D toggles the theme; kbar separately handles the 'D D' sequence
@@ -50,6 +55,7 @@ export function ThemeModeToggle() {
             variant='ghost'
             size='icon'
             className='group/toggle text-muted-foreground hover:text-foreground'
+            disabled={!supportsDark}
             onClick={handleThemeToggle}
           />
         }
@@ -58,7 +64,13 @@ export function ThemeModeToggle() {
         <span className='sr-only'>切换深色模式</span>
       </TooltipTrigger>
       <TooltipContent>
-        切换主题 <Kbd>⌘⇧D</Kbd> <Kbd>D D</Kbd>
+        {supportsDark ? (
+          <>
+            切换主题 <Kbd>⌘⇧D</Kbd> <Kbd>D D</Kbd>
+          </>
+        ) : (
+          '当前皮肤不支持暗色模式'
+        )}
       </TooltipContent>
     </Tooltip>
   );
