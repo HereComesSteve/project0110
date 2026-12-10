@@ -38,6 +38,15 @@ export const navGroups: NavGroup[] = [
     label: '总览',
     items: [
       {
+        title: '仪表盘',
+        url: '/dashboard/overview',
+        icon: 'dashboard',
+        isActive: false,
+        shortcut: ['d', 'd'],
+        items: []
+      },
+
+      {
         title: '纤检对照台',
         url: '/dashboard/standards',
         icon: 'product',
@@ -52,6 +61,120 @@ export const navGroups: NavGroup[] = [
         shortcut: ['a', 'a'],
         isActive: false,
         items: []
+      },
+      {
+        title: '商品管理',
+        url: '/dashboard/product',
+        icon: 'product',
+        shortcut: ['p', 'p'],
+        isActive: false,
+        items: []
+      },
+      {
+        title: '用户管理',
+        url: '/dashboard/users',
+        icon: 'teams',
+        shortcut: ['u', 'u'],
+        isActive: false,
+        items: []
+      },
+      {
+        title: '任务看板',
+        url: '/dashboard/kanban',
+        icon: 'kanban',
+        shortcut: ['k', 'k'],
+        isActive: false,
+        items: []
+      },
+      {
+        title: '消息',
+        url: '/dashboard/chat',
+        icon: 'chat',
+        shortcut: ['c', 'c'],
+        isActive: false,
+        items: []
+      },
+      {
+        title: 'AI 对话',
+        url: '/dashboard/ai-chat',
+        icon: 'sparkles',
+        shortcut: ['a', 'i'],
+        isActive: false,
+        items: []
+      }
+    ]
+  },
+  {
+    label: '组件示例',
+    items: [
+      {
+        title: '表单',
+        url: '#',
+        icon: 'forms',
+        isActive: true,
+        items: [
+          {
+            title: '基础表单',
+            url: '/dashboard/forms/basic',
+            icon: 'forms',
+            shortcut: ['f', 'f']
+          },
+          {
+            title: '分步表单',
+            url: '/dashboard/forms/multi-step',
+            icon: 'forms'
+          },
+          {
+            title: '抽屉与弹窗',
+            url: '/dashboard/forms/sheet-form',
+            icon: 'forms'
+          },
+          {
+            title: '高级表单模式',
+            url: '/dashboard/forms/advanced',
+            icon: 'forms'
+          }
+        ]
+      },
+      {
+        title: '数据请求示例',
+        url: '/dashboard/react-query',
+        icon: 'code',
+        isActive: false,
+        items: []
+      },
+      {
+        title: '图标',
+        url: '/dashboard/elements/icons',
+        icon: 'palette',
+        isActive: false,
+        items: []
+      }
+    ]
+  },
+  {
+    label: '',
+    items: [
+      {
+        title: '账户',
+        url: '#',
+        icon: 'account',
+        isActive: true,
+        items: [
+          {
+            title: '通知中心',
+            url: '/dashboard/notifications',
+            icon: 'notification',
+            shortcut: ['n', 'n']
+          },
+
+          {
+            title: '登录',
+            shortcut: ['l', 'l'],
+            url: '/',
+            icon: 'login'
+          }
+        ]
       }
     ]
   }
