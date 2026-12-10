@@ -65,8 +65,8 @@ const GIVEN_NAMES = [
 ];
 
 function buildSampleUser(id: number): User {
-  const roles = ['开发', '设计', '经理', '测试', '运维', '产品负责人'];
-  const statuses = ['在职', '停用', '待邀请'];
+  const roles = ['超级管理员', '管理员', '普通用户'];
+  const statuses = ['启用', '停用', '待邀请'];
   const last_name = SURNAMES[(id - 1) % SURNAMES.length];
   const first_name = GIVEN_NAMES[((id - 1) * 7) % GIVEN_NAMES.length];
   const pinyin = `user${String(id).padStart(3, '0')}`;
@@ -83,7 +83,6 @@ function buildSampleUser(id: number): User {
     updated_at: new Date(Date.UTC(2024, 0, ((id - 1) % 27) + 1)).toISOString()
   };
 }
-
 
 // Mock user data store
 const fakeUsersStore = {
