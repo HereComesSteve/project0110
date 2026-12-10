@@ -7,6 +7,8 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { getSession } from '@/lib/auth/session';
 
 export const metadata: Metadata = {
   title: '数据概览',
@@ -18,6 +20,11 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  // 服务端会话校验：所有 /dashboard/* 页面都要求已登录。
+  // proxy.ts 只做乐观跳转，这里才是真正的鉴权边界。
+  const session = await getSession();
+  if (!session) redirect('/login');
+
   // Persisting the sidebar state in the cookie.
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get('sidebar_state')?.value === 'true';
