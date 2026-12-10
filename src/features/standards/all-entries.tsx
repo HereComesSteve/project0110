@@ -1,0 +1,225 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { comboKeyOf, standardLabel, type ComboGroup } from './matcher';
+import { STAGES, STATUSES, STATUS_TONE, type StandardRow } from './types';
+
+type SortKey = 'fiber_combo' | 'stage' | 'method' | 'standard_no' | 'status';
+
+const COLUMNS: { key: SortKey | 'year'; label: string; sortable: boolean }[] = [
+  { key: 'fiber_combo', label: '料子', sortable: true },
+  { key: 'stage', label: '环节', sortable: true },
+  { key: 'method', label: '方法', sortable: true },
+  { key: 'standard_no', label: '编号', sortable: true },
+  { key: 'year', label: '年份', sortable: false },
+  { key: 'status', label: '状态', sortable: true }
+];
+
+export default function AllEntries({
+  rows,
+  groups
+}: {
+  rows: StandardRow[];
+  groups: ComboGroup[];
+}) {
+  const [query, setQuery] = useState('');
+  const [stage, setStage] = useState('');
+  const [status, setStatus] = useState('');
+  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({
+    key: 'fiber_combo',
+    desc: false
+  });
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const nameByKey = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const group of groups) map.set(group.key, group.name);
+    return map;
+  }, [groups]);
+  const nameOf = (row: StandardRow) => nameByKey.get(comboKeyOf(row)) ?? row.fiber_combo;
+
+  const filtered = useMemo(() => {
+    const keyword = query.trim().toLowerCase();
+    const list = rows.filter((row) => {
+      if (stage && row.stage !== stage) return false;
+      if (status && row.status !== status) return false;
+      if (!keyword) return true;
+      return [nameOf(row), row.method, row.standard_no, row.standard_title ?? '', ...row.components]
+        .join(' ')
+        .toLowerCase()
+        .includes(keyword);
+    });
+    const factor = sort.desc ? -1 : 1;
+    return [...list].sort((a, b) => {
+      const av = sort.key === 'fiber_combo' ? nameOf(a) : String(a[sort.key] ?? '');
+      const bv = sort.key === 'fiber_combo' ? nameOf(b) : String(b[sort.key] ?? '');
+      return av.localeCompare(bv, 'zh') * factor;
+    });
+  }, [rows, query, stage, status, sort, nameByKey]);
+
+  const selected = rows.find((row) => row.id === selectedId) ?? null;
+  const dirty = query || stage || status;
+
+  return (
+    <div className='flex flex-col gap-3'>
+      <div className='flex flex-wrap items-center gap-2'>
+        <input
+          className='skin-input min-w-[200px] flex-1 px-3 py-1.5 text-sm outline-none'
+          placeholder='搜料子 / 方法 / 编号'
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        <div className='flex flex-wrap gap-1'>
+          {STAGES.map((item) => (
+            <button
+              key={item}
+              type='button'
+              onClick={() => setStage(stage === item ? '' : item)}
+              className={`rounded border px-2 py-1 text-xs transition-colors ${
+                stage === item
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border hover:bg-muted'
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <div className='flex flex-wrap gap-1'>
+          {STATUSES.map((item) => (
+            <button
+              key={item}
+              type='button'
+              onClick={() => setStatus(status === item ? '' : item)}
+              className={`rounded border px-2 py-1 text-xs transition-colors ${
+                status === item
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border hover:bg-muted'
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        {dirty && (
+          <button
+            type='button'
+            onClick={() => {
+              setQuery('');
+              setStage('');
+              setStatus('');
+            }}
+            className='text-muted-foreground hover:text-foreground text-xs underline'
+          >
+            清空条件
+          </button>
+        )}
+        <span className='text-muted-foreground text-xs'>
+          {filtered.length} / {rows.length} 条
+        </span>
+      </div>
+
+      <div className='grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px]'>
+        <div className='skin-card text-card-foreground overflow-hidden'>
+          <div className='max-h-[600px] overflow-auto'>
+            <table className='w-full text-left text-sm'>
+              <thead className='bg-muted/60 text-muted-foreground sticky top-0 z-10 text-xs'>
+                <tr>
+                  {COLUMNS.map((column) => {
+                    const active = column.sortable && sort.key === column.key;
+                    return (
+                      <th key={column.key} className='whitespace-nowrap px-3 py-2 font-medium'>
+                        {column.sortable ? (
+                          <button
+                            type='button'
+                            onClick={() =>
+                              setSort((prev) =>
+                                prev.key === column.key
+                                  ? { key: prev.key, desc: !prev.desc }
+                                  : { key: column.key as SortKey, desc: false }
+                              )
+                            }
+                            className={`inline-flex items-center gap-1 hover:text-foreground ${
+                              active ? 'text-foreground' : ''
+                            }`}
+                          >
+                            {column.label}
+                            <span className='text-[9px]'>
+                              {active ? (sort.desc ? '▼' : '▲') : '↕'}
+                            </span>
+                          </button>
+                        ) : (
+                          column.label
+                        )}
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((row) => (
+                  <tr
+                    key={row.id}
+                    onClick={() => setSelectedId(row.id === selectedId ? null : row.id)}
+                    className={`border-border cursor-pointer border-t ${
+                      row.id === selectedId ? 'bg-primary/5' : 'hover:bg-muted/50'
+                    }`}
+                  >
+                    <td className='px-3 py-1.5 font-medium'>{nameOf(row)}</td>
+                    <td className='text-muted-foreground px-3 py-1.5'>{row.stage}</td>
+                    <td className='px-3 py-1.5'>{row.method}</td>
+                    <td className='px-3 py-1.5 font-mono text-xs'>{row.standard_no}</td>
+                    <td className='text-muted-foreground px-3 py-1.5 text-xs'>
+                      {row.standard_year || '—'}
+                    </td>
+                    <td className='px-3 py-1.5'>
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[11px] ${
+                          STATUS_TONE[row.status] ?? 'bg-muted text-muted-foreground'
+                        }`}
+                      >
+                        {row.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {filtered.length === 0 && (
+            <p className='text-muted-foreground px-4 py-10 text-center text-sm'>
+              这几项条件凑不到一起
+            </p>
+          )}
+        </div>
+
+        <div className='skin-card text-card-foreground h-fit p-4'>
+          <div className='mb-3 text-sm font-medium'>条目详情</div>
+          {selected ? (
+            <dl className='flex flex-col gap-2 text-xs'>
+              {[
+                ['料子', nameOf(selected)],
+                ['环节', `第 ${selected.path_step} 步 · ${selected.stage}`],
+                ['方法', selected.method],
+                ['编号', standardLabel(selected)],
+                ['名称', selected.standard_title || '—'],
+                ['试剂', selected.reagent || '—'],
+                ['状态', selected.status],
+                ['不适用', selected.excludes || '—'],
+                ['备注', selected.notes || '—'],
+                ['出处', selected.source]
+              ].map(([label, value]) => (
+                <div key={label} className='flex flex-col gap-0.5'>
+                  <dt className='text-muted-foreground'>{label}</dt>
+                  <dd className='break-words'>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className='text-muted-foreground text-xs'>点一行看详情</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

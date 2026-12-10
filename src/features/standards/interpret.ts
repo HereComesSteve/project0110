@@ -28,7 +28,11 @@ function normalize(text: string) {
   return REPLACERS.reduce((acc, [pattern, word]) => acc.replace(pattern, word), text);
 }
 
-export function ruleInterpret(question: string, combos: string[]): InterpretResult {
+export function ruleInterpret(
+  question: string,
+  combos: string[],
+  contextCombo?: string | null
+): InterpretResult {
   const text = normalize(question);
 
   let best: { combo: string; score: number } | null = null;
@@ -46,6 +50,12 @@ export function ruleInterpret(question: string, combos: string[]): InterpretResu
   if (/标识|标签|吊牌|合规|标注/.test(text)) stage = '标识判定';
   else if (/含量|比例|占多少|定量|百分比|多少/.test(text)) stage = '定量';
   else if (/鉴别|认出|是什么纤维|定性|分辨/.test(text)) stage = '定性';
+
+  // 追问时用户常省略料子（「那定量呢」「换成羊绒呢」），沿用上一轮的料子
+  if (!best && contextCombo && combos.includes(contextCombo)) {
+    const refersBack = /那|它|这个|这块|这种|换成|还有|再|别的|同样|呢|这料子/.test(text);
+    if (refersBack) best = { combo: contextCombo, score: 1 };
+  }
 
   if (!best) {
     return {
@@ -70,17 +80,22 @@ export function ruleInterpret(question: string, combos: string[]): InterpretResu
   };
 }
 
-export function buildSystemPrompt(combos: string[]) {
+export function buildSystemPrompt(combos: string[], contextCombo?: string | null) {
   return [
     '你是一个把用户大白话翻译成查询条件的助手，只做翻译，不做解答。',
     '严格只输出一个 JSON 对象，不要解释、不要 Markdown 代码块。',
     '字段：combo（字符串或 null）、stage（字符串或 null）、needClarify（布尔）、clarifyQuestion（字符串或 null）、summary（字符串）。',
     `combo 只能从这份料子名单里选一个，或者填 null：${combos.join('、')}。`,
     'stage 只能是「定性」「定量」「标识判定」之一，或者填 null。',
-    '用户没说清料子时，needClarify 填 true，clarifyQuestion 用一句自然的中文追问缺的料子；combo 填 null。',
+    contextCombo
+      ? `上一轮聊的是「${contextCombo}」。如果这一轮用户省略了料子（比如只问「那定量呢」「换成羊绒呢」），料子沿用「${contextCombo}」；如果用户明确换了别的料子，就按新的填。`
+      : '',
+    '用户没说清料子、上文也没有可沿用的料子时，needClarify 填 true，clarifyQuestion 用一句自然的中文追问；combo 填 null。',
     'summary 用一句自然的中文、面向用户（用「你」），只复述听懂的料子和环节；不要出现「翻译」「查询条件」「系统」这类内部词，也不要给结论。',
     '严禁输出任何标准号、检测方法名、试剂或年份；这些不属于你的任务。'
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 export function parseAiAnswer(content: unknown, combos: string[]): InterpretResult | null {

@@ -1,14 +1,16 @@
 import PageContainer from '@/components/layout/page-container';
 import StandardsWorkbench from '@/features/standards/standards-workbench';
-import type { Filters, StandardRow } from '@/features/standards/types';
+import type { StandardRow, View } from '@/features/standards/types';
 import rawData from '@/data/standards.mock.json';
 
 export const metadata = {
-  title: '纤检对照台 · 数据整理'
+  title: '纤检对照台'
 };
 
 const pick = (value: string | string[] | undefined) =>
   Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
+
+const VIEW_VALUES: View[] = ['fiber', 'standard', 'all'];
 
 export default async function Page({
   searchParams
@@ -16,19 +18,14 @@ export default async function Page({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const initial: Filters = {
-    combo: pick(params.combo),
-    stage: pick(params.stage),
-    method: pick(params.method),
-    status: pick(params.status),
-    q: pick(params.q)
+  const rawView = pick(params.view) as View;
+  const initial = {
+    view: VIEW_VALUES.includes(rawView) ? rawView : ('fiber' as View),
+    combo: pick(params.combo)
   };
 
   return (
-    <PageContainer
-      pageTitle='纤检对照台'
-      pageDescription='把成分、检测方法与标准号整理成一张能挑条件的对照表'
-    >
+    <PageContainer pageTitle='纤检对照台'>
       <StandardsWorkbench rows={rawData as unknown as StandardRow[]} initial={initial} />
     </PageContainer>
   );

@@ -4,11 +4,7 @@ import type { InfobarContent } from '@/components/ui/infobar';
 
 function PageSkeleton() {
   return (
-    <div
-      role='status'
-      aria-label='页面加载中'
-      className='flex flex-1 animate-pulse flex-col gap-4'
-    >
+    <div role='status' aria-label='页面加载中' className='flex flex-1 animate-pulse flex-col gap-4'>
       <div className='flex flex-col gap-2'>
         <div className='bg-muted h-8 w-64 rounded-md' />
         <div className='bg-muted h-4 w-96 max-w-full rounded-md' />
@@ -41,9 +37,7 @@ export default function PageContainer({
     return (
       <div role='status' className='flex flex-1 items-center justify-center p-4 md:px-6'>
         {accessFallback ?? (
-          <div className='text-muted-foreground text-center text-lg'>
-            你没有访问此页面的权限。
-          </div>
+          <div className='text-muted-foreground text-center text-lg'>你没有访问此页面的权限。</div>
         )}
       </div>
     );
@@ -58,7 +52,7 @@ export default function PageContainer({
     // kanban pages fill the panel while long pages simply grow and scroll
     <div className='flex min-w-0 flex-1 flex-col p-4 md:p-6'>
       {hasHeader && (
-        <div className='mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3'>
+        <div className='skin-titleband mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3'>
           <Heading
             title={pageTitle ?? ''}
             description={pageDescription ?? ''}
