@@ -5,7 +5,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { hasPermission } from '@/lib/auth/constants';
 import { getSession } from '@/lib/auth/session';
-import { createAccount, listAccounts } from '@/lib/auth/store';
+import { createUser, getAccounts } from '@/features/accounts/api/data';
+import type { AccountCreatePayload } from '@/features/accounts/api/types';
 
 async function guard() {
   const user = await getSession();
@@ -18,21 +19,21 @@ async function guard() {
 export async function GET() {
   const denied = await guard();
   if (denied) return denied;
-  return NextResponse.json({ accounts: await listAccounts() });
+  return NextResponse.json(await getAccounts());
 }
 
 export async function POST(request: NextRequest) {
   const denied = await guard();
   if (denied) return denied;
 
-  let body: Record<string, unknown>;
+  let body: AccountCreatePayload;
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: '请求格式不正确' }, { status: 400 });
   }
 
-  const result = await createAccount(body);
+  const result = await createUser(body);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
   return NextResponse.json({ account: result.account }, { status: 201 });
 }

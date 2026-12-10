@@ -8,15 +8,13 @@
 
 import 'server-only';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type Role } from './constants';
+import { SESSION_COOKIE } from './constants';
 import { findAccountByToken } from './store';
 
-export type AuthUser = {
-  id: string;
-  username: string;
-  displayName: string;
-  role: Role;
-};
+import type { SessionUser } from './types';
+
+export type { SessionUser };
+export type AuthUser = SessionUser;
 
 export async function getSessionToken(): Promise<string | undefined> {
   return (await cookies()).get(SESSION_COOKIE)?.value;

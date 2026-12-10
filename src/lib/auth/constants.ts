@@ -2,6 +2,7 @@
 // 角色与权限定义（纯常量，Edge / Node 两端都可用）
 // ============================================================
 
+import { CONFIGURABLE_ROUTES } from '@/lib/nav-routes';
 export const ROLES = ['superadmin', 'admin', 'user'] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -62,3 +63,30 @@ export function meetsRole(role: Role | undefined | null, required: string): bool
 
 export const SESSION_COOKIE = 'fiber_session';
 export const SESSION_MAX_AGE = 60 * 60 * 8; // 8 小时
+
+// ------------------------------------------------------------
+// 角色可见页面（超管可配置）
+// ------------------------------------------------------------
+
+export const CONFIGURABLE_ROLES = ['admin', 'user'] as const;
+export type ConfigurableRole = (typeof CONFIGURABLE_ROLES)[number];
+
+/** 角色 → 可见的 /dashboard 页面 url。 */
+export type RouteAccess = Record<ConfigurableRole, string[]>;
+
+export function isConfigurableRole(value: unknown): value is ConfigurableRole {
+  return typeof value === 'string' && (CONFIGURABLE_ROLES as readonly string[]).includes(value);
+}
+
+/** 默认可见页面：管理员全开，普通用户只看纤检对照台。 */
+export function defaultRouteAccess(): RouteAccess {
+  return {
+    admin: CONFIGURABLE_ROUTES.map((route) => route.url),
+    user: ['/dashboard/standards']
+  };
+}
+
+/** pathname 命中已授权页面本身或其子路径即为可见。 */
+export function isRouteAllowed(pathname: string, allowed: readonly string[]): boolean {
+  return allowed.some((url) => pathname === url || pathname.startsWith(`${url}/`));
+}

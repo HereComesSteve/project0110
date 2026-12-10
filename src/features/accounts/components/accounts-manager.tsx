@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,16 @@ import {
   TableRow
 } from '@/components/ui/table';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@/components/ui/alert-dialog';
+import {
   PERMISSION_LABELS,
   ROLES,
   ROLE_DESCRIPTIONS,
@@ -24,16 +35,7 @@ import {
   ROLE_PERMISSIONS,
   type Role
 } from '@/lib/auth/constants';
-
-type Account = {
-  id: string;
-  username: string;
-  displayName: string;
-  role: Role;
-  createdAt: string;
-  builtin: boolean;
-  lastLoginAt?: string;
-};
+import { accountMutations, accountQueries, type Account } from '../api/queries';
 
 type FormState = {
   username: string;
@@ -48,16 +50,6 @@ const EMPTY_FORM: FormState = {
   displayName: '',
   role: 'user'
 };
-
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers }
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error ?? '操作失败，请重试');
-  return data as T;
-}
 
 function formatDate(value?: string) {
   if (!value) return '—';
@@ -77,41 +69,52 @@ function roleBadgeVariant(role: Role) {
 }
 
 export default function AccountsManager({ currentUserId }: { currentUserId: string }) {
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data } = useSuspenseQuery(accountQueries.list());
+  const accounts = data.accounts;
+  const queryClient = useQueryClient();
+
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Account | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
-  const [saving, setSaving] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<Account | null>(null);
 
-  const load = useCallback(async () => {
-    try {
-      const data = await request<{ accounts: Account[] }>('/api/accounts');
-      setAccounts(data.accounts);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : '加载用户列表失败');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: accountQueries.all() });
 
-  // 初始加载：把 setState 放进 Promise 回调，避免在 effect 同步阶段触发级联渲染
-  useEffect(() => {
-    let active = true;
-    request<{ accounts: Account[] }>('/api/accounts')
-      .then((data) => {
-        if (active) setAccounts(data.accounts);
-      })
-      .catch((error: unknown) => {
-        if (active) toast.error(error instanceof Error ? error.message : '加载用户列表失败');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const createMutation = useMutation({
+    ...accountMutations.create(),
+    onSuccess: () => {
+      toast.success('用户已创建');
+      closeForm();
+    },
+    onError: (error) => toast.error(error.message),
+    onSettled: invalidate
+  });
+
+  const updateMutation = useMutation({
+    ...accountMutations.update(),
+    onSuccess: () => {
+      toast.success('用户已更新');
+      closeForm();
+    },
+    onError: (error) => toast.error(error.message),
+    onSettled: invalidate
+  });
+
+  const deleteMutation = useMutation({
+    ...accountMutations.remove(),
+    onSuccess: () => {
+      toast.success('用户已删除');
+      setPendingDelete(null);
+    },
+    onError: (error) => toast.error(error.message),
+    onSettled: invalidate
+  });
+
+  function closeForm() {
+    setFormOpen(false);
+    setEditing(null);
+    setForm(EMPTY_FORM);
+  }
 
   function openCreate() {
     setEditing(null);
@@ -130,48 +133,21 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
     setFormOpen(true);
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSaving(true);
-    try {
-      if (editing) {
-        await request(`/api/accounts/${editing.id}`, {
-          method: 'PUT',
-          body: JSON.stringify({
-            displayName: form.displayName,
-            role: form.role,
-            ...(form.password ? { password: form.password } : {})
-          })
-        });
-        toast.success('用户已更新');
-      } else {
-        await request('/api/accounts', {
-          method: 'POST',
-          body: JSON.stringify(form)
-        });
-        toast.success('用户已创建');
-      }
-      setFormOpen(false);
-      setEditing(null);
-      setForm(EMPTY_FORM);
-      await load();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : '保存失败');
-    } finally {
-      setSaving(false);
-    }
+    if (editing)
+      updateMutation.mutate({
+        id: editing.id,
+        payload: {
+          displayName: form.displayName,
+          role: form.role,
+          ...(form.password ? { password: form.password } : {})
+        }
+      });
+    else createMutation.mutate(form);
   }
 
-  async function handleDelete(account: Account) {
-    if (!window.confirm(`确定删除用户「${account.displayName}」吗？该操作不可撤销。`)) return;
-    try {
-      await request(`/api/accounts/${account.id}`, { method: 'DELETE' });
-      toast.success('用户已删除');
-      await load();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : '删除失败');
-    }
-  }
+  const saving = createMutation.isPending || updateMutation.isPending;
 
   return (
     <div className='flex flex-col gap-6'>
@@ -271,15 +247,7 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
                 <Button type='submit' disabled={saving}>
                   {saving ? '保存中…' : editing ? '保存修改' : '创建用户'}
                 </Button>
-                <Button
-                  type='button'
-                  variant='outline'
-                  onClick={() => {
-                    setFormOpen(false);
-                    setEditing(null);
-                    setForm(EMPTY_FORM);
-                  }}
-                >
+                <Button type='button' variant='outline' onClick={closeForm}>
                   取消
                 </Button>
               </div>
@@ -288,65 +256,83 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
         )}
 
         <CardContent>
-          {loading ? (
-            <p className='text-muted-foreground py-6 text-center text-sm'>加载中…</p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>用户名</TableHead>
-                  <TableHead>显示名</TableHead>
-                  <TableHead>角色</TableHead>
-                  <TableHead>创建时间</TableHead>
-                  <TableHead>最后登录</TableHead>
-                  <TableHead className='text-right'>操作</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {accounts.map((account) => (
-                  <TableRow key={account.id}>
-                    <TableCell className='font-medium'>
-                      {account.username}
-                      {account.id === currentUserId && (
-                        <span className='text-muted-foreground ml-1 text-xs'>（我）</span>
-                      )}
-                    </TableCell>
-                    <TableCell>{account.displayName}</TableCell>
-                    <TableCell>
-                      <Badge variant={roleBadgeVariant(account.role)}>
-                        {ROLE_LABELS[account.role]}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className='text-muted-foreground text-xs'>
-                      {formatDate(account.createdAt)}
-                    </TableCell>
-                    <TableCell className='text-muted-foreground text-xs'>
-                      {formatDate(account.lastLoginAt)}
-                    </TableCell>
-                    <TableCell className='text-right'>
-                      <div className='flex justify-end gap-1'>
-                        <Button variant='ghost' size='sm' onClick={() => openEdit(account)}>
-                          编辑
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>用户名</TableHead>
+                <TableHead>显示名</TableHead>
+                <TableHead>角色</TableHead>
+                <TableHead>创建时间</TableHead>
+                <TableHead>最后登录</TableHead>
+                <TableHead className='text-right'>操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {accounts.map((account) => (
+                <TableRow key={account.id}>
+                  <TableCell className='font-medium'>
+                    {account.username}
+                    {account.id === currentUserId && (
+                      <span className='text-muted-foreground ml-1 text-xs'>（我）</span>
+                    )}
+                  </TableCell>
+                  <TableCell>{account.displayName}</TableCell>
+                  <TableCell>
+                    <Badge variant={roleBadgeVariant(account.role)}>
+                      {ROLE_LABELS[account.role]}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className='text-muted-foreground text-xs'>
+                    {formatDate(account.createdAt)}
+                  </TableCell>
+                  <TableCell className='text-muted-foreground text-xs'>
+                    {formatDate(account.lastLoginAt)}
+                  </TableCell>
+                  <TableCell className='text-right'>
+                    <div className='flex justify-end gap-1'>
+                      <Button variant='ghost' size='sm' onClick={() => openEdit(account)}>
+                        编辑
+                      </Button>
+                      {!account.builtin && (
+                        <Button
+                          variant='ghost'
+                          size='sm'
+                          className='text-destructive'
+                          onClick={() => setPendingDelete(account)}
+                        >
+                          删除
                         </Button>
-                        {!account.builtin && (
-                          <Button
-                            variant='ghost'
-                            size='sm'
-                            className='text-destructive'
-                            onClick={() => handleDelete(account)}
-                          >
-                            删除
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
+
+      <AlertDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>删除用户「{pendingDelete?.displayName}」？</AlertDialogTitle>
+            <AlertDialogDescription>
+              该操作不可撤销，用户的登录状态会立刻失效。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => pendingDelete && deleteMutation.mutate(pendingDelete.id)}
+            >
+              删除
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

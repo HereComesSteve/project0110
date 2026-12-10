@@ -9,7 +9,12 @@ export async function apiClient<T>(endpoint: string, options?: RequestInit): Pro
   });
 
   if (!res.ok) {
-    throw new Error(`API error: ${res.status} ${res.statusText}`);
+    // Route handlers return { error } in Chinese; surface it instead of the status text
+    const message = await res
+      .json()
+      .then((body: { error?: unknown }) => (typeof body.error === 'string' ? body.error : null))
+      .catch(() => null);
+    throw new Error(message ?? `API error: ${res.status} ${res.statusText}`);
   }
 
   return res.json() as Promise<T>;

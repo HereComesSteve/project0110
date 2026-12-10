@@ -8,6 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
 
+/** 只接受站内绝对路径：`//evil.com`、`/\evil.com` 会被浏览器当成外站地址。 */
+function safeNextPath(next: string | null): string {
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\'))
+    return '/dashboard/standards';
+  return next;
+}
 export default function LoginForm() {
   const searchParams = useSearchParams();
   const [username, setUsername] = useState('');
@@ -33,7 +39,7 @@ export default function LoginForm() {
 
       // 整页跳转：让 root layout 重新执行，把最新登录态注入 AuthProvider
       const next = searchParams.get('next');
-      window.location.href = next?.startsWith('/') ? next : '/dashboard/standards';
+      window.location.href = safeNextPath(next);
     } catch {
       setError('无法连接服务器，请稍后重试');
     } finally {
@@ -93,12 +99,6 @@ export default function LoginForm() {
               {loading ? '登录中…' : '登录'}
             </Button>
           </form>
-
-          <div className='text-muted-foreground mt-4 rounded-lg border border-dashed p-3 text-xs leading-relaxed'>
-            初始账号 <span className='text-foreground font-medium'>admin</span> /{' '}
-            <span className='text-foreground font-medium'>admin</span>（超级管理员）。
-            登录后请在「用户与权限」中及时修改初始密码。
-          </div>
         </CardContent>
       </Card>
     </main>
