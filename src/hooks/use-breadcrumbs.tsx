@@ -13,6 +13,8 @@ const segmentTitles: Record<string, string> = {
   dashboard: '仪表盘',
   overview: '数据概览',
   standards: '纤检对照台',
+  'ai-query': 'AI 问答',
+  accounts: '用户与权限',
   product: '商品管理',
   users: '用户管理',
   kanban: '任务看板',

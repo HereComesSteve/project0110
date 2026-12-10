@@ -183,5 +183,20 @@ export const navGroups: NavGroup[] = [
         developerOnly: true
       }
     ]
+  },
+  {
+    label: '系统',
+    items: [
+      {
+        title: '用户与权限',
+        url: '/dashboard/accounts',
+        icon: 'userPen',
+        shortcut: ['u', 'u'],
+        isActive: false,
+        items: [],
+        // 只有超级管理员能管理用户；侧边栏、⌘K 命令面板都会按此过滤
+        access: { permission: 'manageUsers' }
+      }
+    ]
   }
 ];
