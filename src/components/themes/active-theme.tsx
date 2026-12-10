@@ -1,8 +1,9 @@
 'use client';
 
 import { ReactNode, createContext, useContext, useEffect, useState } from 'react';
+import { useTheme } from 'next-themes';
 
-import { DEFAULT_THEME } from './theme.config';
+import { DEFAULT_THEME, themeSupportsDark } from './theme.config';
 
 const COOKIE_NAME = 'active_theme';
 
@@ -28,7 +29,11 @@ export function ActiveThemeProvider({
 }) {
   const themeToUse = initialTheme || DEFAULT_THEME;
   const [activeTheme, setActiveTheme] = useState<string>(themeToUse);
+  const { resolvedTheme, setTheme } = useTheme();
 
+  useEffect(() => {
+    if (!themeSupportsDark(activeTheme) && resolvedTheme === 'dark') setTheme('light');
+  }, [activeTheme, resolvedTheme, setTheme]);
   useEffect(() => {
     // Only update if theme has changed
     const currentTheme = document.documentElement.getAttribute('data-theme');

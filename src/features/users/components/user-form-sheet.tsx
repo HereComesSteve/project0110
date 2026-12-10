@@ -22,7 +22,7 @@ import { userSchema, type UserFormValues } from '../schemas/user';
 import { ROLE_OPTIONS } from './users-table/options';
 
 const STATUS_OPTIONS = [
-  { value: '在职', label: '在职' },
+  { value: '启用', label: '启用' },
   { value: '停用', label: '停用' },
   { value: '待邀请', label: '待邀请' }
 ];
@@ -65,7 +65,7 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
       email: user?.email ?? '',
       phone: user?.phone ?? '',
       role: user?.role ?? '',
-      status: user?.status ?? '在职'
+      status: user?.status ?? '启用'
     } as UserFormValues,
     validators: {
       onSubmit: userSchema
@@ -87,9 +87,7 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
         <SheetHeader>
           <SheetTitle>{isEdit ? '编辑用户' : '新增用户'}</SheetTitle>
           <SheetDescription>
-            {isEdit
-              ? '在下方修改用户信息。'
-              : '填写下面的信息以创建新用户。'}
+            {isEdit ? '在下方修改用户信息。' : '填写下面的信息以创建新用户。'}
           </SheetDescription>
         </SheetHeader>
 
@@ -106,15 +104,11 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
               <div className='grid grid-cols-2 gap-4'>
                 <form.AppField
                   name='first_name'
-                  children={(field) => (
-                    <field.TextField label='名' required placeholder='三' />
-                  )}
+                  children={(field) => <field.TextField label='名' required placeholder='三' />}
                 />
                 <form.AppField
                   name='last_name'
-                  children={(field) => (
-                    <field.TextField label='姓' required placeholder='张' />
-                  )}
+                  children={(field) => <field.TextField label='姓' required placeholder='张' />}
                 />
               </div>
 

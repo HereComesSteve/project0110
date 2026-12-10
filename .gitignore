@@ -31,7 +31,7 @@ yarn-error.log*
 .env*
 .env*.local
 
-# 运行时账号与会话数据（首次启动自动生成 admin/admin）
+# 运行时账号与会话数据（首次启动按 AUTH_BOOTSTRAP_PASSWORD 生成 admin）
 /data/
 
 # vercel

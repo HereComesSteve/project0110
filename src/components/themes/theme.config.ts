@@ -4,11 +4,18 @@
  */
 export const DEFAULT_THEME = 'shittim';
 
+export interface ThemeConfig {
+  name: string;
+  value: string;
+  supportsDark?: boolean;
+}
+
 // `name` 是下拉里显示的中文名，`value` 对应 styles/themes/*.css 里的 data-theme，不要跟着改
-export const THEMES = [
+export const THEMES: ThemeConfig[] = [
   {
     name: '基沃托斯',
-    value: 'shittim'
+    value: 'shittim',
+    supportsDark: false
   },
   {
     name: '陶土',
@@ -51,3 +58,7 @@ export const THEMES = [
     value: 'whatsapp'
   }
 ];
+
+export function themeSupportsDark(value: string): boolean {
+  return THEMES.find((theme) => theme.value === value)?.supportsDark ?? true;
+}

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSettingsDialog } from '@/lib/settings-dialog-store';
 import {
   citationText,
   groupCombos,
@@ -9,6 +10,7 @@ import {
   suggestCombos,
   type ComboGroup
 } from './matcher';
+import { useAiConfigStore } from './ai-config-store';
 import type { InterpretResult } from './interpret';
 import { STATUS_TONE, type StandardRow } from './types';
 
@@ -17,6 +19,7 @@ type Turn = {
   question: string;
   result: InterpretResult | null;
   status: 'loading' | 'done' | 'error';
+  error?: string;
 };
 
 const EXAMPLES = [
@@ -64,7 +67,7 @@ function StepCard({ step, highlight }: { step: ComboGroup['steps'][number]; high
                 </span>
               </span>
               {row.excludes && (
-                <span className='border-l-2 border-rose-500/50 pl-1.5 text-[10px] leading-tight text-rose-600 dark:text-rose-400'>
+                <span className='border-l-2 border-destructive/50 pl-1.5 text-[10px] leading-tight text-destructive'>
                   不适用：{row.excludes}
                 </span>
               )}
@@ -121,7 +124,7 @@ function Answer({
       </div>
 
       {!group.complete && (
-        <p className='text-[11px] text-amber-600 dark:text-amber-400'>
+        <p className='text-[11px] text-brand-yellow'>
           缺{group.missingStages.join('、')}，路线不完整
         </p>
       )}
@@ -145,10 +148,26 @@ function Answer({
   );
 }
 
-export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
+export default function AiQueryPanel({
+  rows,
+  hasServerKey
+}: {
+  rows: StandardRow[];
+  hasServerKey: boolean;
+}) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState('');
   const [copied, setCopied] = useState(false);
+  const config = useAiConfigStore((state) => state.config);
+  const ready = useAiConfigStore((state) => state.ready);
+  const hydrate = useAiConfigStore((state) => state.hydrate);
+  const openSettings = useSettingsDialog((state) => state.setOpen);
+
+  const usable = !!config?.apiKey || hasServerKey;
+
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const groups = useMemo(() => groupCombos(rows), [rows]);
@@ -183,6 +202,10 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
   async function send(raw: string) {
     const question = raw.trim();
     if (!question || busy) return;
+    if (!usable) {
+      openSettings(true);
+      return;
+    }
 
     const id = Date.now();
     const history = turns.flatMap((turn) =>
@@ -201,16 +224,37 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
       const response = await fetch('/api/interpret', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, history, context: { combo: lastCombo } })
+        body: JSON.stringify({
+          question,
+          history,
+          context: { combo: lastCombo },
+          provider: config?.provider,
+          apiKey: config?.apiKey ?? '',
+          model: config?.model ?? ''
+        })
       });
-      if (!response.ok) throw new Error('bad response');
-      const data: InterpretResult = await response.json();
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        if (response.status === 401) openSettings(true);
+        throw new Error(data?.error ?? '没连上，再试一次');
+      }
+      if (!data) throw new Error('没连上，再试一次');
       setTurns((prev) =>
-        prev.map((turn) => (turn.id === id ? { ...turn, result: data, status: 'done' } : turn))
+        prev.map((turn) =>
+          turn.id === id ? { ...turn, result: data as InterpretResult, status: 'done' } : turn
+        )
       );
-    } catch {
+    } catch (error) {
       setTurns((prev) =>
-        prev.map((turn) => (turn.id === id ? { ...turn, status: 'error' } : turn))
+        prev.map((turn) =>
+          turn.id === id
+            ? {
+                ...turn,
+                status: 'error',
+                error: error instanceof Error ? error.message : '没连上，再试一次'
+              }
+            : turn
+        )
       );
     }
   }
@@ -224,17 +268,35 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
 
   return (
     <div className='mx-auto flex w-full max-w-3xl flex-col gap-4'>
-      {turns.length > 0 && (
-        <div className='flex justify-end'>
+      <div className='flex items-center justify-between gap-2'>
+        <span className='text-muted-foreground text-xs'>
+          {!ready
+            ? ''
+            : config
+              ? `已保存 · ${config.model}`
+              : hasServerKey
+                ? '使用服务器默认密钥'
+                : '未配置密钥，AI 问答不可用'}
+        </span>
+        <div className='flex items-center gap-3'>
+          {turns.length > 0 && (
+            <button
+              type='button'
+              onClick={() => setTurns([])}
+              className='text-muted-foreground hover:text-foreground text-xs underline'
+            >
+              清空对话
+            </button>
+          )}
           <button
             type='button'
-            onClick={() => setTurns([])}
-            className='text-muted-foreground hover:text-foreground text-xs underline'
+            onClick={() => openSettings(true)}
+            className='skin-btn-secondary text-xs'
           >
-            清空对话
+            {config ? '模型设置' : '配置模型'}
           </button>
         </div>
-      )}
+      </div>
       <div className='flex flex-col gap-5'>
         {turns.length === 0 && (
           <div className='flex flex-col gap-3 py-6'>
@@ -269,7 +331,7 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
 
               {turn.status === 'error' && (
                 <div className='flex items-center gap-2 text-xs'>
-                  <span>没连上，再试一次</span>
+                  <span>{turn.error ?? '没连上，再试一次'}</span>
                   <button
                     type='button'
                     onClick={() => {
@@ -350,8 +412,8 @@ export default function AiQueryPanel({ rows }: { rows: StandardRow[] }) {
           />
           <button
             type='button'
-            onClick={() => send(input)}
-            disabled={busy || !input.trim()}
+            onClick={() => (usable ? send(input) : openSettings(true))}
+            disabled={busy || (!usable && !input.trim())}
             className='skin-btn-primary text-sm disabled:opacity-50'
           >
             {busy ? '…' : '发送'}

@@ -58,8 +58,7 @@ export const columns: ColumnDef<DataTableFeatures, User>[] = [
     header: '状态',
     cell: ({ cell }) => {
       const status = cell.getValue<User['status']>();
-      const variant =
-        status === '在职' ? 'default' : status === '停用' ? 'secondary' : 'outline';
+      const variant = status === '启用' ? 'default' : status === '停用' ? 'secondary' : 'outline';
       return <Badge variant={variant}>{status}</Badge>;
     }
   },

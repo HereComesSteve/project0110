@@ -12,15 +12,11 @@ export default async function RoleBanner() {
       <span className='text-muted-foreground'>当前身份</span>
       <Badge>{ROLE_LABELS[user.role]}</Badge>
       <span className='text-muted-foreground'>{user.username}</span>
-      <span className='text-muted-foreground'>· 已授权</span>
       {ROLE_PERMISSIONS[user.role].map((permission) => (
         <Badge key={permission} variant='outline'>
           {PERMISSION_LABELS[permission]}
         </Badge>
       ))}
-      <span className='text-muted-foreground ml-auto text-xs'>
-        纤维数据编辑界面将在权限系统之后接入
-      </span>
     </div>
   );
 }

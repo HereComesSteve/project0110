@@ -6,8 +6,10 @@ import { InfobarProvider } from '@/components/ui/infobar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { getAllowedRoutes } from '@/lib/auth/access';
+import { isRouteAllowed } from '@/lib/auth/constants';
 import { getSession } from '@/lib/auth/session';
 
 export const metadata: Metadata = {
@@ -19,11 +21,27 @@ export const metadata: Metadata = {
   }
 };
 
+function NoAccess({ pathname }: { pathname: string }) {
+  return (
+    <div className='flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center'>
+      <p className='text-lg font-medium'>此页面未对你的角色开放</p>
+      <p className='text-muted-foreground text-sm'>
+        {pathname} 需要超级管理员在「用户与权限」中重新分配。
+      </p>
+    </div>
+  );
+}
+
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   // 服务端会话校验：所有 /dashboard/* 页面都要求已登录。
   // proxy.ts 只做乐观跳转，这里才是真正的鉴权边界。
   const session = await getSession();
   if (!session) redirect('/login');
+
+  // 页面权限同样在这里把关：proxy 把 pathname 写进 x-pathname，layout 才拿得到当前路由。
+  const pathname = (await headers()).get('x-pathname') ?? '';
+  const allowed =
+    pathname === '/dashboard' || isRouteAllowed(pathname, await getAllowedRoutes(session.role));
 
   // Persisting the sidebar state in the cookie.
   const cookieStore = await cookies();
@@ -58,7 +76,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               data-slot='page-scroller'
               className='flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto'
             >
-              {children}
+              {allowed ? children : <NoAccess pathname={pathname} />}
             </div>
             <InfoSidebar side='right' />
           </InfobarProvider>
