@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   DropdownMenu,
@@ -27,6 +28,7 @@ import { AboutDialog } from '@/components/layout/about-dialog';
 import { navGroups } from '@/config/nav-config';
 import { filterHiddenNavGroups, useFilteredNavGroups } from '@/hooks/use-nav';
 import { useNavVisibility } from '@/hooks/use-nav-visibility';
+import { SettingsDialog } from '@/components/layout/settings-dialog';
 import { cn } from '@/lib/utils';
 import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
@@ -53,6 +55,7 @@ export default function AppSidebar() {
   const { hidden } = useNavVisibility();
   const filteredGroups = filterHiddenNavGroups(developerGroups, hidden);
   const activeUrl = getActiveUrl(pathname, filteredGroups);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
     <Sidebar collapsible='icon' variant='inset'>
@@ -74,6 +77,21 @@ export default function AppSidebar() {
             </SidebarMenu>
           </SidebarGroup>
         ))}
+        <SidebarGroup className={railPadding}>
+          <SidebarMenu className='gap-0.5'>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip='设置'
+                className={itemClass}
+                onClick={() => setSettingsOpen(true)}
+              >
+                <Icons.settings />
+                <span>设置</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+        <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       </SidebarContent>
       <SidebarFooter className={railPadding}>
         <AboutDialog />
