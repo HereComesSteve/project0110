@@ -41,14 +41,14 @@ export default function StandardsWorkbench({
   return (
     <div className='flex flex-col gap-4'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div className='-ml-2 flex flex-wrap items-end gap-y-1 text-sm'>
+        <div className='flex flex-wrap items-end gap-2 text-sm'>
           {VIEWS.map((item) => (
             <button
               key={item.value}
               type='button'
               onClick={() => setView(item.value)}
               className={cn(
-                '-mr-2.5 transition-[filter] last:mr-0',
+                'transition-[filter]',
                 view === item.value
                   ? 'skin-tab-active relative z-10'
                   : 'skin-tab hover:brightness-105'
