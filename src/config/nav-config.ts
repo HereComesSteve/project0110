@@ -175,6 +175,12 @@ export const navGroups: NavGroup[] = [
             icon: 'login'
           }
         ]
+      },
+      {
+        title: '开发者选项',
+        url: '/dashboard/developer',
+        icon: 'code',
+        developerOnly: true
       }
     ]
   }

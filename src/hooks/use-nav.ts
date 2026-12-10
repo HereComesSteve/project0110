@@ -1,11 +1,25 @@
 'use client';
 
+import { useMemo } from 'react';
+import { useDeveloperMode } from '@/hooks/use-developer-mode';
 import type { NavItem, NavGroup } from '@/types';
 
 export function useFilteredNavItems(items: NavItem[]) {
-  return items;
+  const developerMode = useDeveloperMode();
+  return useMemo(
+    () => items.filter((item) => !item.developerOnly || developerMode),
+    [items, developerMode]
+  );
 }
 
 export function useFilteredNavGroups(groups: NavGroup[]) {
-  return groups;
+  const developerMode = useDeveloperMode();
+  return useMemo(
+    () =>
+      groups.map((group) => ({
+        ...group,
+        items: group.items.filter((item) => !item.developerOnly || developerMode)
+      })),
+    [groups, developerMode]
+  );
 }
