@@ -23,6 +23,7 @@ import {
   SidebarMenuSubItem,
   useSidebar
 } from '@/components/ui/sidebar';
+import { AboutDialog } from '@/components/layout/about-dialog';
 import { navGroups } from '@/config/nav-config';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { cn } from '@/lib/utils';
@@ -72,6 +73,7 @@ export default function AppSidebar() {
         ))}
       </SidebarContent>
       <SidebarFooter className={railPadding}>
+        <AboutDialog />
         <NavUser />
       </SidebarFooter>
     </Sidebar>
