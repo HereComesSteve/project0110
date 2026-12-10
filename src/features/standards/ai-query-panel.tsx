@@ -399,10 +399,10 @@ export default function AiQueryPanel({
         <div ref={endRef} />
       </div>
 
-      <div className='skin-card sticky bottom-2 p-2'>
-        <div className='flex gap-2'>
+      <div className='bg-background sticky bottom-0 flex flex-col gap-1 pt-3'>
+        <div className='flex items-stretch gap-2'>
           <input
-            className='skin-input flex-1 px-3 py-2 text-sm outline-none'
+            className='skin-input flex-1 px-4 py-3 text-sm outline-none'
             placeholder='例如：涤棉混纺的含量怎么测'
             value={input}
             onChange={(event) => setInput(event.target.value)}
@@ -414,7 +414,7 @@ export default function AiQueryPanel({
             type='button'
             onClick={() => (usable ? send(input) : openSettings('ai'))}
             disabled={busy || (!usable && !input.trim())}
-            className='skin-btn-primary text-sm disabled:opacity-50'
+            className='skin-btn-primary h-auto! px-6! text-sm disabled:opacity-50'
           >
             {busy ? '…' : '发送'}
           </button>
