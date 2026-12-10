@@ -4,12 +4,12 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import { RevenuePanel } from './widgets';
 
-/** The overview's hero tile: total revenue with a 7D / 30D / 12M area chart. */
+/** 主卡片：检测条目总量 + 纤维成分趋势（7 天 / 30 天 / 12 个月）。 */
 export function AreaGraph() {
   return (
-    <Card className='from-chart-1/15 via-chart-1/5 to-card h-full bg-gradient-to-br'>
+    <Card className='h-full'>
       <CardContent className='flex flex-1 flex-col'>
-        <RevenuePanel size='hero' chartClassName='h-56 lg:h-[15.5rem]' />
+        <RevenuePanel size='hero' chartClassName='h-40 lg:h-[11rem]' />
       </CardContent>
     </Card>
   );

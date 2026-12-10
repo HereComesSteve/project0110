@@ -8,121 +8,75 @@ import {
   CardHeader,
   CardTitle
 } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
-import {
-  ActivityFeed,
-  ChannelBars,
-  Delta,
-  GoalRing,
-  IconChip,
-  kpis,
-  Sparkline,
-  TopProducts
-} from './widgets';
+import { COMBO_COUNT, CURRENT, METHOD_COUNT, RATE, REST, TOTAL, comboSeries } from '../fiber-data';
+import { GoalRing, MethodBars, Sparkline } from './widgets';
 
-// The overview tiles that render straight away. The four streamed ones (revenue, weekly
-// visitors, devices, recent sales) live in area-graph, bar-graph, pie-graph and recent-sales.
-
-type KpiKey = (typeof kpis)[number]['key'];
-
-export function KpiTile({
-  kpiKey,
-  bars,
-  className
-}: {
-  kpiKey: KpiKey;
-  /** Bars fill the tile under the number instead of a small sparkline beside it */
-  bars?: boolean;
-  className?: string;
-}) {
-  const kpi = kpis.find((k) => k.key === kpiKey)!;
+/** 右上卡片：收录料子（种数 + 方法数 + 阶梯趋势）。 */
+export function CollectedTile({ className }: { className?: string }) {
   return (
-    <Card className={cn('justify-between', className)}>
+    <Card className={cn('justify-between gap-2 [--card-spacing:--spacing(3)]', className)}>
       <CardHeader>
         <CardDescription className='flex items-center gap-2'>
-          <IconChip icon={kpi.icon} className='size-7' />
-          {kpi.label}
+          <span className='bg-primary/10 text-primary flex size-6 shrink-0 items-center justify-center rounded-md'>
+            <Icons.galleryVerticalEnd className='size-3.5' />
+          </span>
+          收录料子
         </CardDescription>
         <CardAction>
-          <Delta value={kpi.delta} />
+          <Badge
+            variant='secondary'
+            className='border-transparent bg-slate-100 text-slate-600 tabular-nums dark:bg-slate-800 dark:text-slate-300'
+          >
+            {METHOD_COUNT} 种方法
+          </Badge>
         </CardAction>
       </CardHeader>
-      {bars ? (
-        <CardContent className='flex flex-1 flex-col gap-3'>
-          <div className='flex items-baseline gap-2'>
-            <span className='text-2xl font-semibold tracking-tight tabular-nums'>{kpi.value}</span>
-            <span className='text-muted-foreground text-xs'>{kpi.hint}</span>
-          </div>
-          <Sparkline data={kpi.spark} type='bar' className='h-auto min-h-16 flex-1' />
-        </CardContent>
-      ) : (
-        <CardContent className='flex items-end justify-between gap-4'>
-          <div className='flex flex-col'>
-            <span className='text-2xl font-semibold tracking-tight tabular-nums'>{kpi.value}</span>
-            <span className='text-muted-foreground text-xs'>{kpi.hint}</span>
-          </div>
-          <Sparkline data={kpi.spark} className='h-10 w-24' />
-        </CardContent>
-      )}
+      <CardContent className='flex flex-1 flex-col gap-1'>
+        <div className='flex items-baseline gap-1'>
+          <span className='text-3xl font-semibold tracking-tight tabular-nums'>{COMBO_COUNT}</span>
+          <span className='text-muted-foreground text-sm'>种</span>
+        </div>
+        <span className='text-muted-foreground text-xs'>共 {TOTAL} 条检测条目</span>
+        <Sparkline data={comboSeries} className='mt-auto h-7 w-full' />
+      </CardContent>
     </Card>
   );
 }
 
-export function GoalTile() {
+/** 右中卡片：标准现行率（目标条数 + 环形占比 + 说明）。 */
+export function RateTile({ className }: { className?: string }) {
   return (
-    <Card>
+    <Card className={cn('gap-2 [--card-spacing:--spacing(2)]', className)}>
       <CardHeader>
-        <CardTitle>季度目标</CardTitle>
-        <CardDescription>目标 ¥25 万</CardDescription>
+        <CardTitle className='text-sm'>标准现行率</CardTitle>
+        <CardDescription className='text-xs'>目标 {TOTAL} 条</CardDescription>
       </CardHeader>
-      <CardContent className='flex items-center gap-4'>
-        <GoalRing value={72} className='max-w-24' />
-        <p className='text-muted-foreground text-sm'>
-          <span className='text-foreground font-medium'>¥18 万</span> 已完成，还剩 24 天。
+      <CardContent className='flex items-center gap-2'>
+        <GoalRing value={RATE} className='max-w-[4.5rem]' />
+        <p className='text-muted-foreground text-xs leading-relaxed'>
+          <span className='text-foreground font-medium'>{CURRENT} 条</span> 现行，
+          <br />
+          还剩 {REST} 条待核/换版。
         </p>
       </CardContent>
     </Card>
   );
 }
 
-export function ChannelsTile({ className }: { className?: string }) {
+/** 左下卡片：常用检测方法 TOP5。 */
+export function MethodTile({ className }: { className?: string }) {
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>各渠道流量</CardTitle>
-        <CardDescription>近 30 天</CardDescription>
+        <CardTitle className='text-sm'>常用检测方法</CardTitle>
+        <CardDescription className='text-xs'>按收录条目统计</CardDescription>
       </CardHeader>
       <CardContent className='flex flex-1 flex-col justify-center'>
-        <ChannelBars />
-      </CardContent>
-    </Card>
-  );
-}
-
-export function ActivityTile() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>动态</CardTitle>
-        <CardDescription>近 24 小时</CardDescription>
-      </CardHeader>
-      <CardContent className='flex flex-1 flex-col justify-center'>
-        <ActivityFeed />
-      </CardContent>
-    </Card>
-  );
-}
-
-export function TopProductsTile() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>热销商品</CardTitle>
-        <CardDescription>本月销量</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <TopProducts />
+        <MethodBars />
       </CardContent>
     </Card>
   );

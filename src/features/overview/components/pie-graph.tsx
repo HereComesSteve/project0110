@@ -2,18 +2,18 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { DeviceDonut } from './widgets';
+import { FiberDonut } from './widgets';
 
-/** Sessions by device as a donut chart with a legend. */
+/** 纤维成分占比：按成分出现次数的环形图 + 图例。 */
 export function PieGraph() {
   return (
     <Card className='h-full'>
       <CardHeader>
-        <CardTitle>访问设备</CardTitle>
-        <CardDescription>各设备会话占比</CardDescription>
+        <CardTitle className='text-sm'>纤维成分占比</CardTitle>
+        <CardDescription className='text-xs'>按成分出现次数</CardDescription>
       </CardHeader>
       <CardContent className='flex flex-1 flex-col justify-center'>
-        <DeviceDonut className='max-w-36' />
+        <FiberDonut />
       </CardContent>
     </Card>
   );
