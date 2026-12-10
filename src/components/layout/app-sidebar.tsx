@@ -27,6 +27,8 @@ import { AboutDialog } from '@/components/layout/about-dialog';
 import { navGroups } from '@/config/nav-config';
 import { filterHiddenNavGroups, useFilteredNavGroups } from '@/hooks/use-nav';
 import { useNavVisibility } from '@/hooks/use-nav-visibility';
+import { useAuth } from '@/components/layout/auth-provider';
+import { hasPermission, ROLE_LABELS } from '@/lib/auth/constants';
 import { cn } from '@/lib/utils';
 import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
@@ -246,8 +248,17 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
 
 function NavUser() {
   const router = useRouter();
+  const user = useAuth();
   const { isMobile, state } = useSidebar();
   const railMenu = state === 'collapsed' && !isMobile;
+
+  async function logout() {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } finally {
+      window.location.href = '/login';
+    }
+  }
 
   return (
     <SidebarMenu>
@@ -262,7 +273,12 @@ function NavUser() {
             }
           >
             <Icons.account />
-            <span className='truncate'>账户</span>
+            <div className='grid flex-1 text-left text-sm leading-tight'>
+              <span className='truncate font-medium'>{user?.displayName ?? '未登录'}</span>
+              <span className='text-muted-foreground truncate text-xs'>
+                {user ? ROLE_LABELS[user.role] : '请重新登录'}
+              </span>
+            </div>
             <Icons.chevronsUpDown className='text-muted-foreground ml-auto size-4' />
           </DropdownMenuTrigger>
           {/* Desktop: opens to the right, bottom edge aligned with the content panel
@@ -276,10 +292,24 @@ function NavUser() {
             alignOffset={isMobile ? 0 : -8}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel>账户</DropdownMenuLabel>
+              <DropdownMenuLabel>
+                {user ? `${user.username} · ${ROLE_LABELS[user.role]}` : '账户'}
+              </DropdownMenuLabel>
               <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
                 <Icons.notification />
                 通知中心
+              </DropdownMenuItem>
+              {user && hasPermission(user.role, 'manageUsers') && (
+                <DropdownMenuItem onClick={() => router.push('/dashboard/accounts')}>
+                  <Icons.userPen />
+                  用户与权限
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuGroup>
+            <DropdownMenuGroup>
+              <DropdownMenuItem onClick={logout}>
+                <Icons.logout />
+                退出登录
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>
