@@ -146,26 +146,26 @@ function AiSettingsForm({
           title='API Key'
           description='只存在当前标签页的 sessionStorage，关闭标签页即失效。'
         >
-          {keyInput}
-        </StgCard>
-        <div className='stg-ai-footer'>
-          <span className='stg-ai-status'>{statusText}</span>
-          <div className='stg-ai-actions'>
-            {initial && (
-              <button type='button' className='skin-btn-secondary' onClick={clear}>
-                清除配置
+          <div className='stg-ai-key-row'>
+            {keyInput}
+            <div className='stg-ai-key-actions'>
+              {initial && (
+                <button type='button' className='skin-btn-secondary' onClick={clear}>
+                  清除
+                </button>
+              )}
+              <button
+                type='button'
+                className='skin-btn-primary'
+                onClick={handleSave}
+                disabled={!apiKey.trim() || !model.trim()}
+              >
+                保存
               </button>
-            )}
-            <button
-              type='button'
-              className='skin-btn-primary'
-              onClick={handleSave}
-              disabled={!apiKey.trim() || !model.trim()}
-            >
-              保存
-            </button>
+            </div>
           </div>
-        </div>
+          <span className='stg-ai-status stg-ai-status-inline'>{statusText}</span>
+        </StgCard>
       </div>
     );
   }
@@ -192,24 +192,23 @@ function AiSettingsForm({
 
       <div className='flex flex-col gap-2'>
         <Label htmlFor='ai-key'>API Key</Label>
-        {keyInput}
+        <div className='flex items-center gap-2'>
+          <div className='min-w-0 flex-1'>{keyInput}</div>
+          <div className='flex flex-none items-center gap-2'>
+            {initial && (
+              <Button variant='outline' size='sm' onClick={clear}>
+                清除
+              </Button>
+            )}
+            <Button size='sm' onClick={handleSave} disabled={!apiKey.trim() || !model.trim()}>
+              保存
+            </Button>
+          </div>
+        </div>
         <span className='text-muted-foreground text-xs'>
           只存在当前标签页的 sessionStorage，关闭标签页即失效。
         </span>
-      </div>
-
-      <div className='flex items-center justify-between gap-3'>
         <span className='text-muted-foreground text-xs'>{statusText}</span>
-        <div className='flex items-center gap-2'>
-          {initial && (
-            <Button variant='outline' size='sm' onClick={clear}>
-              清除配置
-            </Button>
-          )}
-          <Button size='sm' onClick={handleSave} disabled={!apiKey.trim() || !model.trim()}>
-            保存
-          </Button>
-        </div>
       </div>
     </div>
   );

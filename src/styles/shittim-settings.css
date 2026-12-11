@@ -308,14 +308,23 @@
   box-shadow: 0 8px 24px hsl(215 25% 20% / 0.18);
 }
 
-/* ---- AI 问答页脚 ---- */
-.stg-ai-footer {
+/* ---- AI 问答：密钥与保存按钮同一行 ---- */
+.stg-ai-key-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 4px;
-  padding: 0 4px;
+  gap: 12px;
+}
+
+.stg-ai-key-row .stg-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.stg-ai-key-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
 }
 
 .stg-ai-status {
@@ -323,10 +332,9 @@
   color: #5f6b78;
 }
 
-.stg-ai-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.stg-ai-status-inline {
+  display: block;
+  margin-top: 10px;
 }
 
 .stg-dialog button:disabled {
@@ -432,5 +440,14 @@
 
   .stg-radio-group {
     gap: 32px;
+  }
+
+  .stg-ai-key-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stg-ai-key-actions {
+    justify-content: flex-end;
   }
 }

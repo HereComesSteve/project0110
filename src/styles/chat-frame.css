@@ -1,0 +1,189 @@
+/* ============================================================
+   基沃托斯（Shittim Canvas NEXT）风格 AI 聊天框
+   用一个对话框背景把「用户消息 + AI 消息 + 输入栏」整体框起来。
+   非 shittim 主题下降级为普通卡片，不依赖任何贴图。
+
+   说明：Dialog_BG 是 1000×1000 的正方形贴图。聊天框铺满主内容区后
+   大约是 850×830，宽高比与原图几乎一致，因此整图 background-size:100%
+   100% 拉伸时形变极小；标题带、圆角、△×+○ 纹样都能保持原位。
+   ============================================================ */
+
+/* 高度约束链：page-scroller → PageContainer(flush + min-h-0) → .chat-frame-wrap
+   → .chat-frame → .chat-frame-body(overflow-y:auto)。
+   flex item 默认 min-height:auto 会被内容撑高，整条链都要 min-height:0，
+   框高才固定为视口高度，消息增多只在 body 内部滚动，外层不出滑块。 */
+
+.chat-frame-wrap {
+  position: relative;
+  min-height: 0;
+}
+
+/* 四角只补一小块很淡的斜纹，边缘渐隐；盖住透明角露出的纯白底 */
+.chat-frame-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(60deg, rgba(120, 140, 155, 0.1) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(-60deg, rgba(120, 140, 155, 0.08) 0 1px, transparent 1px 40px);
+  -webkit-mask-image:
+    radial-gradient(circle at 40px 40px, #000 0 34px, transparent 50px),
+    radial-gradient(circle at calc(100% - 40px) 40px, #000 0 34px, transparent 50px),
+    radial-gradient(circle at 40px calc(100% - 40px), #000 0 34px, transparent 50px),
+    radial-gradient(circle at calc(100% - 40px) calc(100% - 40px), #000 0 34px, transparent 50px);
+  mask-image:
+    radial-gradient(circle at 40px 40px, #000 0 34px, transparent 50px),
+    radial-gradient(circle at calc(100% - 40px) 40px, #000 0 34px, transparent 50px),
+    radial-gradient(circle at 40px calc(100% - 40px), #000 0 34px, transparent 50px),
+    radial-gradient(circle at calc(100% - 40px) calc(100% - 40px), #000 0 34px, transparent 50px);
+}
+
+.chat-frame {
+  position: relative;
+  z-index: 1;
+}
+
+.chat-frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 0.75rem);
+  background-color: transparent;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.chat-frame-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-frame-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.chat-frame-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.chat-frame-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px;
+}
+
+.chat-frame-footer {
+  flex: none;
+  padding: 10px 18px 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---- shittim 主题：整图拉伸，框铺满主内容区 ---- */
+[data-theme='shittim'] .chat-frame {
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: url('/ui/shittim/chat-panel.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  box-shadow: none;
+}
+
+/* 标题带：与裁边后贴图自带标题带同高（源图分隔线约 15.4%） */
+[data-theme='shittim'] .chat-frame-header {
+  height: 15.4%;
+  min-height: 56px;
+  padding: 12px 34px 0 38px;
+  border-bottom: none;
+}
+
+[data-theme='shittim'] .chat-frame-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  color: #282828;
+}
+
+[data-theme='shittim'] .chat-frame-title::before {
+  content: '';
+  width: 34px;
+  height: 34px;
+  flex: none;
+  background: url('/ui/shittim/settings-gears.png') center / contain no-repeat;
+}
+
+/* 消息区：左右让开圆角与花纹 */
+[data-theme='shittim'] .chat-frame-body {
+  padding: 14px 30px 8px;
+}
+
+/* 底部输入：给 △×+○ 纹样留出空间 */
+[data-theme='shittim'] .chat-frame-footer {
+  padding: 8px 30px 40px;
+  border-top: none;
+}
+
+/* 用户消息气泡：贴合基沃托斯蓝色系 */
+[data-theme='shittim'] .chat-user-bubble {
+  background-color: #5a81a2;
+  color: #ffffff;
+  border-radius: 14px 14px 4px 14px;
+  box-shadow: 0 1px 3px hsl(215 25% 20% / 0.22);
+}
+
+/* 配置模型按钮：基沃托斯亮蓝色几何按钮（OK_Btn.png） */
+.chat-btn-blue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 20px;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+[data-theme='shittim'] .chat-btn-blue {
+  height: 40px;
+  padding: 0 22px 2px;
+  border: none;
+  border-radius: 8px;
+  background-color: transparent;
+  /* 894x287 原生，源图斜切蓝底 + 几何三角纹 */
+  background-image: url('/ui/shittim/btn-blue.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  color: #0b3a5c;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+[data-theme='shittim'] .chat-btn-blue:hover {
+  filter: brightness(1.08);
+}

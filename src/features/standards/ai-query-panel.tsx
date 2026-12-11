@@ -159,7 +159,6 @@ export default function AiQueryPanel({
   const [input, setInput] = useState('');
   const [copied, setCopied] = useState(false);
   const config = useAiConfigStore((state) => state.config);
-  const ready = useAiConfigStore((state) => state.ready);
   const hydrate = useAiConfigStore((state) => state.hydrate);
   const openSettings = useSettingsDialog((state) => state.setOpen);
 
@@ -267,159 +266,155 @@ export default function AiQueryPanel({
   };
 
   return (
-    <div className='mx-auto flex w-full max-w-3xl flex-col gap-4'>
-      <div className='flex items-center justify-between gap-2'>
-        <span className='text-muted-foreground text-xs'>
-          {!ready
-            ? ''
-            : config
-              ? `已保存 · ${config.model}`
-              : hasServerKey
-                ? '使用服务器默认密钥'
-                : '未配置密钥，AI 问答不可用'}
-        </span>
-        <div className='flex items-center gap-3'>
-          {turns.length > 0 && (
-            <button
-              type='button'
-              onClick={() => setTurns([])}
-              className='text-muted-foreground hover:text-foreground text-xs underline'
-            >
-              清空对话
+    <div className='chat-frame-wrap mx-auto flex w-full max-w-4xl flex-1 flex-col'>
+      <div className='chat-frame'>
+        <div className='chat-frame-header'>
+          <span className='chat-frame-title'>AI 问答</span>
+          <div className='chat-frame-tools'>
+            {turns.length > 0 && (
+              <button
+                type='button'
+                onClick={() => setTurns([])}
+                className='text-muted-foreground hover:text-foreground text-xs underline'
+              >
+                清空对话
+              </button>
+            )}
+            <button type='button' onClick={() => openSettings(true)} className='chat-btn-blue'>
+              {config ? '模型设置' : '配置模型'}
             </button>
-          )}
-          <button
-            type='button'
-            onClick={() => openSettings(true)}
-            className='skin-btn-secondary text-xs'
-          >
-            {config ? '模型设置' : '配置模型'}
-          </button>
-        </div>
-      </div>
-      <div className='flex flex-col gap-5'>
-        {turns.length === 0 && (
-          <div className='flex flex-col gap-3 py-6'>
-            <p className='text-muted-foreground text-sm'>用一句话问：料子 + 想问哪一步</p>
-            <div className='grid gap-2 sm:grid-cols-2'>
-              {EXAMPLES.map((example) => (
-                <button
-                  key={example}
-                  type='button'
-                  onClick={() => send(example)}
-                  className='skin-card px-3 py-2 text-left text-sm hover:brightness-[0.99]'
-                >
-                  {example}
-                </button>
-              ))}
-            </div>
           </div>
-        )}
-
-        {turns.map((turn) => (
-          <div key={turn.id} className='flex flex-col gap-2'>
-            <div className='flex justify-end'>
-              <div className='bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-br-sm px-3 py-1.5 text-sm'>
-                {turn.question}
-              </div>
-            </div>
-
-            <div className='skin-card text-card-foreground max-w-[95%] p-3'>
-              {turn.status === 'loading' && (
-                <span className='text-muted-foreground animate-pulse text-xs'>正在理解…</span>
-              )}
-
-              {turn.status === 'error' && (
-                <div className='flex items-center gap-2 text-xs'>
-                  <span>{turn.error ?? '没连上，再试一次'}</span>
-                  <button
-                    type='button'
-                    onClick={() => {
-                      setTurns((prev) => prev.filter((item) => item.id !== turn.id));
-                      send(turn.question);
-                    }}
-                    className='underline'
-                  >
-                    重试
-                  </button>
+        </div>
+        <div className='chat-frame-body'>
+          <div className='flex flex-col gap-5'>
+            {turns.length === 0 && (
+              <div className='flex flex-col gap-3 py-6'>
+                <p className='text-muted-foreground text-sm'>用一句话问：料子 + 想问哪一步</p>
+                <div className='grid gap-2 sm:grid-cols-2'>
+                  {EXAMPLES.map((example) => (
+                    <button
+                      key={example}
+                      type='button'
+                      onClick={() => send(example)}
+                      className='skin-card px-3 py-2 text-left text-sm hover:brightness-[0.99]'
+                    >
+                      {example}
+                    </button>
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              {turn.status === 'done' && turn.result && (
-                <>
-                  {turn.result.needClarify ? (
-                    <div className='flex flex-col gap-2'>
-                      <p className='text-sm'>{turn.result.clarifyQuestion}</p>
-                      <div className='flex flex-wrap gap-1.5'>
-                        {suggestCombos(turn.question, groups).map((group) => (
-                          <button
-                            key={group.key}
-                            type='button'
-                            onClick={() => send(`${group.name} 怎么测`)}
-                            className='skin-chip hover:brightness-105'
-                          >
-                            {group.name}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <Answer result={turn.result} groups={groups} onCopy={copy} />
+            {turns.map((turn) => (
+              <div key={turn.id} className='flex flex-col gap-2'>
+                <div className='flex justify-end'>
+                  <div className='chat-user-bubble bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-br-sm px-3 py-1.5 text-sm'>
+                    {turn.question}
+                  </div>
+                </div>
+
+                <div className='skin-card text-card-foreground max-w-[95%] p-3'>
+                  {turn.status === 'loading' && (
+                    <span className='text-muted-foreground animate-pulse text-xs'>正在理解…</span>
                   )}
-                </>
-              )}
-            </div>
+
+                  {turn.status === 'error' && (
+                    <div className='flex items-center gap-2 text-xs'>
+                      <span>{turn.error ?? '没连上，再试一次'}</span>
+                      <button
+                        type='button'
+                        onClick={() => {
+                          setTurns((prev) => prev.filter((item) => item.id !== turn.id));
+                          send(turn.question);
+                        }}
+                        className='underline'
+                      >
+                        重试
+                      </button>
+                    </div>
+                  )}
+
+                  {turn.status === 'done' && turn.result && (
+                    <>
+                      {turn.result.needClarify ? (
+                        <div className='flex flex-col gap-2'>
+                          <p className='text-sm'>{turn.result.clarifyQuestion}</p>
+                          <div className='flex flex-wrap gap-1.5'>
+                            {suggestCombos(turn.question, groups).map((group) => (
+                              <button
+                                key={group.key}
+                                type='button'
+                                onClick={() => send(`${group.name} 怎么测`)}
+                                className='skin-chip hover:brightness-105'
+                              >
+                                {group.name}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <Answer result={turn.result} groups={groups} onCopy={copy} />
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {canFollowUp && lastCombo && (
+              <div className='flex flex-col gap-1.5'>
+                <span className='text-muted-foreground text-[11px]'>接着问</span>
+                <div className='flex flex-wrap gap-1.5'>
+                  {[
+                    { label: '看完整路线', question: `${lastCombo} 怎么测` },
+                    { label: '那定性呢', question: '那定性呢' },
+                    { label: '那定量呢', question: '那定量呢' },
+                    { label: '标识合规吗', question: '标识合规吗' }
+                  ].map((item) => (
+                    <button
+                      key={item.label}
+                      type='button'
+                      onClick={() => send(item.question)}
+                      disabled={busy}
+                      className='skin-chip hover:brightness-105 disabled:opacity-50'
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div ref={endRef} />
           </div>
-        ))}
-
-        {canFollowUp && lastCombo && (
-          <div className='flex flex-col gap-1.5'>
-            <span className='text-muted-foreground text-[11px]'>接着问</span>
-            <div className='flex flex-wrap gap-1.5'>
-              {[
-                { label: '看完整路线', question: `${lastCombo} 怎么测` },
-                { label: '那定性呢', question: '那定性呢' },
-                { label: '那定量呢', question: '那定量呢' },
-                { label: '标识合规吗', question: '标识合规吗' }
-              ].map((item) => (
-                <button
-                  key={item.label}
-                  type='button'
-                  onClick={() => send(item.question)}
-                  disabled={busy}
-                  className='skin-chip hover:brightness-105 disabled:opacity-50'
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div ref={endRef} />
-      </div>
-
-      <div className='skin-card sticky bottom-2 p-2'>
-        <div className='flex gap-2'>
-          <input
-            className='skin-input flex-1 px-3 py-2 text-sm outline-none'
-            placeholder='例如：涤棉混纺的含量怎么测'
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.nativeEvent.isComposing) send(input);
-            }}
-          />
-          <button
-            type='button'
-            onClick={() => (usable ? send(input) : openSettings(true))}
-            disabled={busy || (!usable && !input.trim())}
-            className='skin-btn-primary text-sm disabled:opacity-50'
-          >
-            {busy ? '…' : '发送'}
-          </button>
         </div>
-        {copied && <p className='text-muted-foreground mt-1 px-1 text-[11px]'>已复制依据清单</p>}
+
+        <div className='chat-frame-footer'>
+          <div className='skin-card p-2'>
+            <div className='flex gap-2'>
+              <input
+                className='skin-input flex-1 px-3 py-2 text-sm outline-none'
+                placeholder='例如：涤棉混纺的含量怎么测'
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) send(input);
+                }}
+              />
+              <button
+                type='button'
+                onClick={() => (usable ? send(input) : openSettings(true))}
+                disabled={busy || (!usable && !input.trim())}
+                className='skin-btn-primary text-sm disabled:opacity-50'
+              >
+                {busy ? '…' : '发送'}
+              </button>
+            </div>
+            {copied && (
+              <p className='text-muted-foreground mt-1 px-1 text-[11px]'>已复制依据清单</p>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

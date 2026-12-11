@@ -1,6 +1,7 @@
 import React from 'react';
 import { Heading } from '../ui/heading';
 import type { InfobarContent } from '@/components/ui/infobar';
+import { cn } from '@/lib/utils';
 
 function PageSkeleton() {
   return (
@@ -22,7 +23,8 @@ export default function PageContainer({
   pageTitle,
   pageDescription,
   infoContent,
-  pageHeaderAction
+  pageHeaderAction,
+  flush = false
 }: {
   children: React.ReactNode;
   isLoading?: boolean;
@@ -32,6 +34,7 @@ export default function PageContainer({
   pageDescription?: string;
   infoContent?: InfobarContent;
   pageHeaderAction?: React.ReactNode;
+  flush?: boolean;
 }) {
   if (!access) {
     return (
@@ -50,7 +53,7 @@ export default function PageContainer({
   return (
     // The layout's page scroller is the only scroll container; flex-1 lets table, chat and
     // kanban pages fill the panel while long pages simply grow and scroll
-    <div className='flex min-w-0 flex-1 flex-col p-4 md:p-6'>
+    <div className={cn('flex min-w-0 flex-1 flex-col', flush ? 'min-h-0' : 'p-4 md:p-6')}>
       {hasHeader && (
         <div className='skin-titleband mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3'>
           <Heading
