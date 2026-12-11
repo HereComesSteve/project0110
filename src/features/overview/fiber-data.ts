@@ -1,6 +1,10 @@
+import 'server-only';
+
 import rawData from '@/data/standards.mock.json';
 
-/** 纤检对照台数据的实时统计，供仪表盘所有卡片共用。 */
+import type { DonutSlice, FiberPoint, FiberStats, MethodStat } from './types';
+
+/** 纤检对照台数据的实时统计，供仪表盘所有卡片共用；只在服务端计算一次。 */
 type Row = {
   components: string[];
   status: string;
@@ -35,34 +39,27 @@ const methods = tally(rows.map((row) => row.method));
 const combos = tally(rows.map((row) => row.fiber_combo));
 const components = tally(rows.flatMap((row) => row.components));
 
-export const TOTAL = rows.length;
-export const CURRENT = status.get('现行') ?? 0;
-export const REST = TOTAL - CURRENT;
-export const RATE = Math.round((CURRENT / TOTAL) * 100);
-export const COMBO_COUNT = combos.size;
-export const METHOD_COUNT = methods.size;
+const total = rows.length;
+const current = status.get('现行') ?? 0;
 
 /** 常用检测方法 TOP5：名称、条数、占全部条目百分比。 */
-export const methodTop = [...methods.entries()]
+const methodTop: MethodStat[] = [...methods.entries()]
   .sort((a, b) => b[1] - a[1])
   .slice(0, 5)
   .map(([name, count]) => ({
     name,
     count,
-    pct: Math.round((count / TOTAL) * 100)
+    pct: Math.round((count / total) * 100)
   }));
 
 /** 各纤维成分收录条数（取 TOP11 后升序，用于主趋势折线）。 */
-export const fiberSeries = [...components.entries()]
+const fiberSeries: FiberPoint[] = [...components.entries()]
   .sort((a, b) => b[1] - a[1])
   .slice(0, 11)
   .map(([name, count]) => ({ label: SHORT_LABEL[name] ?? name, value: count }))
   .sort((a, b) => a.value - b.value);
 
-/** 每种料子的收录条数（升序，用于「收录料子」阶梯图）。 */
-export const comboSeries = [...combos.values()].sort((a, b) => a - b);
-
-export const componentTotal = [...components.values()].reduce((sum, n) => sum + n, 0);
+const componentTotal = [...components.values()].reduce((sum, n) => sum + n, 0);
 
 /** 纤维成分占比环形图数据。 */
 const donutRaw = [
@@ -76,7 +73,20 @@ const donutRaw = [
   { key: 'wool', name: '羊毛', value: components.get('羊毛') ?? 0, color: 'var(--chart-3)' }
 ];
 const otherValue = componentTotal - donutRaw.reduce((sum, item) => sum + item.value, 0);
-export const donut = [
+const donut: DonutSlice[] = [
   ...donutRaw,
   { key: 'other', name: '其他', value: otherValue, color: 'var(--chart-4)' }
 ].map((item) => ({ ...item, pct: Math.round((item.value / componentTotal) * 100) }));
+
+export const fiberStats: FiberStats = {
+  total,
+  current,
+  rest: total - current,
+  rate: Math.round((current / total) * 100),
+  comboCount: combos.size,
+  methodCount: methods.size,
+  methodTop,
+  fiberSeries,
+  comboSeries: [...combos.values()].sort((a, b) => a - b),
+  donut
+};

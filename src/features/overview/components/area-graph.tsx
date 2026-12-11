@@ -2,14 +2,15 @@
 
 import { Card, CardContent } from '@/components/ui/card';
 
+import type { FiberStats } from '../types';
 import { RevenuePanel } from './widgets';
 
 /** 主卡片：检测条目总量 + 纤维成分趋势（7 天 / 30 天 / 12 个月）。 */
-export function AreaGraph() {
+export function AreaGraph({ stats }: { stats: FiberStats }) {
   return (
     <Card className='h-full'>
       <CardContent className='flex flex-1 flex-col'>
-        <RevenuePanel size='hero' chartClassName='h-40 lg:h-[11rem]' />
+        <RevenuePanel stats={stats} size='hero' chartClassName='h-40 lg:h-[11rem]' />
       </CardContent>
     </Card>
   );
