@@ -21,6 +21,7 @@
 }
 
 @import './theme.css';
+@import './chat-frame.css';
 
 /* 语义色「正向」：现行、上涨等。所有皮肤通用，皮肤可用 --success 覆盖。 */
 :root {
