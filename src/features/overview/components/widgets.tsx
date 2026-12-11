@@ -104,9 +104,7 @@ export function Delta({ value, className }: { value: number; className?: string 
       variant='outline'
       className={cn(
         'gap-1 border-transparent tabular-nums',
-        up
-          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-          : 'bg-destructive/10 text-destructive',
+        up ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive',
         className
       )}
     >
@@ -296,7 +294,7 @@ export function RevenuePanel({
             <span className='text-muted-foreground text-lg font-normal'>条</span>
             <Badge
               variant='outline'
-              className='border-transparent bg-emerald-500/10 text-emerald-700 tabular-nums dark:text-emerald-400'
+              className='border-transparent bg-success/10 text-success tabular-nums'
             >
               现行 {CURRENT} 条
             </Badge>

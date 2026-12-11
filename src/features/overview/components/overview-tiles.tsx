@@ -29,7 +29,7 @@ export function CollectedTile({ className }: { className?: string }) {
         <CardAction>
           <Badge
             variant='secondary'
-            className='border-transparent bg-slate-100 text-slate-600 tabular-nums dark:bg-slate-800 dark:text-slate-300'
+            className='border-transparent bg-muted text-muted-foreground tabular-nums'
           >
             {METHOD_COUNT} 种方法
           </Badge>
