@@ -1,18 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { SESSION_COOKIE, SESSION_MAX_AGE } from '@/lib/auth/constants';
+import { applySessionCookie } from '@/lib/auth/session-cookie';
 import { authenticate, createSession } from '@/lib/auth/store';
 import { clearFailures, lockedFor, recordFailure } from '@/lib/auth/throttle';
 
 function attemptKey(request: NextRequest, username: string): string {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
   return `${ip}:${username.trim().toLowerCase()}`;
-}
-
-/** 只有 https 请求才给会话 cookie 加 Secure；局域网 http 下浏览器会直接丢弃 Secure cookie。 */
-function isHttps(request: NextRequest): boolean {
-  const forwarded = request.headers.get('x-forwarded-proto');
-  if (forwarded) return forwarded.split(',')[0].trim() === 'https';
-  return request.nextUrl.protocol === 'https:';
 }
 
 export async function POST(request: NextRequest) {
@@ -53,13 +46,7 @@ export async function POST(request: NextRequest) {
     }
   });
 
-  response.cookies.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: SESSION_MAX_AGE,
-    secure: isHttps(request)
-  });
+  applySessionCookie(response, token, request);
 
   return response;
 }
