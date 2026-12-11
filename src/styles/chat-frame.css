@@ -82,6 +82,13 @@
   margin-left: auto;
 }
 
+.chat-frame-status {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .chat-frame-body {
   flex: 1;
   min-height: 0;

@@ -1,4 +1,5 @@
 import type { Filters, StandardRow } from './types';
+import { resolveAliases } from './fiber-aliases';
 
 type NameOf = (row: StandardRow) => string;
 
@@ -46,19 +47,24 @@ export type PathStep = {
   stage: string;
   rows: StandardRow[];
   missing: boolean;
+  /** 纯纺没有定量这一步，显示「无需定量」而不是「未收录」 */
+  notApplicable: boolean;
   multi: boolean;
 };
 
 export function buildDetectionPath(rows: StandardRow[]): PathStep[] {
+  const pure = rows.length > 0 && rows[0].components.length === 1;
   return [1, 2, 3].map((step) => {
     const hits = rows.filter((row) => row.path_step === step);
     const methods = new Set(hits.map((row) => row.method));
+    const notApplicable = pure && step === 2;
     return {
       step,
       label: STEP_LABELS[step],
       stage: STAGE_OF_STEP[step],
       rows: hits,
-      missing: hits.length === 0,
+      missing: hits.length === 0 && !notApplicable,
+      notApplicable,
       multi: methods.size > 1
     };
   });
@@ -212,6 +218,10 @@ export function citationText(group: ComboGroup): string {
   const lines = [`${group.name} 纤维含量检验依据`];
   if (group.components.length) lines.push(`组分：${group.components.join(' / ')}`);
   for (const step of group.steps) {
+    if (step.notApplicable) {
+      lines.push(`${step.step}. ${step.stage}：纯纺无需定量`);
+      continue;
+    }
     if (step.missing) {
       lines.push(`${step.step}. ${step.stage}：未收录`);
       continue;
@@ -278,12 +288,27 @@ const FIBER_WORDS = [
 /** 反问时给出候选：优先挑和用户这句话沾边的料子 */
 export function suggestCombos(question: string, groups: ComboGroup[], limit = 8): ComboGroup[] {
   const pool = groups.filter((group) => group.complete);
-  const words = FIBER_WORDS.filter((word) => question.includes(word));
-  if (words.length === 0) return pool.slice(0, limit);
+  const resolution = resolveAliases(question);
+  let words = FIBER_WORDS.filter((word) => resolution.text.includes(word));
+  // 歧义词（冰丝）按候选项给按钮，比如「粘胶 / 涤」
+  if (words.length === 0 && resolution.ambiguous.length > 0) {
+    words = resolution.ambiguous[0].choices.filter((choice) => FIBER_WORDS.includes(choice));
+  }
+  // 什么都没认出来时，先让用户选纤维：纯纺排在混纺前面
+  if (words.length === 0) {
+    return [
+      ...pool.filter((group) => !group.name.includes('/')),
+      ...pool.filter((group) => group.name.includes('/'))
+    ].slice(0, limit);
+  }
   const matched = pool.filter(
     (group) =>
       words.some((word) => group.name.includes(word)) ||
       group.components.some((component) => words.some((word) => component.includes(word)))
   );
-  return (matched.length > 0 ? matched : pool).slice(0, limit);
+  if (matched.length === 0) return pool.slice(0, limit);
+  // 名称完全对上的（比如「纯棉」里的「棉」）排在最前，避免被一堆混纺组合挤出候选
+  const exact = matched.filter((group) => words.some((word) => group.name === word));
+  const rest = matched.filter((group) => !exact.includes(group));
+  return [...exact, ...rest].slice(0, limit);
 }
