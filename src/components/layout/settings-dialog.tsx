@@ -58,7 +58,7 @@ export function SettingsDialog() {
 
       {activeTheme === 'shittim' ? (
         <DialogContent className='stg-dialog' showCloseButton={false}>
-          <SettingsDialogShittim />
+          <SettingsDialogShittim key={section} />
         </DialogContent>
       ) : (
         <DialogContent className='flex h-[80dvh] flex-col gap-0 overflow-hidden p-0 sm:h-[32rem] sm:max-w-2xl'>

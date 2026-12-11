@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTheme } from 'next-themes';
+import Image from 'next/image';
 import { IconBrandGithub, IconExternalLink, IconPalette } from '@tabler/icons-react';
 import pkg from '../../../package.json';
 
@@ -40,11 +41,6 @@ export function SettingsDialogShittim() {
   const { activeTheme, setActiveTheme } = useThemeConfig();
   const { resolvedTheme, setTheme } = useTheme();
 
-  // 聊天窗「配置模型」按钮会带 section='ai' 打开，自动定位到 AI 页签
-  useEffect(() => {
-    if (section === 'ai') setTab('ai');
-  }, [section]);
-
   const supportsDark = themeSupportsDark(activeTheme);
   const activeThemeName = THEMES.find((theme) => theme.value === activeTheme)?.name ?? activeTheme;
   const isDark = resolvedTheme === 'dark';
@@ -58,7 +54,13 @@ export function SettingsDialogShittim() {
   return (
     <>
       <header className='stg-header'>
-        <img src='/ui/shittim/settings-gears.png' alt='' className='stg-header-gears' />
+        <Image
+          src='/ui/shittim/settings-gears.png'
+          alt=''
+          width={256}
+          height={256}
+          className='stg-header-gears'
+        />
         <DialogTitle className='stg-title'>设置</DialogTitle>
         <DialogClose render={<button type='button' className='stg-close' aria-label='关闭' />} />
       </header>
