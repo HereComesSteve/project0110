@@ -161,7 +161,7 @@ export default function AiQueryPanel({
   const config = useAiConfigStore((state) => state.config);
   const ready = useAiConfigStore((state) => state.ready);
   const hydrate = useAiConfigStore((state) => state.hydrate);
-  const openSettings = useSettingsDialog((state) => state.setOpen);
+  const openSettings = useSettingsDialog((state) => state.openSettings);
 
   const usable = !!config?.apiKey || hasServerKey;
 
@@ -203,7 +203,7 @@ export default function AiQueryPanel({
     const question = raw.trim();
     if (!question || busy) return;
     if (!usable) {
-      openSettings(true);
+      openSettings('ai');
       return;
     }
 
@@ -235,7 +235,7 @@ export default function AiQueryPanel({
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        if (response.status === 401) openSettings(true);
+        if (response.status === 401) openSettings('ai');
         throw new Error(data?.error ?? '没连上，再试一次');
       }
       if (!data) throw new Error('没连上，再试一次');
@@ -290,7 +290,7 @@ export default function AiQueryPanel({
           )}
           <button
             type='button'
-            onClick={() => openSettings(true)}
+            onClick={() => openSettings('ai')}
             className='skin-btn-secondary text-xs'
           >
             {config ? '模型设置' : '配置模型'}
@@ -399,10 +399,10 @@ export default function AiQueryPanel({
         <div ref={endRef} />
       </div>
 
-      <div className='skin-card sticky bottom-2 p-2'>
-        <div className='flex gap-2'>
+      <div className='bg-background sticky bottom-0 flex flex-col gap-1 pt-3'>
+        <div className='flex items-stretch gap-2'>
           <input
-            className='skin-input flex-1 px-3 py-2 text-sm outline-none'
+            className='skin-input flex-1 px-4 py-3 text-sm outline-none'
             placeholder='例如：涤棉混纺的含量怎么测'
             value={input}
             onChange={(event) => setInput(event.target.value)}
@@ -412,9 +412,9 @@ export default function AiQueryPanel({
           />
           <button
             type='button'
-            onClick={() => (usable ? send(input) : openSettings(true))}
+            onClick={() => (usable ? send(input) : openSettings('ai'))}
             disabled={busy || (!usable && !input.trim())}
-            className='skin-btn-primary text-sm disabled:opacity-50'
+            className='skin-btn-primary h-auto! px-6! text-sm disabled:opacity-50'
           >
             {busy ? '…' : '发送'}
           </button>
