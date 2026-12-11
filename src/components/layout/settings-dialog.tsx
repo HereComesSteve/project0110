@@ -28,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useSettingsDialog, type SettingsSection } from '@/lib/settings-dialog-store';
 import { startThemeTransition } from '@/lib/theme-transition';
 import AiSettingsSection from '@/features/standards/ai-settings-section';
+import { SettingsDialogShittim } from './settings-dialog-shittim';
 
 const THEME_ITEMS = THEMES.map((theme) => ({ value: theme.value, label: theme.name }));
 
@@ -42,6 +43,7 @@ export function SettingsDialog() {
   const openSettings = useSettingsDialog((state) => state.openSettings);
   const setOpen = useSettingsDialog((state) => state.setOpen);
   const setSection = useSettingsDialog((state) => state.setSection);
+  const { activeTheme } = useThemeConfig();
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -54,52 +56,58 @@ export function SettingsDialog() {
         </SidebarMenuItem>
       </SidebarMenu>
 
-      <DialogContent className='flex h-[80dvh] flex-col gap-0 overflow-hidden p-0 sm:h-[32rem] sm:max-w-2xl'>
-        <DialogHeader className='px-4 pt-4 pb-3 pr-12'>
-          <DialogTitle>设置</DialogTitle>
-          <DialogDescription>调整界面外观与 AI 问答</DialogDescription>
-        </DialogHeader>
+      {activeTheme === 'shittim' ? (
+        <DialogContent className='stg-dialog' showCloseButton={false}>
+          <SettingsDialogShittim />
+        </DialogContent>
+      ) : (
+        <DialogContent className='flex h-[80dvh] flex-col gap-0 overflow-hidden p-0 sm:h-[32rem] sm:max-w-2xl'>
+          <DialogHeader className='px-4 pt-4 pb-3 pr-12'>
+            <DialogTitle>设置</DialogTitle>
+            <DialogDescription>调整界面外观与 AI 问答</DialogDescription>
+          </DialogHeader>
 
-        <Tabs
-          orientation='vertical'
-          value={section}
-          onValueChange={(value) => setSection(value as SettingsSection)}
-          className='min-h-0 min-w-0 flex-1 flex-row gap-0 overflow-hidden border-t'
-        >
-          <TabsList
-            variant='line'
-            className='h-auto w-28 shrink-0 self-stretch flex-col gap-1 border-r p-2 sm:w-32'
-            aria-label='设置分区'
+          <Tabs
+            orientation='vertical'
+            value={section}
+            onValueChange={(value) => setSection(value as SettingsSection)}
+            className='min-h-0 min-w-0 flex-1 flex-row gap-0 overflow-hidden border-t'
           >
-            {SECTIONS.map(({ value, label, icon: Icon }) => (
-              <TabsTrigger
-                key={value}
-                value={value}
-                className='w-full justify-start gap-2 px-2 py-1.5'
-              >
-                <Icon />
-                <span>{label}</span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
+            <TabsList
+              variant='line'
+              className='h-auto w-28 shrink-0 self-stretch flex-col gap-1 border-r p-2 sm:w-32'
+              aria-label='设置分区'
+            >
+              {SECTIONS.map(({ value, label, icon: Icon }) => (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  className='w-full justify-start gap-2 px-2 py-1.5'
+                >
+                  <Icon />
+                  <span>{label}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
 
-          <TabsContent
-            value='theme'
-            keepMounted
-            className='min-w-0 min-h-0 flex-1 overflow-y-auto p-4'
-          >
-            <ThemeSettingsForm />
-          </TabsContent>
+            <TabsContent
+              value='theme'
+              keepMounted
+              className='min-w-0 min-h-0 flex-1 overflow-y-auto p-4'
+            >
+              <ThemeSettingsForm />
+            </TabsContent>
 
-          <TabsContent
-            value='ai'
-            keepMounted
-            className='min-w-0 min-h-0 flex-1 overflow-y-auto p-4'
-          >
-            <AiSettingsSection />
-          </TabsContent>
-        </Tabs>
-      </DialogContent>
+            <TabsContent
+              value='ai'
+              keepMounted
+              className='min-w-0 min-h-0 flex-1 overflow-y-auto p-4'
+            >
+              <AiSettingsSection />
+            </TabsContent>
+          </Tabs>
+        </DialogContent>
+      )}
     </Dialog>
   );
 }
