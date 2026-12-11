@@ -32,12 +32,12 @@ const EXAMPLES = [
 function StepCard({ step, highlight }: { step: ComboGroup['steps'][number]; highlight: boolean }) {
   return (
     <div
-      className={`flex flex-col gap-1 ${
+      className={`flex flex-col gap-1.5 ${
         step.missing
-          ? 'border-border bg-muted/30 rounded-md border border-dashed p-2'
+          ? 'border-border bg-muted/30 rounded-md border border-dashed p-3'
           : highlight
-            ? 'skin-card ring-primary/50 ring-1'
-            : 'skin-card p-2'
+            ? 'skin-card ring-primary/50 ring-1 p-3'
+            : 'skin-card p-3'
       }`}
     >
       <div className='flex items-center justify-between gap-1 text-[10px] text-muted-foreground'>
@@ -50,11 +50,11 @@ function StepCard({ step, highlight }: { step: ComboGroup['steps'][number]; high
       {step.missing ? (
         <span className='text-muted-foreground text-xs'>未收录</span>
       ) : (
-        <div className='flex flex-col gap-1.5'>
+        <div className='flex flex-col gap-2'>
           {step.rows.map((row) => (
             <div key={row.id} className='flex flex-col gap-0.5'>
-              <span className='text-xs leading-tight'>{row.method}</span>
-              <span className='text-muted-foreground font-mono text-[10px] leading-tight'>
+              <span className='text-xs leading-snug'>{row.method}</span>
+              <span className='text-muted-foreground font-mono text-[10px] leading-snug'>
                 {standardLabel(row)}
               </span>
               <span className='flex items-center gap-1'>
@@ -67,7 +67,7 @@ function StepCard({ step, highlight }: { step: ComboGroup['steps'][number]; high
                 </span>
               </span>
               {row.excludes && (
-                <span className='border-l-2 border-destructive/50 pl-1.5 text-[10px] leading-tight text-destructive'>
+                <span className='border-l-2 border-destructive/50 pl-1.5 text-[10px] leading-snug text-destructive'>
                   不适用：{row.excludes}
                 </span>
               )}
@@ -117,7 +117,7 @@ function Answer({
         </span>
       </div>
 
-      <div className='grid gap-2 sm:grid-cols-3'>
+      <div className='grid gap-3 sm:grid-cols-3'>
         {group.steps.map((step) => (
           <StepCard key={step.step} step={step} highlight={!!focus && step.stage === focus} />
         ))}
