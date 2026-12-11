@@ -2,7 +2,13 @@ import { NextResponse } from 'next/server';
 import rawData from '@/data/standards.mock.json';
 import { AI_PROVIDERS, type AiProviderId } from '@/features/standards/ai-providers';
 import { canonicalNames } from '@/features/standards/matcher';
-import { buildSystemPrompt, parseAiAnswer, ruleInterpret } from '@/features/standards/interpret';
+import { resolveAliases } from '@/features/standards/fiber-aliases';
+import {
+  buildSystemPrompt,
+  parseAiAnswer,
+  pickRelevantRows,
+  ruleInterpret
+} from '@/features/standards/interpret';
 import type { StandardRow } from '@/features/standards/types';
 
 const rows = rawData as unknown as StandardRow[];
@@ -51,6 +57,12 @@ export async function POST(request: Request) {
   if (!question.trim()) {
     return NextResponse.json({ error: '问题不能为空' }, { status: 400 });
   }
+  // 有歧义的俗称先追问，不浪费一次模型调用
+  const aliases = resolveAliases(question);
+  if (aliases.ambiguous.length > 0) {
+    return NextResponse.json(ruleInterpret(question, COMBOS, contextCombo, rows));
+  }
+
   const serverKey = process.env.DEEPSEEK_API_KEY?.trim();
   if (!apiKey && !serverKey) {
     return NextResponse.json({ error: '请先配置密钥' }, { status: 401 });
@@ -64,8 +76,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: '请先选择模型' }, { status: 400 });
   }
 
+  // 粗筛相关条目，把完整字段喂给模型，让它基于数据做判断而不是只翻译条件
+  const evidenceRows = pickRelevantRows(question, rows, COMBOS, contextCombo);
+  const validIds = evidenceRows.map((row) => row.id);
+
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 9000);
+  const timer = setTimeout(() => controller.abort(), 12000);
   try {
     const response = await fetch(AI_PROVIDERS[provider].endpoint, {
       method: 'POST',
@@ -76,7 +92,10 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model,
         messages: [
-          { role: 'system', content: buildSystemPrompt(COMBOS, contextCombo) },
+          {
+            role: 'system',
+            content: buildSystemPrompt(COMBOS, evidenceRows, contextCombo, aliases.hits)
+          },
           ...history,
           { role: 'user', content: question }
         ],
@@ -92,7 +111,7 @@ export async function POST(request: Request) {
       );
     }
     const data = await response.json();
-    const parsed = parseAiAnswer(data?.choices?.[0]?.message?.content, COMBOS);
+    const parsed = parseAiAnswer(data?.choices?.[0]?.message?.content, COMBOS, validIds);
     if (!parsed) {
       return NextResponse.json(
         { error: '模型没有按约定格式回答，请换个模型重试' },
@@ -102,7 +121,7 @@ export async function POST(request: Request) {
     return NextResponse.json(parsed);
   } catch {
     // 超时 / 网络失败 / 密钥错误：退到本地规则，前端会标注「本地解析」。
-    return NextResponse.json(ruleInterpret(question, COMBOS, contextCombo));
+    return NextResponse.json(ruleInterpret(question, COMBOS, contextCombo, rows));
   } finally {
     clearTimeout(timer);
   }

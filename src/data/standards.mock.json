@@ -1727,5 +1727,581 @@
     "excludes": "",
     "path_step": 2,
     "notes": "顺序颠倒用例：应与「粘胶/棉」归一"
+  },
+  {
+    "id": "S-092",
+    "fiber_combo": "棉",
+    "components": [
+      "棉"
+    ],
+    "stage": "定性",
+    "method": "显微镜法",
+    "reagent": "",
+    "standard_no": "FZ/T 9101",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 显微镜法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-093",
+    "fiber_combo": "棉",
+    "components": [
+      "棉"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-094",
+    "fiber_combo": "涤",
+    "components": [
+      "聚酯纤维"
+    ],
+    "stage": "定性",
+    "method": "红外光谱法",
+    "reagent": "",
+    "standard_no": "FZ/T 9104",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 红外光谱法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-095",
+    "fiber_combo": "涤",
+    "components": [
+      "聚酯纤维"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-096",
+    "fiber_combo": "毛",
+    "components": [
+      "羊毛"
+    ],
+    "stage": "定性",
+    "method": "显微镜法",
+    "reagent": "",
+    "standard_no": "FZ/T 9101",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 显微镜法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-097",
+    "fiber_combo": "毛",
+    "components": [
+      "羊毛"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-098",
+    "fiber_combo": "羊绒",
+    "components": [
+      "山羊绒"
+    ],
+    "stage": "定性",
+    "method": "显微镜法",
+    "reagent": "",
+    "standard_no": "FZ/T 9101",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 显微镜法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-099",
+    "fiber_combo": "羊绒",
+    "components": [
+      "山羊绒"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-100",
+    "fiber_combo": "蚕丝",
+    "components": [
+      "桑蚕丝"
+    ],
+    "stage": "定性",
+    "method": "显微镜法",
+    "reagent": "",
+    "standard_no": "FZ/T 9101",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 显微镜法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-101",
+    "fiber_combo": "蚕丝",
+    "components": [
+      "桑蚕丝"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-102",
+    "fiber_combo": "麻",
+    "components": [
+      "亚麻"
+    ],
+    "stage": "定性",
+    "method": "显微镜法",
+    "reagent": "",
+    "standard_no": "FZ/T 9101",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 显微镜法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-103",
+    "fiber_combo": "麻",
+    "components": [
+      "亚麻"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-104",
+    "fiber_combo": "粘胶",
+    "components": [
+      "粘胶纤维"
+    ],
+    "stage": "定性",
+    "method": "显微镜法",
+    "reagent": "",
+    "standard_no": "FZ/T 9101",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 显微镜法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-105",
+    "fiber_combo": "粘胶",
+    "components": [
+      "粘胶纤维"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-106",
+    "fiber_combo": "莱赛尔",
+    "components": [
+      "莱赛尔"
+    ],
+    "stage": "定性",
+    "method": "显微镜法",
+    "reagent": "",
+    "standard_no": "FZ/T 9101",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 显微镜法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-107",
+    "fiber_combo": "莱赛尔",
+    "components": [
+      "莱赛尔"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-108",
+    "fiber_combo": "莫代尔",
+    "components": [
+      "莫代尔纤维"
+    ],
+    "stage": "定性",
+    "method": "显微镜法",
+    "reagent": "",
+    "standard_no": "FZ/T 9101",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 显微镜法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-109",
+    "fiber_combo": "莫代尔",
+    "components": [
+      "莫代尔纤维"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-110",
+    "fiber_combo": "锦纶",
+    "components": [
+      "聚酰胺纤维"
+    ],
+    "stage": "定性",
+    "method": "红外光谱法",
+    "reagent": "",
+    "standard_no": "FZ/T 9104",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 红外光谱法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-111",
+    "fiber_combo": "锦纶",
+    "components": [
+      "聚酰胺纤维"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-112",
+    "fiber_combo": "腈",
+    "components": [
+      "聚丙烯腈纤维"
+    ],
+    "stage": "定性",
+    "method": "红外光谱法",
+    "reagent": "",
+    "standard_no": "FZ/T 9104",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 红外光谱法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-113",
+    "fiber_combo": "腈",
+    "components": [
+      "聚丙烯腈纤维"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-114",
+    "fiber_combo": "氨纶",
+    "components": [
+      "聚氨酯弹性纤维"
+    ],
+    "stage": "定性",
+    "method": "红外光谱法",
+    "reagent": "",
+    "standard_no": "FZ/T 9104",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 红外光谱法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-115",
+    "fiber_combo": "氨纶",
+    "components": [
+      "聚氨酯弹性纤维"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-116",
+    "fiber_combo": "丙纶",
+    "components": [
+      "聚丙烯纤维"
+    ],
+    "stage": "定性",
+    "method": "红外光谱法",
+    "reagent": "",
+    "standard_no": "FZ/T 9104",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 红外光谱法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-117",
+    "fiber_combo": "丙纶",
+    "components": [
+      "聚丙烯纤维"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-118",
+    "fiber_combo": "维纶",
+    "components": [
+      "聚乙烯醇缩甲醛纤维"
+    ],
+    "stage": "定性",
+    "method": "红外光谱法",
+    "reagent": "",
+    "standard_no": "FZ/T 9104",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 红外光谱法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-119",
+    "fiber_combo": "维纶",
+    "components": [
+      "聚乙烯醇缩甲醛纤维"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-120",
+    "fiber_combo": "氯纶",
+    "components": [
+      "聚氯乙烯纤维"
+    ],
+    "stage": "定性",
+    "method": "红外光谱法",
+    "reagent": "",
+    "standard_no": "FZ/T 9104",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 红外光谱法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-121",
+    "fiber_combo": "氯纶",
+    "components": [
+      "聚氯乙烯纤维"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
+  },
+  {
+    "id": "S-122",
+    "fiber_combo": "醋酯",
+    "components": [
+      "醋酯纤维"
+    ],
+    "stage": "定性",
+    "method": "溶解法",
+    "reagent": "",
+    "standard_no": "FZ/T 9103",
+    "standard_year": "2021",
+    "standard_title": "纤维鉴别方法 溶解法（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 1,
+    "notes": "纯纺：先确认是否为单一纤维"
+  },
+  {
+    "id": "S-123",
+    "fiber_combo": "醋酯",
+    "components": [
+      "醋酯纤维"
+    ],
+    "stage": "标识判定",
+    "method": "含量标识核对",
+    "reagent": "",
+    "standard_no": "GB/T 9301",
+    "standard_year": "2021",
+    "standard_title": "纺织品 纤维含量标识（练习）",
+    "status": "现行",
+    "source": "MOCK:研发测试数据（非真实标准）",
+    "excludes": "",
+    "path_step": 3,
+    "notes": "纯纺：核对标注是否为 100% 单一纤维"
   }
 ]
