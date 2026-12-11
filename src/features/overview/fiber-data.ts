@@ -66,12 +66,17 @@ export const componentTotal = [...components.values()].reduce((sum, n) => sum + 
 
 /** 纤维成分占比环形图数据。 */
 const donutRaw = [
-  { key: 'cotton', name: '棉', value: components.get('棉') ?? 0, color: '#5a81a2' },
-  { key: 'polyester', name: '聚酯', value: components.get('聚酯纤维') ?? 0, color: '#8fb4d4' },
-  { key: 'wool', name: '羊毛', value: components.get('羊毛') ?? 0, color: '#b9cde0' }
+  { key: 'cotton', name: '棉', value: components.get('棉') ?? 0, color: 'var(--chart-1)' },
+  {
+    key: 'polyester',
+    name: '聚酯',
+    value: components.get('聚酯纤维') ?? 0,
+    color: 'var(--chart-2)'
+  },
+  { key: 'wool', name: '羊毛', value: components.get('羊毛') ?? 0, color: 'var(--chart-3)' }
 ];
 const otherValue = componentTotal - donutRaw.reduce((sum, item) => sum + item.value, 0);
 export const donut = [
   ...donutRaw,
-  { key: 'other', name: '其他', value: otherValue, color: '#dbe5ee' }
+  { key: 'other', name: '其他', value: otherValue, color: 'var(--chart-4)' }
 ].map((item) => ({ ...item, pct: Math.round((item.value / componentTotal) * 100) }));

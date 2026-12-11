@@ -56,3 +56,5 @@ next-env.d.ts
 # 本地临时产物
 /.tmp/
 .dev.log
+.dev-start.log
+.dev-start.err.log
