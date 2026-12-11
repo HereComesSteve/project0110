@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
-import { StgCard } from '@/components/layout/settings-shittim-parts';
+import { StgCard } from './settings-shittim-parts';
 import { useAiConfigStore } from './ai-config-store';
 import { AI_PROVIDERS, type AiConfig, type AiProviderId } from './ai-providers';
 

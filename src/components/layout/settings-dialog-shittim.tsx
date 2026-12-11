@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { useTheme } from 'next-themes';
-import { IconBrandGithub, IconExternalLink, IconPalette } from '@tabler/icons-react';
+import Image from 'next/image';
 import pkg from '../../../package.json';
 
+import { Icons } from '@/components/icons';
 import { useThemeConfig } from '@/components/themes/active-theme';
 import { THEMES, themeSupportsDark } from '@/components/themes/theme.config';
 import { DialogClose, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -19,7 +20,7 @@ import {
 } from '@/components/ui/select';
 import { startThemeTransition } from '@/lib/theme-transition';
 import AiSettingsSection from '@/features/standards/ai-settings-section';
-import { StgCard, StgSectionTitle, StgYesNo } from './settings-shittim-parts';
+import { StgCard, StgSectionTitle, StgYesNo } from '@/features/standards/settings-shittim-parts';
 
 const THEME_ITEMS = THEMES.map((theme) => ({ value: theme.value, label: theme.name }));
 
@@ -51,7 +52,13 @@ export function SettingsDialogShittim() {
   return (
     <>
       <header className='stg-header'>
-        <img src='/ui/shittim/settings-gears.png' alt='' className='stg-header-gears' />
+        <Image
+          src='/ui/shittim/settings-gears.png'
+          alt=''
+          width={38}
+          height={38}
+          className='stg-header-gears'
+        />
         <DialogTitle className='stg-title'>设置</DialogTitle>
         <DialogClose render={<button type='button' className='stg-close' aria-label='关闭' />} />
       </header>
@@ -88,7 +95,7 @@ export function SettingsDialogShittim() {
                 title='皮肤风格'
                 description='选择纤检对照台的界面皮肤'
                 row
-                watermark={<IconPalette />}
+                watermark={<Icons.palette />}
               >
                 <Select items={THEME_ITEMS} value={activeTheme} onValueChange={handleThemeChange}>
                   <SelectTrigger className='stg-select' aria-label='皮肤风格'>
@@ -139,9 +146,9 @@ export function SettingsDialogShittim() {
                 <div className='stg-about-row'>
                   <span className='skin-chip stg-version'>v{pkg.version}</span>
                   <a className='stg-link' href={REPO_URL} target='_blank' rel='noreferrer'>
-                    <IconBrandGithub />
+                    <Icons.github />
                     github.com/Kano-u/fiberboard
-                    <IconExternalLink />
+                    <Icons.externalLink />
                   </a>
                 </div>
               </StgCard>
