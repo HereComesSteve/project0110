@@ -1,0 +1,165 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useTheme } from 'next-themes';
+import { IconBrandGithub, IconExternalLink, IconPalette } from '@tabler/icons-react';
+import pkg from '../../../package.json';
+
+import { useThemeConfig } from '@/components/themes/active-theme';
+import { THEMES, themeSupportsDark } from '@/components/themes/theme.config';
+import { DialogClose, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
+import { startThemeTransition } from '@/lib/theme-transition';
+import { useSettingsDialog } from '@/lib/settings-dialog-store';
+import AiSettingsSection from '@/features/standards/ai-settings-section';
+import { StgCard, StgSectionTitle, StgYesNo } from './settings-shittim-parts';
+
+const THEME_ITEMS = THEMES.map((theme) => ({ value: theme.value, label: theme.name }));
+
+const REPO_URL = 'https://github.com/Kano-u/fiberboard';
+
+type SettingsTab = 'general' | 'ai' | 'about';
+
+const TABS: { value: SettingsTab; label: string }[] = [
+  { value: 'general', label: '通用' },
+  { value: 'ai', label: 'AI 问答' }
+];
+
+/** 基沃托斯风格设置弹窗内容，渲染在 .stg-dialog 面板内 */
+export function SettingsDialogShittim() {
+  const section = useSettingsDialog((state) => state.section);
+  const [tab, setTab] = useState<SettingsTab>(section === 'ai' ? 'ai' : 'general');
+  const { activeTheme, setActiveTheme } = useThemeConfig();
+  const { resolvedTheme, setTheme } = useTheme();
+
+  // 聊天窗「配置模型」按钮会带 section='ai' 打开，自动定位到 AI 页签
+  useEffect(() => {
+    if (section === 'ai') setTab('ai');
+  }, [section]);
+
+  const supportsDark = themeSupportsDark(activeTheme);
+  const activeThemeName = THEMES.find((theme) => theme.value === activeTheme)?.name ?? activeTheme;
+  const isDark = resolvedTheme === 'dark';
+
+  function handleThemeChange(value: string | null) {
+    if (value === null) return;
+    setActiveTheme(value);
+    if (!themeSupportsDark(value)) setTheme('light');
+  }
+
+  return (
+    <>
+      <header className='stg-header'>
+        <img src='/ui/shittim/settings-gears.png' alt='' className='stg-header-gears' />
+        <DialogTitle className='stg-title'>设置</DialogTitle>
+        <DialogClose render={<button type='button' className='stg-close' aria-label='关闭' />} />
+      </header>
+      <DialogDescription className='sr-only'>调整界面外观与 AI 问答</DialogDescription>
+
+      <div className='stg-body'>
+        <nav className='stg-rail' aria-label='设置分类'>
+          {TABS.map(({ value, label }) => (
+            <button
+              key={value}
+              type='button'
+              className='stg-tab'
+              data-active={tab === value}
+              onClick={() => setTab(value)}
+            >
+              {label}
+            </button>
+          ))}
+          <button
+            type='button'
+            className='stg-tab stg-tab-about'
+            data-active={tab === 'about'}
+            onClick={() => setTab('about')}
+          >
+            关于
+          </button>
+        </nav>
+
+        <div className='stg-content'>
+          {tab === 'general' && (
+            <>
+              <StgSectionTitle>界面外观</StgSectionTitle>
+              <StgCard
+                title='皮肤风格'
+                description='选择纤检对照台的界面皮肤'
+                row
+                watermark={<IconPalette />}
+              >
+                <Select items={THEME_ITEMS} value={activeTheme} onValueChange={handleThemeChange}>
+                  <SelectTrigger className='stg-select' aria-label='皮肤风格'>
+                    <SelectValue placeholder='选择皮肤' />
+                  </SelectTrigger>
+                  <SelectContent className='stg-select-content' alignItemWithTrigger={false}>
+                    <SelectGroup>
+                      <SelectLabel>皮肤风格</SelectLabel>
+                      {THEME_ITEMS.map((theme) => (
+                        <SelectItem key={theme.value} value={theme.value}>
+                          {theme.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </StgCard>
+
+              <StgCard
+                title='暗色模式'
+                description={
+                  supportsDark ? '切换界面的深浅配色' : `${activeThemeName}皮肤不支持暗色模式`
+                }
+              >
+                <StgYesNo
+                  label='暗色模式'
+                  value={supportsDark && isDark}
+                  disabled={!supportsDark}
+                  onChange={(checked) =>
+                    startThemeTransition(() => setTheme(checked ? 'dark' : 'light'))
+                  }
+                />
+              </StgCard>
+            </>
+          )}
+
+          {tab === 'ai' && (
+            <>
+              <StgSectionTitle>AI 问答</StgSectionTitle>
+              <AiSettingsSection variant='shittim' />
+            </>
+          )}
+
+          {tab === 'about' && (
+            <>
+              <StgSectionTitle>关于本软件</StgSectionTitle>
+              <StgCard title='纤检对照台' description='纤维成分与检测标准查询助手'>
+                <div className='stg-about-row'>
+                  <span className='skin-chip stg-version'>v{pkg.version}</span>
+                  <a className='stg-link' href={REPO_URL} target='_blank' rel='noreferrer'>
+                    <IconBrandGithub />
+                    github.com/Kano-u/fiberboard
+                    <IconExternalLink />
+                  </a>
+                </div>
+              </StgCard>
+              <StgCard
+                title='数据说明'
+                description='收录的是研发演练数据，不是真实检测标准，仅用于课程演示与产品验证，请勿作为检测依据。'
+              />
+            </>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
