@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSettingsDialog } from '@/lib/settings-dialog-store';
+import { copyWithToast } from '@/lib/clipboard';
 import {
   citationText,
   groupCombos,
@@ -157,7 +158,6 @@ export default function AiQueryPanel({
 }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState('');
-  const [copied, setCopied] = useState(false);
   const config = useAiConfigStore((state) => state.config);
   const ready = useAiConfigStore((state) => state.ready);
   const hydrate = useAiConfigStore((state) => state.hydrate);
@@ -259,13 +259,6 @@ export default function AiQueryPanel({
     }
   }
 
-  const copy = (text: string) => {
-    navigator.clipboard?.writeText(text).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    });
-  };
-
   return (
     <div className='mx-auto flex w-full max-w-3xl flex-col gap-4'>
       <div className='flex items-center justify-between gap-2'>
@@ -364,7 +357,7 @@ export default function AiQueryPanel({
                       </div>
                     </div>
                   ) : (
-                    <Answer result={turn.result} groups={groups} onCopy={copy} />
+                    <Answer result={turn.result} groups={groups} onCopy={copyWithToast} />
                   )}
                 </>
               )}
@@ -399,7 +392,7 @@ export default function AiQueryPanel({
         <div ref={endRef} />
       </div>
 
-      <div className='bg-background sticky bottom-0 flex flex-col gap-1 pt-3'>
+      <div className='bg-background sticky bottom-0 pt-3'>
         <div className='flex items-stretch gap-2'>
           <input
             className='skin-input flex-1 px-4 py-3 text-sm outline-none'
@@ -419,7 +412,6 @@ export default function AiQueryPanel({
             {busy ? '…' : '发送'}
           </button>
         </div>
-        {copied && <p className='text-muted-foreground mt-1 px-1 text-[11px]'>已复制依据清单</p>}
       </div>
     </div>
   );

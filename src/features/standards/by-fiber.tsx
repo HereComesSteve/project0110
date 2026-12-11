@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { copyWithToast } from '@/lib/clipboard';
 import { cn } from '@/lib/utils';
 import { citationText, standardLabel, type ComboGroup } from './matcher';
 import { STATUS_TONE, type StandardRow } from './types';
@@ -49,7 +50,6 @@ export default function ByFiber({
 }) {
   const [query, setQuery] = useState('');
   const [pickedRowId, setPickedRowId] = useState<string | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
 
   const visible = useMemo(() => {
     const keyword = query.trim();
@@ -66,13 +66,6 @@ export default function ByFiber({
   const activeRow = group
     ? (group.rows.find((row) => row.id === pickedRowId) ?? firstRowOf(group))
     : null;
-
-  const copy = (text: string, tag: string) => {
-    navigator.clipboard?.writeText(text).then(() => {
-      setCopied(tag);
-      window.setTimeout(() => setCopied(null), 1600);
-    });
-  };
 
   return (
     <div className='grid min-w-0 gap-4 lg:grid-cols-[290px_minmax(0,1fr)]'>
@@ -167,10 +160,10 @@ export default function ByFiber({
             </div>
             <button
               type='button'
-              onClick={() => copy(citationText(group), 'list')}
+              onClick={() => copyWithToast(citationText(group))}
               className='skin-btn-secondary text-xs'
             >
-              {copied === 'list' ? '已复制' : '复制依据清单'}
+              复制依据清单
             </button>
           </div>
 
@@ -237,7 +230,7 @@ export default function ByFiber({
                 <button
                   type='button'
                   onClick={() =>
-                    copy(
+                    copyWithToast(
                       [
                         `${group.name} ${activeRow.stage}：${activeRow.method} ${standardLabel(activeRow)}（${activeRow.status}）`,
                         activeRow.reagent ? `试剂：${activeRow.reagent}` : '',
@@ -245,13 +238,12 @@ export default function ByFiber({
                         `来源：${activeRow.source}`
                       ]
                         .filter(Boolean)
-                        .join('\n'),
-                      'row'
+                        .join('\n')
                     )
                   }
                   className='text-muted-foreground hover:text-foreground text-xs underline'
                 >
-                  {copied === 'row' ? '已复制' : '复制这条'}
+                  复制这条
                 </button>
               </div>
               <dl className='grid grid-cols-2 gap-x-4 gap-y-3 text-xs md:grid-cols-3'>
