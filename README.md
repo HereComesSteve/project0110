@@ -70,3 +70,8 @@ AUTH_BOOTSTRAP_PASSWORD=管理员初始密码
 ```
 
 这个密码用于首次创建超级管理员账号 `admin`。
+
+## 贡献者
+
+- [HereComesSteve](https://github.com/HereComesSteve)
+- [zcz376](https://github.com/zcz376)
