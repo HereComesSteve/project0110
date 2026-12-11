@@ -20,6 +20,7 @@ export default function LoginForm() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,6 +45,27 @@ export default function LoginForm() {
       setError('无法连接服务器，请稍后重试');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleGuestLogin() {
+    setError('');
+    setGuestLoading(true);
+    try {
+      const res = await fetch('/api/auth/guest', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? '游客登录失败，请重试');
+        return;
+      }
+
+      // 与普通登录一样整页跳转，让 root layout 重新注入登录态
+      const next = searchParams.get('next');
+      window.location.href = safeNextPath(next);
+    } catch {
+      setError('无法连接服务器，请稍后重试');
+    } finally {
+      setGuestLoading(false);
     }
   }
 
@@ -95,8 +117,17 @@ export default function LoginForm() {
               </div>
             )}
 
-            <Button type='submit' className='w-full' disabled={loading}>
+            <Button type='submit' className='w-full' disabled={loading || guestLoading}>
               {loading ? '登录中…' : '登录'}
+            </Button>
+            <Button
+              type='button'
+              variant='outline'
+              className='w-full'
+              disabled={loading || guestLoading}
+              onClick={handleGuestLogin}
+            >
+              {guestLoading ? '正在进入…' : '以游客身份进入'}
             </Button>
           </form>
         </CardContent>

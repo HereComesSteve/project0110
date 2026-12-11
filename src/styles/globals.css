@@ -21,8 +21,20 @@
 }
 
 @import './theme.css';
-@import './shittim-settings.css';
 @import './chat-frame.css';
+
+/* 语义色「正向」：现行、上涨等。所有皮肤通用，皮肤可用 --success 覆盖。 */
+:root {
+  --success: oklch(0.508 0.118 165.612);
+}
+
+.dark {
+  --success: oklch(0.765 0.177 163.223);
+}
+
+@theme inline {
+  --color-success: var(--success);
+}
 
 /* ============================================================
    skin-* 组件类

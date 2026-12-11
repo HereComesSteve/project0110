@@ -54,6 +54,21 @@ const DATA_DIR = path.join(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'auth.json');
 const BUILTIN_ADMIN_ID = 'builtin-admin';
 
+export const BUILTIN_GUEST_ID = 'builtin-guest';
+
+/** 内置游客：没有可用密码，只能走「游客登录」；角色恒为普通用户。 */
+function createGuestAccount(): AccountRecord {
+  return {
+    id: BUILTIN_GUEST_ID,
+    username: 'guest',
+    displayName: '游客',
+    role: 'user',
+    passwordHash: hashPassword(randomBytes(32).toString('hex')),
+    createdAt: new Date().toISOString(),
+    builtin: true
+  };
+}
+
 function seedDb(): AuthDb {
   const bootstrapPassword = process.env.AUTH_BOOTSTRAP_PASSWORD;
   if (!bootstrapPassword)
@@ -71,7 +86,8 @@ function seedDb(): AuthDb {
         passwordHash: hashPassword(bootstrapPassword),
         createdAt: new Date().toISOString(),
         builtin: true
-      }
+      },
+      createGuestAccount()
     ],
     sessions: [],
     routeAccess: defaultRouteAccess()
@@ -111,6 +127,12 @@ async function loadDb(): Promise<AuthDb> {
   // 老文件里没有 routeAccess 时补上默认值
   if (!parsed.routeAccess) {
     parsed.routeAccess = defaultRouteAccess();
+    await persistDb(parsed);
+  }
+
+  // 老文件里没有内置游客账号时补上，保证升级后也能游客登录
+  if (!parsed.accounts.some((account) => account.id === BUILTIN_GUEST_ID)) {
+    parsed.accounts.push(createGuestAccount());
     await persistDb(parsed);
   }
 
@@ -176,12 +198,24 @@ function newId(): string {
 
 export async function listAccounts(): Promise<PublicAccount[]> {
   return withDb((db) =>
-    db.accounts.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt)).map(toPublic)
+    db.accounts
+      .filter((account) => account.id !== BUILTIN_GUEST_ID)
+      .toSorted((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .map(toPublic)
   );
 }
 
 export async function findAccountById(id: string): Promise<AccountRecord | null> {
   return withDb((db) => db.accounts.find((a) => a.id === id) ?? null);
+}
+
+/** 内置游客账号（loadDb 保证存在）；「游客登录」用它建会话。 */
+export async function getGuestAccount(): Promise<PublicAccount> {
+  return withDb((db) => {
+    const account = db.accounts.find((a) => a.id === BUILTIN_GUEST_ID);
+    if (!account) throw new Error('内置游客账号不存在');
+    return toPublic(account);
+  });
 }
 
 export async function authenticate(
@@ -253,6 +287,8 @@ export async function updateAccount(
   return withDb((db) => {
     const account = db.accounts.find((a) => a.id === id);
     if (!account) return { ok: false, error: '用户不存在' } as MutationResult;
+    if (account.id === BUILTIN_GUEST_ID)
+      return { ok: false, error: '内置游客账号不能修改' } as MutationResult;
 
     if (typeof input.displayName === 'string' && input.displayName.trim())
       account.displayName = input.displayName.trim();
@@ -286,6 +322,8 @@ export async function deleteAccount(
   return withDb((db) => {
     const account = db.accounts.find((a) => a.id === id);
     if (!account) return { ok: false, error: '用户不存在' } as { ok: false; error: string };
+    if (account.id === BUILTIN_GUEST_ID)
+      return { ok: false, error: '内置游客账号不能修改' } as { ok: false; error: string };
     if (account.builtin)
       return { ok: false, error: '内置超级管理员账号不能删除' } as { ok: false; error: string };
     if (account.role === 'superadmin') {

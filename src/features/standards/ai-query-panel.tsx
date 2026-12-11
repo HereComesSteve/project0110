@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSettingsDialog } from '@/lib/settings-dialog-store';
+import { copyWithToast } from '@/lib/clipboard';
 import {
   citationText,
   groupCombos,
@@ -32,12 +33,12 @@ const EXAMPLES = [
 function StepCard({ step, highlight }: { step: ComboGroup['steps'][number]; highlight: boolean }) {
   return (
     <div
-      className={`flex flex-col gap-1 ${
+      className={`flex flex-col gap-1.5 ${
         step.missing
-          ? 'border-border bg-muted/30 rounded-md border border-dashed p-2'
+          ? 'border-border bg-muted/30 rounded-md border border-dashed p-3'
           : highlight
-            ? 'skin-card ring-primary/50 ring-1'
-            : 'skin-card p-2'
+            ? 'skin-card ring-primary/50 ring-1 p-3'
+            : 'skin-card p-3'
       }`}
     >
       <div className='flex items-center justify-between gap-1 text-[10px] text-muted-foreground'>
@@ -50,11 +51,11 @@ function StepCard({ step, highlight }: { step: ComboGroup['steps'][number]; high
       {step.missing ? (
         <span className='text-muted-foreground text-xs'>未收录</span>
       ) : (
-        <div className='flex flex-col gap-1.5'>
+        <div className='flex flex-col gap-2'>
           {step.rows.map((row) => (
             <div key={row.id} className='flex flex-col gap-0.5'>
-              <span className='text-xs leading-tight'>{row.method}</span>
-              <span className='text-muted-foreground font-mono text-[10px] leading-tight'>
+              <span className='text-xs leading-snug'>{row.method}</span>
+              <span className='text-muted-foreground font-mono text-[10px] leading-snug'>
                 {standardLabel(row)}
               </span>
               <span className='flex items-center gap-1'>
@@ -67,7 +68,7 @@ function StepCard({ step, highlight }: { step: ComboGroup['steps'][number]; high
                 </span>
               </span>
               {row.excludes && (
-                <span className='border-l-2 border-destructive/50 pl-1.5 text-[10px] leading-tight text-destructive'>
+                <span className='border-l-2 border-destructive/50 pl-1.5 text-[10px] leading-snug text-destructive'>
                   不适用：{row.excludes}
                 </span>
               )}
@@ -117,7 +118,7 @@ function Answer({
         </span>
       </div>
 
-      <div className='grid gap-2 sm:grid-cols-3'>
+      <div className='grid gap-3 sm:grid-cols-3'>
         {group.steps.map((step) => (
           <StepCard key={step.step} step={step} highlight={!!focus && step.stage === focus} />
         ))}
@@ -157,10 +158,10 @@ export default function AiQueryPanel({
 }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState('');
-  const [copied, setCopied] = useState(false);
   const config = useAiConfigStore((state) => state.config);
+  const ready = useAiConfigStore((state) => state.ready);
   const hydrate = useAiConfigStore((state) => state.hydrate);
-  const openSettings = useSettingsDialog((state) => state.setOpen);
+  const openSettings = useSettingsDialog((state) => state.openSettings);
 
   const usable = !!config?.apiKey || hasServerKey;
 
@@ -202,7 +203,7 @@ export default function AiQueryPanel({
     const question = raw.trim();
     if (!question || busy) return;
     if (!usable) {
-      openSettings(true);
+      openSettings('ai');
       return;
     }
 
@@ -234,7 +235,7 @@ export default function AiQueryPanel({
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        if (response.status === 401) openSettings(true);
+        if (response.status === 401) openSettings('ai');
         throw new Error(data?.error ?? '没连上，再试一次');
       }
       if (!data) throw new Error('没连上，再试一次');
@@ -258,19 +259,21 @@ export default function AiQueryPanel({
     }
   }
 
-  const copy = (text: string) => {
-    navigator.clipboard?.writeText(text).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    });
-  };
-
   return (
     <div className='chat-frame-wrap mx-auto flex w-full max-w-4xl flex-1 flex-col'>
       <div className='chat-frame'>
         <div className='chat-frame-header'>
           <span className='chat-frame-title'>AI 问答</span>
           <div className='chat-frame-tools'>
+            <span className='chat-frame-status text-muted-foreground text-xs'>
+              {!ready
+                ? ''
+                : config
+                  ? `已保存 · ${config.model}`
+                  : hasServerKey
+                    ? '使用服务器默认密钥'
+                    : '未配置密钥，AI 问答不可用'}
+            </span>
             {turns.length > 0 && (
               <button
                 type='button'
@@ -280,7 +283,7 @@ export default function AiQueryPanel({
                 清空对话
               </button>
             )}
-            <button type='button' onClick={() => openSettings(true)} className='chat-btn-blue'>
+            <button type='button' onClick={() => openSettings('ai')} className='chat-btn-blue'>
               {config ? '模型设置' : '配置模型'}
             </button>
           </div>
@@ -353,7 +356,7 @@ export default function AiQueryPanel({
                           </div>
                         </div>
                       ) : (
-                        <Answer result={turn.result} groups={groups} onCopy={copy} />
+                        <Answer result={turn.result} groups={groups} onCopy={copyWithToast} />
                       )}
                     </>
                   )}
@@ -390,29 +393,24 @@ export default function AiQueryPanel({
         </div>
 
         <div className='chat-frame-footer'>
-          <div className='skin-card p-2'>
-            <div className='flex gap-2'>
-              <input
-                className='skin-input flex-1 px-3 py-2 text-sm outline-none'
-                placeholder='例如：涤棉混纺的含量怎么测'
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) send(input);
-                }}
-              />
-              <button
-                type='button'
-                onClick={() => (usable ? send(input) : openSettings(true))}
-                disabled={busy || (!usable && !input.trim())}
-                className='skin-btn-primary text-sm disabled:opacity-50'
-              >
-                {busy ? '…' : '发送'}
-              </button>
-            </div>
-            {copied && (
-              <p className='text-muted-foreground mt-1 px-1 text-[11px]'>已复制依据清单</p>
-            )}
+          <div className='flex items-stretch gap-2'>
+            <input
+              className='skin-input flex-1 px-4 py-3 text-sm outline-none'
+              placeholder='例如：涤棉混纺的含量怎么测'
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.nativeEvent.isComposing) send(input);
+              }}
+            />
+            <button
+              type='button'
+              onClick={() => (usable ? send(input) : openSettings('ai'))}
+              disabled={busy || (!usable && !input.trim())}
+              className='skin-btn-primary h-auto! px-6! text-sm disabled:opacity-50'
+            >
+              {busy ? '…' : '发送'}
+            </button>
           </div>
         </div>
       </div>

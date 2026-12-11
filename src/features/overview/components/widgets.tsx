@@ -15,8 +15,6 @@ import {
   XAxis
 } from 'recharts';
 
-import { Icons } from '@/components/icons';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import {
   ChartConfig,
@@ -27,114 +25,20 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 
-import {
-  COMBO_COUNT,
-  CURRENT,
-  METHOD_COUNT,
-  RATE,
-  TOTAL,
-  comboSeries,
-  donut,
-  fiberSeries,
-  methodTop
-} from '../fiber-data';
+import type { DonutSlice, FiberPoint, FiberStats, MethodStat } from '../types';
 
 // ---------- data ----------
-// 所有指标均来自纤检对照台 standards.mock.json 的实时统计。
+// 所有指标均来自纤检对照台 standards.mock.json 的实时统计（服务端算好传入）。
 // 时间范围三档只改变折线展示的成分点数量，汇总数字固定为库内总量。
 
 export type Range = '7d' | '30d' | '12m';
 
-const rangeCount: Record<Range, number> = {
-  '7d': 6,
-  '30d': 9,
-  '12m': fiberSeries.length
-};
+const rangeCount: Record<Exclude<Range, '12m'>, number> = { '7d': 6, '30d': 9 };
 
-const rangeFiber = (range: Range) => fiberSeries.slice(-rangeCount[range]);
-
-const weekly = [
-  { day: '周一', new: 120, returning: 210 },
-  { day: '周二', new: 160, returning: 240 },
-  { day: '周三', new: 140, returning: 220 },
-  { day: '周四', new: 190, returning: 280 },
-  { day: '周五', new: 230, returning: 300 },
-  { day: '周六', new: 170, returning: 190 },
-  { day: '周日', new: 150, returning: 180 }
-];
-const weeklyConfig = {
-  new: { label: '新访客', color: 'var(--chart-1)' },
-  returning: { label: '回访', color: 'var(--chart-2)' }
-} satisfies ChartConfig;
-
-const sales = [
-  { name: '林晓雨', email: 'xiaoyu.lin@example.com', amount: '+¥1,999.00' },
-  { name: '李亦凡', email: 'yifan.li@example.com', amount: '+¥39.00' },
-  { name: '阮清和', email: 'qinghe.ruan@example.com', amount: '+¥299.00' },
-  { name: '金诚', email: 'cheng.jin@example.com', amount: '+¥99.00' },
-  { name: '戴思琪', email: 'siqi.dai@example.com', amount: '+¥39.00' }
-];
-
-const activity = [
-  { icon: Icons.creditCard, text: '已打款 ¥12,400', time: '2 分钟前' },
-  { icon: Icons.teams, text: '18 个团队邀请已接受', time: '1 小时前' },
-  { icon: Icons.product, text: '库存偏低：无线耳机', time: '3 小时前' },
-  { icon: Icons.badgeCheck, text: '季度报告已发布', time: '昨天' }
-];
-
-const topProducts = [
-  { name: '无线降噪耳机', sold: 1204, share: 86 },
-  { name: '智能手表 S2', sold: 932, share: 67 },
-  { name: '人体工学办公椅', sold: 611, share: 44 },
-  { name: 'USB-C 扩展坞', sold: 408, share: 29 }
-];
-
-const initials = (name: string) =>
-  name
-    .split(' ')
-    .map((part) => part[0])
-    .join('');
+const rangeFiber = (range: Range, series: FiberPoint[]) =>
+  range === '12m' ? series : series.slice(-rangeCount[range]);
 
 // ---------- small pieces ----------
-
-export function Delta({ value, className }: { value: number; className?: string }) {
-  const up = value >= 0;
-  return (
-    <Badge
-      variant='outline'
-      className={cn(
-        'gap-1 border-transparent tabular-nums',
-        up
-          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-          : 'bg-destructive/10 text-destructive',
-        className
-      )}
-    >
-      {up ? <Icons.trendingUp /> : <Icons.trendingDown />}
-      {up ? '+' : ''}
-      {value}%
-    </Badge>
-  );
-}
-
-export function IconChip({
-  icon: Icon,
-  className
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  className?: string;
-}) {
-  return (
-    <span
-      className={cn(
-        'bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-lg',
-        className
-      )}
-    >
-      <Icon className='size-4' />
-    </span>
-  );
-}
 
 const sparkConfig = { v: { label: '数值', color: 'var(--chart-1)' } } satisfies ChartConfig;
 
@@ -218,16 +122,21 @@ export function RangeToggle({
 
 export function RevenueChart({
   range,
+  series,
   className,
   axis = true
 }: {
   range: Range;
   className?: string;
   axis?: boolean;
+  series: FiberPoint[];
 }) {
   return (
     <ChartContainer config={revenueConfig} className={cn('aspect-auto w-full', className)}>
-      <AreaChart data={rangeFiber(range)} margin={{ top: 8, right: 12, bottom: 0, left: 12 }}>
+      <AreaChart
+        data={rangeFiber(range, series)}
+        margin={{ top: 8, right: 12, bottom: 0, left: 12 }}
+      >
         <defs>
           <linearGradient id='lab-revenue' x1='0' y1='0' x2='0' y2='1'>
             <stop offset='0%' stopColor='var(--color-revenue)' stopOpacity={0.4} />
@@ -270,10 +179,12 @@ export function RevenueChart({
 
 /** Revenue headline + range toggle + chart, sharing one range state. */
 export function RevenuePanel({
+  stats,
   chartClassName,
   size = 'default',
   axis = true
 }: {
+  stats: Pick<FiberStats, 'total' | 'current' | 'fiberSeries'>;
   chartClassName?: string;
   size?: 'default' | 'hero';
   axis?: boolean;
@@ -291,20 +202,25 @@ export function RevenuePanel({
                 size === 'hero' ? 'text-4xl md:text-5xl' : 'text-3xl'
               )}
             >
-              {TOTAL}
+              {stats.total}
             </span>
             <span className='text-muted-foreground text-lg font-normal'>条</span>
             <Badge
               variant='outline'
-              className='border-transparent bg-emerald-500/10 text-emerald-700 tabular-nums dark:text-emerald-400'
+              className='border-transparent bg-success/10 text-success tabular-nums'
             >
-              现行 {CURRENT} 条
+              现行 {stats.current} 条
             </Badge>
           </div>
         </div>
         <RangeToggle value={range} onChange={setRange} />
       </div>
-      <RevenueChart range={range} className={chartClassName} axis={axis} />
+      <RevenueChart
+        range={range}
+        series={stats.fiberSeries}
+        className={chartClassName}
+        axis={axis}
+      />
     </div>
   );
 }
@@ -336,11 +252,11 @@ export function GoalRing({ value, className }: { value: number; className?: stri
 }
 
 /** 常用检测方法 TOP5：条数 + 占比两列，条形按条数归一化。 */
-export function MethodBars() {
-  const max = methodTop[0]?.count ?? 1;
+export function MethodBars({ items }: { items: MethodStat[] }) {
+  const max = items[0]?.count ?? 1;
   return (
     <ul className='flex flex-col gap-3'>
-      {methodTop.map((m) => (
+      {items.map((m) => (
         <li key={m.name} className='flex flex-col gap-1.5'>
           <div className='flex items-center justify-between text-xs'>
             <span>{m.name}</span>
@@ -362,7 +278,7 @@ export function MethodBars() {
 }
 
 /** 纤维成分占比环形图 + 图例。 */
-export function FiberDonut({ className }: { className?: string }) {
+export function FiberDonut({ donut, className }: { donut: DonutSlice[]; className?: string }) {
   const config = Object.fromEntries(
     donut.map((d) => [d.key, { label: d.name, color: d.color }])
   ) as ChartConfig;
@@ -398,73 +314,5 @@ export function FiberDonut({ className }: { className?: string }) {
         ))}
       </ul>
     </div>
-  );
-}
-
-export function WeeklyBars({ className }: { className?: string }) {
-  return (
-    <ChartContainer config={weeklyConfig} className={cn('aspect-auto w-full', className)}>
-      <BarChart data={weekly} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
-        <CartesianGrid vertical={false} strokeDasharray='3 3' />
-        <XAxis dataKey='day' tickLine={false} axisLine={false} tickMargin={8} />
-        <ChartTooltip cursor={false} content={<ChartTooltipContent indicator='dashed' />} />
-        <Bar dataKey='returning' stackId='a' fill='var(--color-returning)' radius={[0, 0, 4, 4]} />
-        <Bar dataKey='new' stackId='a' fill='var(--color-new)' radius={[4, 4, 0, 0]} />
-      </BarChart>
-    </ChartContainer>
-  );
-}
-
-export function SalesList({ limit = sales.length }: { limit?: number }) {
-  return (
-    <ul className='flex flex-col gap-4'>
-      {sales.slice(0, limit).map((s) => (
-        <li key={s.email} className='flex items-center gap-3'>
-          <Avatar className='size-9'>
-            <AvatarFallback className='text-xs'>{initials(s.name)}</AvatarFallback>
-          </Avatar>
-          <div className='flex min-w-0 flex-1 flex-col'>
-            <span className='truncate text-sm font-medium'>{s.name}</span>
-            <span className='text-muted-foreground truncate text-xs'>{s.email}</span>
-          </div>
-          <span className='text-sm font-medium tabular-nums'>{s.amount}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function ActivityFeed() {
-  return (
-    <ul className='flex flex-col gap-3.5'>
-      {activity.map((a) => (
-        <li key={a.text} className='flex items-center gap-3'>
-          <IconChip icon={a.icon} className='bg-muted text-foreground size-7' />
-          <span className='min-w-0 flex-1 truncate text-sm'>{a.text}</span>
-          <span className='text-muted-foreground shrink-0 text-xs'>{a.time}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function TopProducts() {
-  return (
-    <ul className='flex flex-col gap-3'>
-      {topProducts.map((p, i) => (
-        <li key={p.name} className='flex items-center gap-3'>
-          <span className='text-muted-foreground w-4 text-xs tabular-nums'>{i + 1}</span>
-          <div className='flex min-w-0 flex-1 flex-col gap-1.5'>
-            <div className='flex items-center justify-between gap-2 text-sm'>
-              <span className='truncate'>{p.name}</span>
-              <span className='text-muted-foreground tabular-nums'>{p.sold.toLocaleString()}</span>
-            </div>
-            <div className='bg-muted h-1.5 overflow-hidden rounded-full'>
-              <div className='bg-chart-2 h-full rounded-full' style={{ width: `${p.share}%` }} />
-            </div>
-          </div>
-        </li>
-      ))}
-    </ul>
   );
 }

@@ -1,7 +1,6 @@
-import { delay } from '@/constants/mock-api';
+import { fiberStats } from '@/features/overview/fiber-data';
 import { PieGraph } from '@/features/overview/components/pie-graph';
 
-export default async function Stats() {
-  await delay(1000);
-  return <PieGraph />;
+export default function Stats() {
+  return <PieGraph stats={fiberStats} />;
 }

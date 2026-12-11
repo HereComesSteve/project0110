@@ -1,11 +1,19 @@
 import { create } from 'zustand';
 
+export type SettingsSection = 'theme' | 'ai';
+
 type SettingsDialogState = {
   open: boolean;
+  section: SettingsSection;
+  openSettings: (section: SettingsSection) => void;
   setOpen: (open: boolean) => void;
+  setSection: (section: SettingsSection) => void;
 };
 
 export const useSettingsDialog = create<SettingsDialogState>()((set) => ({
   open: false,
-  setOpen: (open) => set({ open })
+  section: 'theme',
+  openSettings: (section) => set({ open: true, section }),
+  setOpen: (open) => set({ open }),
+  setSection: (section) => set({ section })
 }));
