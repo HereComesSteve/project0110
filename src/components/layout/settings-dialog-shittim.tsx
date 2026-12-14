@@ -19,9 +19,10 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import { startThemeTransition } from '@/lib/theme-transition';
-import { useSettingsDialog } from '@/lib/settings-dialog-store';
+import { useSettingsDialog, type SettingsSection } from '@/lib/settings-dialog-store';
 import AiSettingsSection from '@/features/standards/ai-settings-section';
 import { StgCard, StgSectionTitle, StgYesNo } from './settings-shittim-parts';
+import { SettingsManageSection } from './settings-manage-section';
 
 import { T } from '@/i18n/T';
 import { useTranslations } from 'next-intl';
@@ -29,18 +30,24 @@ const THEME_ITEMS = THEMES.map((theme) => ({ value: theme.value, label: theme.na
 
 const REPO_URL = 'https://github.com/Kano-u/fiberboard';
 
-type SettingsTab = 'general' | 'ai' | 'about';
+type SettingsTab = 'general' | 'ai' | 'manage' | 'about';
 
 const TABS: { value: SettingsTab; label: string }[] = [
   { value: 'general', label: '通用' },
-  { value: 'ai', label: 'AI 问答' }
+  { value: 'ai', label: 'AI 问答' },
+  { value: 'manage', label: '管理' }
 ];
+
+/** 打开设置时定位到的页签：AI / 管理直接对应，其余回落到通用。 */
+function tabForSection(section: SettingsSection): SettingsTab {
+  return section === 'ai' || section === 'manage' ? section : 'general';
+}
 
 /** 基沃托斯风格设置弹窗内容，渲染在 .stg-dialog 面板内 */
 export function SettingsDialogShittim() {
   const t = useTranslations();
   const section = useSettingsDialog((state) => state.section);
-  const [tab, setTab] = useState<SettingsTab>(section === 'ai' ? 'ai' : 'general');
+  const [tab, setTab] = useState<SettingsTab>(tabForSection(section));
   const { activeTheme, setActiveTheme } = useThemeConfig();
   const { resolvedTheme, setTheme } = useTheme();
 
@@ -48,7 +55,7 @@ export function SettingsDialogShittim() {
   const [prevSection, setPrevSection] = useState(section);
   if (section !== prevSection) {
     setPrevSection(section);
-    setTab(section === 'ai' ? 'ai' : 'general');
+    setTab(tabForSection(section));
   }
 
   const supportsDark = themeSupportsDark(activeTheme);
@@ -92,7 +99,7 @@ export function SettingsDialogShittim() {
               data-active={tab === value}
               onClick={() => setTab(value)}
             >
-              {label}
+              <T>{label}</T>
             </button>
           ))}
           <button
@@ -160,6 +167,15 @@ export function SettingsDialogShittim() {
                 <T>AI 问答</T>
               </StgSectionTitle>
               <AiSettingsSection variant='shittim' />
+            </>
+          )}
+
+          {tab === 'manage' && (
+            <>
+              <StgSectionTitle>
+                <T>管理</T>
+              </StgSectionTitle>
+              <SettingsManageSection />
             </>
           )}
 

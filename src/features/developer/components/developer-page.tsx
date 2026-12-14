@@ -61,7 +61,8 @@ export default function DeveloperPage() {
         <T>控制左侧边栏的显示项，默认全部显示。隐藏只影响侧边栏，页面仍可通过搜索或链接访问。</T>
       </p>
       {navGroups.map((group) => {
-        const items = group.items.filter((item) => !item.developerOnly);
+        // 已从侧边栏移走的入口（sidebarHidden）不在这里列出：开关控制不到它们
+        const items = group.items.filter((item) => !item.developerOnly && !item.sidebarHidden);
         if (items.length === 0) return null;
         return (
           <Card key={group.label || 'ungrouped'} size='sm'>

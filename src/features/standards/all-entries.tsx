@@ -63,7 +63,8 @@ export default function AllEntries({
         ...row.components
       ].some(
         (value) =>
-          normalizeSearch(value).includes(keyword) || normalizeSearch(t(value)).includes(keyword)
+          normalizeSearch(value).includes(keyword) ||
+          normalizeSearch(t.has(value) ? t(value) : value).includes(keyword)
       );
     });
     const factor = sort.desc ? -1 : 1;

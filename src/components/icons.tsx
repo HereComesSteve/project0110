@@ -9,6 +9,7 @@ import {
   IconBrandGithub,
   IconBrandTwitter,
   IconBrightness,
+  IconBuilding,
   IconCalendar,
   IconCheck,
   IconChecks,
@@ -129,6 +130,7 @@ export const Icons = {
 
   // Layout
   dashboard: IconLayoutDashboard,
+  building: IconBuilding,
   kanban: IconLayoutKanban,
   panelLeft: IconLayoutSidebar,
   panelLeftClose: IconLayoutSidebarLeftCollapse,

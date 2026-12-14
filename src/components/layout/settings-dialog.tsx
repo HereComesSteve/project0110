@@ -29,6 +29,7 @@ import { useSettingsDialog, type SettingsSection } from '@/lib/settings-dialog-s
 import { startThemeTransition } from '@/lib/theme-transition';
 import AiSettingsSection from '@/features/standards/ai-settings-section';
 import { SettingsDialogShittim } from './settings-dialog-shittim';
+import { SettingsManageSection } from './settings-manage-section';
 
 import { T } from '@/i18n/T';
 import { useTranslations } from 'next-intl';
@@ -36,7 +37,8 @@ const THEME_ITEMS = THEMES.map((theme) => ({ value: theme.value, label: theme.na
 
 const SECTIONS: { value: SettingsSection; label: string; icon: typeof Icons.palette }[] = [
   { value: 'theme', label: '主题', icon: Icons.palette },
-  { value: 'ai', label: 'AI', icon: Icons.sparkles }
+  { value: 'ai', label: 'AI', icon: Icons.sparkles },
+  { value: 'manage', label: '管理', icon: Icons.userPen }
 ];
 
 export function SettingsDialog() {
@@ -94,7 +96,9 @@ export function SettingsDialog() {
                   className='w-full justify-start gap-2 px-2 py-1.5'
                 >
                   <Icon />
-                  <span>{label}</span>
+                  <span>
+                    <T>{label}</T>
+                  </span>
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -113,6 +117,14 @@ export function SettingsDialog() {
               className='min-w-0 min-h-0 flex-1 overflow-y-auto p-4'
             >
               <AiSettingsSection />
+            </TabsContent>
+
+            <TabsContent
+              value='manage'
+              keepMounted
+              className='min-w-0 min-h-0 flex-1 overflow-y-auto p-4'
+            >
+              <SettingsManageSection />
             </TabsContent>
           </Tabs>
         </DialogContent>

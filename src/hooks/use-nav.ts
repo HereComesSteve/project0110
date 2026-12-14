@@ -87,11 +87,13 @@ export function filterHiddenNavGroups(groups: NavGroup[], hidden: ReadonlySet<st
     .map((group) => ({
       ...group,
       items: group.items.flatMap((item): NavItem[] => {
+        if (item.sidebarHidden) return [];
         if (hidden.has(navItemKey(group.label, [item.title]))) return [];
         const children = item.items ?? [];
         if (children.length === 0) return [item];
         const visibleChildren = children.filter(
-          (child) => !hidden.has(navItemKey(group.label, [item.title, child.title]))
+          (child) =>
+            !child.sidebarHidden && !hidden.has(navItemKey(group.label, [item.title, child.title]))
         );
         return visibleChildren.length > 0 ? [{ ...item, items: visibleChildren }] : [];
       })

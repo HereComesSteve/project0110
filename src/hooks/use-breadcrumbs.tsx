@@ -28,6 +28,7 @@ const segmentTitles: Record<string, string> = {
   advanced: '高级表单模式',
   'react-query': '数据请求示例',
   'data-quality': '数据质量看板',
+  institutions: '检测机构',
   developer: '开发者选项',
   elements: '组件示例',
   icons: '图标',

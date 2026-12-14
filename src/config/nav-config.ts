@@ -87,6 +87,14 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
+        title: '检测机构',
+        url: '/dashboard/institutions',
+        icon: 'building',
+        shortcut: ['i', 'i'],
+        isActive: false,
+        items: []
+      },
+      {
         title: '任务看板',
         url: '/dashboard/kanban',
         icon: 'kanban',
@@ -188,7 +196,9 @@ export const navGroups: NavGroup[] = [
         title: '开发者选项',
         url: '/dashboard/developer',
         icon: 'code',
-        developerOnly: true
+        developerOnly: true,
+        // 入口移到设置面板，侧边栏不再列出
+        sidebarHidden: true
       }
     ]
   },
@@ -203,7 +213,9 @@ export const navGroups: NavGroup[] = [
         isActive: false,
         items: [],
         // 只有超级管理员能管理用户；侧边栏、⌘K 命令面板都会按此过滤
-        access: { permission: 'manageUsers' }
+        access: { permission: 'manageUsers' },
+        // 入口移到设置面板，侧边栏不再列出
+        sidebarHidden: true
       }
     ]
   }

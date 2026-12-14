@@ -82,7 +82,7 @@ export function isConfigurableRole(value: unknown): value is ConfigurableRole {
 export function defaultRouteAccess(): RouteAccess {
   return {
     admin: CONFIGURABLE_ROUTES.map((route) => route.url),
-    user: ['/dashboard/standards']
+    user: ['/dashboard/standards', '/dashboard/institutions']
   };
 }
 

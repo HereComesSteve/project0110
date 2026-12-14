@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type SettingsSection = 'theme' | 'ai';
+export type SettingsSection = 'theme' | 'ai' | 'manage';
 
 type SettingsDialogState = {
   open: boolean;

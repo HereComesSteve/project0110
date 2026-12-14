@@ -74,7 +74,8 @@ export default function ByFiber({
       [group.name, ...group.components, ...group.aliases].some((text) => {
         // 原始数据是中文，界面按当前语言展示；中英文都要能搜到。
         return (
-          normalizeSearch(text).includes(keyword) || normalizeSearch(t(text)).includes(keyword)
+          normalizeSearch(text).includes(keyword) ||
+          normalizeSearch(t.has(text) ? t(text) : text).includes(keyword)
         );
       })
     );

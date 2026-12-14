@@ -21,6 +21,8 @@ export interface NavItem {
   items?: NavItem[];
   access?: PermissionCheck;
   developerOnly?: boolean;
+  /** 只从侧边栏隐藏，路由、权限与 ⌘K 搜索不变（如「用户与权限」「开发者选项」改为从设置进入）。 */
+  sidebarHidden?: boolean;
 }
 
 export interface NavGroup {

@@ -137,7 +137,7 @@ function DataTablePaginationContent<TData extends RowData>({
           role='status'
           className='flex items-center justify-center text-sm font-medium whitespace-nowrap'
         >
-          第 {pageIndex + 1} / {pageCount} 页
+          第 {pageCount === 0 ? 1 : pageIndex + 1} / {Math.max(pageCount, 1)} 页
         </div>
         <div className='flex items-center gap-1'>
           <Button
