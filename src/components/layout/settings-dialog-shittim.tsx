@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { useTheme } from 'next-themes';
+import Image from 'next/image';
 import { IconBrandGithub, IconExternalLink, IconPalette } from '@tabler/icons-react';
 import pkg from '../../../package.json';
 
@@ -64,8 +64,8 @@ export function SettingsDialogShittim() {
         <Image
           src='/ui/shittim/settings-gears.png'
           alt=''
-          width={38}
-          height={38}
+          width={256}
+          height={256}
           className='stg-header-gears'
         />
         <DialogTitle className='stg-title'>设置</DialogTitle>
