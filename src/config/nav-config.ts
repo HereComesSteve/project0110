@@ -55,6 +55,14 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
+        title: '数据质量看板',
+        url: '/dashboard/data-quality',
+        icon: 'circleCheck',
+        shortcut: ['q', 'q'],
+        isActive: false,
+        items: []
+      },
+      {
         title: 'AI 问答',
         url: '/dashboard/ai-query',
         icon: 'sparkles',
