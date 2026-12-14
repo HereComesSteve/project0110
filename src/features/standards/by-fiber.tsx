@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icons } from '@/components/icons';
 import { copyWithToast } from '@/lib/clipboard';
 import { cn } from '@/lib/utils';
@@ -58,6 +58,14 @@ export default function ByFiber({
   const t = useTranslations();
   const [query, setQuery] = useState(initialFiber);
   const [pickedRowId, setPickedRowId] = useState<string | null>(null);
+  const recordedInitial = useRef(false);
+
+  /** 选中料子即视为一次检索，用于仪表盘关系图的近 30 天热度。 */
+  const selectCombo = (name: string, key: string) => {
+    recordFiberQuery(name);
+    onSelect(key);
+    setPickedRowId(null);
+  };
 
   const visible = useMemo(() => {
     const keyword = normalizeSearch(query);
@@ -80,6 +88,10 @@ export default function ByFiber({
   // 从关系图跳入时，预填纤维名并自动选中第一个匹配的料子。
   useEffect(() => {
     if (!initialFiber || activeKey) return;
+    if (!recordedInitial.current) {
+      recordedInitial.current = true;
+      recordFiberQuery(initialFiber);
+    }
     const keyword = normalizeSearch(initialFiber);
     const match = groups.find((item) =>
       [item.name, ...item.components, ...item.aliases].some((text) =>
@@ -117,8 +129,7 @@ export default function ByFiber({
                 key={item.key}
                 type='button'
                 onClick={() => {
-                  onSelect(item.key);
-                  setPickedRowId(null);
+                  selectCombo(item.name, item.key);
                 }}
                 className={`flex min-w-0 flex-col gap-0.5 rounded-md px-2 py-1.5 text-left transition-colors ${
                   active ? 'fiber-item-active' : 'hover:bg-muted/60'
@@ -166,7 +177,7 @@ export default function ByFiber({
                 <button
                   key={item.key}
                   type='button'
-                  onClick={() => onSelect(item.key)}
+                  onClick={() => selectCombo(item.name, item.key)}
                   className='skin-chip hover:brightness-105'
                 >
                   <T>{item.name}</T>

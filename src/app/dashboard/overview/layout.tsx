@@ -26,7 +26,7 @@ export default function OverViewLayout({
           </p>
         </div>
 
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-[300px_auto]'>
+        <div className='grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-[340px_auto]'>
           <div className='md:col-span-2'>{area_stats}</div>
           <div className='flex flex-col gap-4'>
             <CollectedTile stats={stats} className='md:flex-1' />
