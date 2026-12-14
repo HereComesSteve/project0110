@@ -51,7 +51,7 @@ export default function AiSettingsSection({
   return (
     <div className='flex flex-col gap-6'>
       <AiSettingsForm key={version} initial={config} variant={variant} />
-      <VoiceSettings variant={variant} />
+      {variant === 'shittim' && <VoiceSettings />}
     </div>
   );
 }
@@ -232,7 +232,7 @@ function AiSettingsForm({
   );
 }
 
-function VoiceSettings({ variant }: { variant: AiSettingsVariant }) {
+function VoiceSettings() {
   const stored = useVoiceConfigStore((state) => state.config);
   const ready = useVoiceConfigStore((state) => state.ready);
   const hydrate = useVoiceConfigStore((state) => state.hydrate);
@@ -254,122 +254,59 @@ function VoiceSettings({ variant }: { variant: AiSettingsVariant }) {
     setDraft((prev) => ({ ...prev, ...patch }));
   }
 
-  const isShittim = variant === 'shittim';
-
-  if (isShittim) {
-    return (
-      <div>
-        <StgCard
-          title='角色陪伴'
-          description='在 AI 问答页显示天童爱丽丝，用她的口吻提炼结论，不朗读回答原文'
-        >
-          <div className='flex flex-col gap-3'>
-            <div className='flex items-center justify-between gap-4'>
-              <span className='text-sm'>启用角色陪伴</span>
-              <StgYesNo
-                label='启用角色陪伴'
-                value={draft.enabled}
-                onChange={(value) => update({ enabled: value })}
-              />
-            </div>
-            <div className='flex items-center justify-between gap-4'>
-              <span className='text-sm'>回答后自动说话</span>
-              <StgYesNo
-                label='回答后自动说话'
-                value={draft.autoSpeak}
-                onChange={(value) => update({ autoSpeak: value })}
-              />
-            </div>
-          </div>
-        </StgCard>
-
-        <StgCard
-          title='爱丽丝语音服务'
-          description='本地 RVC 服务地址；连不上时改用云端爱丽丝模型（填了密钥才生效）'
-        >
-          <div className='flex flex-col gap-2'>
-            <input
-              className='stg-input'
-              value={draft.baseUrl}
-              onChange={(event) => update({ baseUrl: event.target.value })}
-              placeholder='http://127.0.0.1:9881'
-              autoComplete='off'
-            />
-            <input
-              className='stg-input'
-              type='password'
-              value={draft.fishKey}
-              onChange={(event) => update({ fishKey: event.target.value })}
-              placeholder='Fish Audio 密钥（云端兜底，留空则只用本地）'
-              autoComplete='off'
-            />
-          </div>
-        </StgCard>
-
-        <div className='flex justify-end'>
-          <button type='button' className='skin-btn-primary' onClick={() => save(draft)}>
-            保存语音设置
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className='flex flex-col gap-4'>
-      <div className='flex flex-col gap-1'>
-        <span className='text-sm font-medium'>角色陪伴</span>
-        <span className='text-muted-foreground text-xs'>
-          在 AI 问答页显示天童爱丽丝，用她的口吻提炼结论，不朗读回答原文。
-        </span>
-      </div>
+    <div>
+      <StgCard
+        title='角色陪伴'
+        description='在 AI 问答页显示天童爱丽丝，用她的口吻提炼结论，不朗读回答原文'
+      >
+        <div className='flex flex-col gap-3'>
+          <div className='flex items-center justify-between gap-4'>
+            <span className='text-sm'>启用角色陪伴</span>
+            <StgYesNo
+              label='启用角色陪伴'
+              value={draft.enabled}
+              onChange={(value) => update({ enabled: value })}
+            />
+          </div>
+          <div className='flex items-center justify-between gap-4'>
+            <span className='text-sm'>回答后自动说话</span>
+            <StgYesNo
+              label='回答后自动说话'
+              value={draft.autoSpeak}
+              onChange={(value) => update({ autoSpeak: value })}
+            />
+          </div>
+        </div>
+      </StgCard>
 
-      <div className='flex items-center gap-6 text-sm'>
-        <label className='flex items-center gap-2'>
+      <StgCard
+        title='爱丽丝语音服务'
+        description='本地 RVC 服务地址；连不上时改用云端爱丽丝模型（填了密钥才生效）'
+      >
+        <div className='flex flex-col gap-2'>
           <input
-            type='checkbox'
-            checked={draft.enabled}
-            onChange={(event) => update({ enabled: event.target.checked })}
+            className='stg-input'
+            value={draft.baseUrl}
+            onChange={(event) => update({ baseUrl: event.target.value })}
+            placeholder='http://127.0.0.1:9881'
+            autoComplete='off'
           />
-          启用角色陪伴
-        </label>
-        <label className='flex items-center gap-2'>
           <input
-            type='checkbox'
-            checked={draft.autoSpeak}
-            onChange={(event) => update({ autoSpeak: event.target.checked })}
+            className='stg-input'
+            type='password'
+            value={draft.fishKey}
+            onChange={(event) => update({ fishKey: event.target.value })}
+            placeholder='Fish Audio 密钥（云端兜底，留空则只用本地）'
+            autoComplete='off'
           />
-          回答后自动说话
-        </label>
-      </div>
-
-      <div className='flex flex-col gap-2'>
-        <Label htmlFor='voice-base-url'>爱丽丝语音服务地址</Label>
-        <Input
-          id='voice-base-url'
-          value={draft.baseUrl}
-          onChange={(event) => update({ baseUrl: event.target.value })}
-          placeholder='http://127.0.0.1:9881'
-          autoComplete='off'
-        />
-      </div>
-
-      <div className='flex flex-col gap-2'>
-        <Label htmlFor='voice-fish-key'>云端语音密钥</Label>
-        <Input
-          id='voice-fish-key'
-          type='password'
-          value={draft.fishKey}
-          onChange={(event) => update({ fishKey: event.target.value })}
-          placeholder='Fish Audio 密钥，本地服务连不上时用它合成'
-          autoComplete='off'
-        />
-      </div>
+        </div>
+      </StgCard>
 
       <div className='flex justify-end'>
-        <Button size='sm' onClick={() => save(draft)}>
+        <button type='button' className='skin-btn-primary' onClick={() => save(draft)}>
           保存语音设置
-        </Button>
+        </button>
       </div>
     </div>
   );
