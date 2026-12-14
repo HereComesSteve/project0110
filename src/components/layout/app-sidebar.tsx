@@ -59,7 +59,16 @@ export default function AppSidebar() {
 
   return (
     <Sidebar collapsible='icon' variant='inset'>
-      <SidebarHeader className={railPadding} />
+      <SidebarHeader className={cn(railPadding, 'pt-1.5')}>
+        <Link
+          href='/dashboard/overview'
+          aria-label='纤检看板'
+          className='sb-brand group-data-[state=collapsed]:justify-center'
+        >
+          <span className='sb-brand-mark' aria-hidden='true' />
+          <span className='sb-brand-name group-data-[state=collapsed]:hidden'>纤检看板</span>
+        </Link>
+      </SidebarHeader>
       <SidebarContent className='overflow-x-hidden'>
         {filteredGroups.map((group) => (
           <SidebarGroup key={group.label || 'ungrouped'} className={railPadding}>
@@ -78,7 +87,7 @@ export default function AppSidebar() {
           </SidebarGroup>
         ))}
       </SidebarContent>
-      <SidebarFooter className={railPadding}>
+      <SidebarFooter className={cn(railPadding, 'gap-1 pb-1')}>
         <AboutDialog />
         <SettingsDialog />
         <NavUser />
@@ -277,7 +286,7 @@ function NavUser() {
             <Icons.account />
             <div className='grid flex-1 text-left text-sm leading-tight'>
               <span className='truncate font-medium'>{user?.displayName ?? '未登录'}</span>
-              <span className='text-muted-foreground truncate text-xs'>
+              <span className='text-sidebar-foreground/80 truncate text-xs'>
                 {user ? ROLE_LABELS[user.role] : '请重新登录'}
               </span>
             </div>

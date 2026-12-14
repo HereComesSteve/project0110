@@ -43,22 +43,187 @@
    shittim 下再叠加原软件贴图。这样切到其他皮肤不会退化成裸文字。
    ============================================================ */
 
-/* 窗口面板：原软件页面底是 #f8f8f8，再叠一层三角网格底纹（BG1.png），铺满整屏 */
+/* 窗口面板：原软件页面底是 #f8f8f8，shittim 下换成解包出的场景壁纸
+   （白子特典回忆大厅 LobbyShiroko_multi：白底蓝网格 + 上飘三角）。 */
 @utility skin-window {
   background-color: var(--background);
 
   &:where([data-theme='shittim'] *) {
-    background-color: #f8f9fa;
-    background-image:
-      linear-gradient(rgba(248, 249, 250, 0.25), rgba(248, 249, 250, 0.25)),
-      url('/ui/shittim/bg-page.png');
-    background-size:
-      100% 100%,
-      620px auto;
-    background-position:
-      center,
-      center top;
-    background-repeat: no-repeat, repeat;
+    position: relative;
+    isolation: isolate;
+    background-color: #ffffff;
+  }
+
+  /* 网格层：原生 1284x953 无缝平铺，整块缓慢斜向漂移 */
+  &:where([data-theme='shittim'] *)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    pointer-events: none;
+    background-color: #ffffff;
+    background-image: url('/ui/shittim/scene-tokuten.webp');
+    background-size: 1284px 953px;
+    background-repeat: repeat;
+    animation: scene-grid-drift 70s linear infinite;
+  }
+
+  /* 宽斜向亮带：BA 背景的「自然环境光」，缓慢横移，只提亮不改色 */
+  &:where([data-theme='shittim'] *)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-image: linear-gradient(
+      112deg,
+      transparent 0%,
+      rgba(190, 236, 255, 0.22) 36%,
+      rgba(224, 246, 255, 0.34) 48%,
+      transparent 66%
+    );
+    background-size: 240% 100%;
+    background-repeat: no-repeat;
+    animation: scene-lightband 18s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes scene-lightband {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes scene-grid-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 1284px 953px;
+  }
+}
+
+/* 上飘三角：取自 LobbyShiroko_multi 的 01/sl 纯色 #7CD5FF，
+   Spine 用网格把它变形成三角/羽片，这里用 CSS 三角还原同样的上漂。 */
+[data-theme='shittim'] .scene-deco {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+[data-theme='shittim'] .scene-deco i {
+  position: absolute;
+  bottom: -160px;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(155deg, #7cd5ff, rgba(124, 213, 255, 0.45));
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  opacity: 0;
+  animation: scene-tri-rise 18s linear infinite;
+}
+
+[data-theme='shittim'] .scene-deco i:nth-child(1) {
+  left: 5%;
+  width: 52px;
+  height: 52px;
+  animation-delay: 0s;
+  animation-duration: 20s;
+}
+
+[data-theme='shittim'] .scene-deco i:nth-child(2) {
+  left: 16%;
+  width: 30px;
+  height: 30px;
+  animation-delay: 4s;
+  animation-duration: 24s;
+}
+
+[data-theme='shittim'] .scene-deco i:nth-child(3) {
+  left: 28%;
+  width: 42px;
+  height: 42px;
+  animation-delay: 8s;
+  animation-duration: 19s;
+}
+
+[data-theme='shittim'] .scene-deco i:nth-child(4) {
+  left: 40%;
+  width: 24px;
+  height: 24px;
+  animation-delay: 2s;
+  animation-duration: 26s;
+}
+
+[data-theme='shittim'] .scene-deco i:nth-child(5) {
+  left: 52%;
+  width: 48px;
+  height: 48px;
+  animation-delay: 6s;
+  animation-duration: 21s;
+}
+
+[data-theme='shittim'] .scene-deco i:nth-child(6) {
+  left: 64%;
+  width: 34px;
+  height: 34px;
+  animation-delay: 11s;
+  animation-duration: 23s;
+}
+
+[data-theme='shittim'] .scene-deco i:nth-child(7) {
+  left: 76%;
+  width: 58px;
+  height: 58px;
+  animation-delay: 1s;
+  animation-duration: 25s;
+}
+
+[data-theme='shittim'] .scene-deco i:nth-child(8) {
+  left: 88%;
+  width: 28px;
+  height: 28px;
+  animation-delay: 9s;
+  animation-duration: 18s;
+}
+
+[data-theme='shittim'] .scene-deco i:nth-child(9) {
+  left: 96%;
+  width: 38px;
+  height: 38px;
+  animation-delay: 13s;
+  animation-duration: 22s;
+}
+
+@keyframes scene-tri-rise {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(-118vh) rotate(210deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skin-window::before,
+  .scene-deco i {
+    animation: none;
+  }
+
+  .scene-deco i {
+    opacity: 0.5;
   }
 }
 
@@ -75,7 +240,7 @@
     border-image: url('/ui/shittim/card.png') 39 37 37 34 fill stretch;
     border-radius: 0;
     background-color: transparent;
-    box-shadow: 0 2px 10px hsl(215 25% 20% / 0.07);
+    box-shadow: var(--shadow-sm);
   }
 }
 
@@ -91,7 +256,10 @@
     border-image: url('/ui/shittim/input.png') 10 10 10 10 fill stretch;
     border-radius: 0;
     background-color: transparent;
-    box-shadow: inset 0 1px 2px hsl(215 25% 20% / 0.06);
+    /* 原贴图是透明边框 + 白色填充，在白色网格底上会完全隐形，补一圈描边 */
+    box-shadow:
+      inset 0 1px 2px hsl(215 25% 20% / 0.06),
+      0 0 0 1px var(--input);
   }
 }
 
@@ -259,7 +427,10 @@
   background-color: var(--muted);
 
   &:where([data-theme='shittim'] *) {
+    border-left-width: 5px;
+    padding: 13px 18px;
     background-image: linear-gradient(90deg, #dbe7f2 0%, #eef3f8 55%, #f6f7f8 100%);
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--primary) 12%, transparent);
   }
 }
 
@@ -929,4 +1100,220 @@
     background-image: none;
     -webkit-text-fill-color: currentColor;
   }
+}
+
+/* ============================================================
+   基沃托斯外壳：侧栏品牌 / 导航选中态 / 顶栏黄线 / 按下反馈
+   只用主题 token，不写死颜色，方便后续换色
+   ============================================================ */
+
+[data-theme='shittim'] .sb-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--sidebar-foreground);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+[data-theme='shittim'] .sb-brand:hover {
+  background-color: color-mix(in srgb, var(--sidebar-primary) 14%, transparent);
+}
+
+/* 青蓝切角方块 + 黄色三角，BA 的「档案标记」意象 */
+[data-theme='shittim'] .sb-brand-mark {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  background-color: var(--sidebar-primary);
+  clip-path: polygon(0 0, 100% 0, 100% 66%, 66% 100%, 0 100%);
+}
+
+[data-theme='shittim'] .sb-brand-mark::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  width: 12px;
+  height: 11px;
+  background-color: var(--brand-yellow);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+[data-theme='shittim'] .sb-brand-name {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* 导航选中：青蓝薄底 + 左侧黄条，比整块深色更轻快 */
+[data-theme='shittim'] [data-slot='sidebar-menu-button'][data-active],
+[data-theme='shittim'] [data-slot='sidebar-menu-sub-button'][data-active] {
+  background-color: color-mix(in srgb, var(--sidebar-primary) 20%, transparent);
+  color: var(--sidebar-foreground);
+  box-shadow: inset 3px 0 0 var(--brand-yellow);
+}
+
+[data-theme='shittim'] [data-slot='sidebar-menu-button'][data-active]:hover,
+[data-theme='shittim'] [data-slot='sidebar-menu-sub-button'][data-active]:hover {
+  background-color: color-mix(in srgb, var(--sidebar-primary) 26%, transparent);
+}
+
+/* 顶栏：半透明白 + 左侧一小段黄色结构线 */
+[data-theme='shittim'] .app-header {
+  position: relative;
+  background-color: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom-color: var(--border);
+}
+
+[data-theme='shittim'] .app-header::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  bottom: -1px;
+  width: 56px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background-color: var(--brand-yellow);
+}
+
+/* 按下反馈：167ms 缩到 0.96，只作用于可点的按钮类元素 */
+[data-theme='shittim'] button:not(:disabled):active,
+[data-theme='shittim'] [role='button']:not([aria-disabled='true']):active {
+  transform: scale(0.96);
+  transition: transform 167ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='shittim'] button:not(:disabled):active,
+  [data-theme='shittim'] [role='button']:not([aria-disabled='true']):active {
+    transform: none;
+  }
+}
+
+/* AI 问答的示例问题：浅蓝底 + 青色左条，悬停时加深 */
+[data-theme='shittim'] .example-chip {
+  display: block;
+  width: 100%;
+  padding: 10px 14px 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 14%, transparent);
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--sidebar-primary) 8%, var(--card));
+  box-shadow: inset 3px 0 0 var(--sidebar-primary);
+  color: var(--foreground);
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+[data-theme='shittim'] .example-chip:hover {
+  background-color: color-mix(in srgb, var(--sidebar-primary) 15%, var(--card));
+  border-color: color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+/* 页面标题带：标题更大更稳，和 BA 的「章节标题」节奏一致 */
+[data-theme='shittim'] .skin-titleband h1 {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* 对照台空状态：浅蓝圆角徽章，替代裸文字 */
+[data-theme='shittim'] .empty-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background-color: color-mix(in srgb, var(--sidebar-primary) 12%, var(--card));
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+/* 料子列表选中项：浅青底 + 左侧青条，和导航选中态同一套语言 */
+[data-theme='shittim'] .fiber-item-active {
+  background-color: color-mix(in srgb, var(--sidebar-primary) 10%, var(--card));
+  box-shadow: inset 3px 0 0 var(--sidebar-primary);
+  border-radius: 8px;
+}
+
+/* 三步路线里的步骤徽章：浅青底、藏青字，比裸文字更有层次 */
+[data-theme='shittim'] .step-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background-color: color-mix(in srgb, var(--sidebar-primary) 16%, var(--card));
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* 当前提问命中的环节：一圈青色描边，替代默认 ring */
+[data-theme='shittim'] .step-card-highlight {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--sidebar-primary) 45%, transparent),
+    var(--shadow-sm);
+}
+
+/* 接着问：浅青胶囊，比默认 chip 更轻 */
+[data-theme='shittim'] .followup-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 14%, transparent);
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--sidebar-primary) 8%, var(--card));
+  color: var(--foreground);
+  font-size: 12px;
+  transition: background-color 0.15s ease;
+}
+
+[data-theme='shittim'] .followup-chip:hover {
+  background-color: color-mix(in srgb, var(--sidebar-primary) 16%, var(--card));
+}
+
+/* 主操作按钮：BA 用黄色而不是藏青，藏青只留给文字与结构线。
+   按钮可能渲染成 a 或 button，用完整类名 bg-primary 精确匹配
+   （~= 不会误伤侧栏的 bg-primary/10）。Badge 是 span，不受影响 */
+[data-theme='shittim'] a[class~='bg-primary'],
+[data-theme='shittim'] button[class~='bg-primary'] {
+  background-color: var(--brand-yellow);
+  color: var(--brand-yellow-ink);
+  font-weight: 700;
+}
+
+[data-theme='shittim'] a[class~='bg-primary']:hover,
+[data-theme='shittim'] button[class~='bg-primary']:hover {
+  background-color: var(--brand-yellow-deep);
+}
+
+/* 消息页自己的气泡：和 AI 问答统一成青蓝底 + 藏青字 */
+[data-theme='shittim'] .msg-bubble-own {
+  background-color: var(--sidebar-primary);
+  color: var(--primary);
+  border-color: transparent;
+}
+
+/* 表格：表头一层极淡青，行悬停同色系，避免大面积纯白 */
+[data-theme='shittim'] thead {
+  background-color: color-mix(in srgb, var(--sidebar-primary) 5%, var(--card));
+}
+
+[data-theme='shittim'] tbody tr:hover {
+  background-color: color-mix(in srgb, var(--sidebar-primary) 4%, transparent);
 }

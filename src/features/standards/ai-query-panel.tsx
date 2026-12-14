@@ -37,12 +37,12 @@ function StepCard({ step, highlight }: { step: ComboGroup['steps'][number]; high
         step.missing || step.notApplicable
           ? 'border-border bg-muted/30 rounded-md border border-dashed p-3'
           : highlight
-            ? 'skin-card ring-primary/50 ring-1 p-3'
+            ? 'skin-card step-card-highlight p-3'
             : 'skin-card p-3'
       }`}
     >
       <div className='flex items-center justify-between gap-1 text-[10px] text-muted-foreground'>
-        <span>第 {step.step} 步</span>
+        <span className='step-badge'>第 {step.step} 步</span>
         <span className='flex items-center gap-1'>
           {step.multi && <span className='text-primary text-[9px]'>{step.rows.length} 种做法</span>}
           <span className='text-foreground/70'>{step.stage}</span>
@@ -345,7 +345,7 @@ export default function AiQueryPanel({
                       key={example}
                       type='button'
                       onClick={() => send(example)}
-                      className='skin-card px-3 py-2 text-left text-sm hover:brightness-[0.99]'
+                      className='example-chip'
                     >
                       {example}
                     </button>
@@ -355,16 +355,20 @@ export default function AiQueryPanel({
             )}
 
             {turns.map((turn) => (
-              <div key={turn.id} className='flex flex-col gap-2'>
+              <div key={turn.id} className='chat-turn flex flex-col gap-2'>
                 <div className='flex justify-end'>
                   <div className='chat-user-bubble bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-br-sm px-3 py-1.5 text-sm'>
                     {turn.question}
                   </div>
                 </div>
 
-                <div className='skin-card text-card-foreground max-w-[95%] p-3'>
+                <div className='chat-answer skin-card text-card-foreground max-w-[95%] p-3'>
                   {turn.status === 'loading' && (
-                    <span className='text-muted-foreground animate-pulse text-xs'>正在理解…</span>
+                    <span className='chat-typing' aria-label='正在理解'>
+                      <i />
+                      <i />
+                      <i />
+                    </span>
                   )}
 
                   {turn.status === 'error' && (
@@ -431,7 +435,7 @@ export default function AiQueryPanel({
                       type='button'
                       onClick={() => send(item.question)}
                       disabled={busy}
-                      className='skin-chip hover:brightness-105 disabled:opacity-50'
+                      className='skin-chip followup-chip hover:brightness-105 disabled:opacity-50'
                     >
                       {item.label}
                     </button>

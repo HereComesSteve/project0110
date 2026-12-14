@@ -34,41 +34,59 @@ html[data-theme='shittim'] body {
   font-feature-settings: 'palt' 0;
 }
 
+/* BA 风格：圆体标题收紧字距，正文保持可读 */
+html[data-theme='shittim'] h1,
+html[data-theme='shittim'] h2,
+html[data-theme='shittim'] h3 {
+  letter-spacing: -0.03em;
+}
+
+/* 按钮、标签这类短文本略带负字距，和标题的紧致感统一 */
+html[data-theme='shittim'] button,
+html[data-theme='shittim'] [data-slot='badge'] {
+  letter-spacing: -0.015em;
+}
+
 [data-theme='shittim'] {
   /* 窗口面板是浅色，深色只留给侧栏（对应原软件的深灰桌面底） */
-  --background: #f6f7f8;
-  --foreground: #282828;
+  --background: #f2f8ff;
+  --foreground: #2d4664;
   --card: #ffffff;
-  --card-foreground: #282828;
+  --card-foreground: #2d4664;
   --popover: #ffffff;
-  --popover-foreground: #282828;
-  --primary: #5a81a2;
-  --primary-foreground: #ffffff;
-  --secondary: #eff0ef;
-  --secondary-foreground: #282828;
-  --muted: #e9ebee;
-  --muted-foreground: #5f6b78;
-  --accent: #dce8f4;
-  --accent-foreground: #223547;
+  --popover-foreground: #2d4664;
+  --primary: #2d4c72;
+  --primary-foreground: #eaf4ff;
+  --secondary: #eff5fb;
+  --secondary-foreground: #2d4664;
+  --muted: #e7f0f9;
+  --muted-foreground: #4c5866;
+  --accent: #eaf4ff;
+  --accent-foreground: #2d4664;
   --destructive: #d05252;
   --destructive-foreground: #ffffff;
-  --border: #d8dade;
-  --input: #cfd6dd;
-  --ring: #5a81a2;
-  --chart-1: #5a81a2;
-  --chart-2: #08c8f8;
-  --chart-3: #f898c8;
-  --chart-4: #8fb4d4;
-  --chart-5: #384878;
+  --border: #d5e3f0;
+  --input: #c9d9ea;
+  --ring: #72daff;
+  /* 数据色走青蓝 → 浅青 → 黄 → 藏青，和 BA 的清新感一致；
+     粉色不进入 UI 与图表 */
+  --chart-1: #3aaee0;
+  --chart-2: #72daff;
+  --chart-3: #ffd340;
+  --chart-4: #9fd8f2;
+  --chart-5: #2d4c72;
 
-  --sidebar: #3c3f45;
-  --sidebar-foreground: #eef1f5;
-  --sidebar-primary: #a9d2f2;
-  --sidebar-primary-foreground: #223547;
-  --sidebar-accent: #4e6d8c;
+  /* BA 的「已收录 / 现行」用青绿，不用标准绿，避免和青蓝打架 */
+  --success: #2f9e78;
+
+  --sidebar: #2d4c72;
+  --sidebar-foreground: #eaf4ff;
+  --sidebar-primary: #72daff;
+  --sidebar-primary-foreground: #2d4664;
+  --sidebar-accent: #3d6592;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #555b64;
-  --sidebar-ring: #08c8f8;
+  --sidebar-border: #3f5f8a;
+  --sidebar-ring: #72daff;
 
   --font-sans: 'Resource Han Rounded CN', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-serif: 'Resource Han Rounded CN', 'PingFang SC', serif;
@@ -76,24 +94,20 @@ html[data-theme='shittim'] body {
   --radius: 0.75rem;
 
   /* 原软件的黄色主按钮，只在主操作上出现 */
-  --brand-yellow: #f4e84c;
-  --brand-yellow-deep: #f9df36;
-  --brand-yellow-ink: #3b3405;
+  --brand-yellow: #ffd340;
+  --brand-yellow-deep: #f2c200;
+  --brand-yellow-ink: #2d4664;
 
-  --shadow-x: 0px;
-  --shadow-y: 2px;
-  --shadow-blur: 6px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: hsl(215 25% 20%);
-  --shadow-2xs: 0px 1px 2px 0px hsl(215 25% 20% / 0.06);
-  --shadow-xs: 0px 1px 2px 0px hsl(215 25% 20% / 0.08);
-  --shadow-sm: 0px 2px 6px 0px hsl(215 25% 20% / 0.1);
-  --shadow: 0px 2px 6px 0px hsl(215 25% 20% / 0.1);
-  --shadow-md: 0px 4px 12px -2px hsl(215 25% 20% / 0.14);
-  --shadow-lg: 0px 8px 24px -6px hsl(215 25% 20% / 0.18);
-  --shadow-xl: 0px 12px 32px -8px hsl(215 25% 20% / 0.2);
-  --shadow-2xl: 0px 20px 48px -12px hsl(215 25% 20% / 0.26);
+  /* 阴影带蓝调、更轻：BA 的层次靠留白和细边，不靠重投影 */
+  --shadow-color: hsl(210 45% 35%);
+  --shadow-2xs: 0px 1px 2px 0px hsl(210 45% 35% / 0.04);
+  --shadow-xs: 0px 1px 2px 0px hsl(210 45% 35% / 0.05);
+  --shadow-sm: 0px 2px 8px -2px hsl(210 45% 35% / 0.07);
+  --shadow: 0px 2px 8px -2px hsl(210 45% 35% / 0.07);
+  --shadow-md: 0px 6px 16px -4px hsl(210 45% 35% / 0.09);
+  --shadow-lg: 0px 10px 28px -8px hsl(210 45% 35% / 0.12);
+  --shadow-xl: 0px 16px 40px -12px hsl(210 45% 35% / 0.14);
+  --shadow-2xl: 0px 24px 56px -16px hsl(210 45% 35% / 0.18);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 }
