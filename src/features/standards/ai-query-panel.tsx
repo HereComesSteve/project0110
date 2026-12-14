@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useThemeConfig } from '@/components/themes/active-theme';
 import { useSettingsDialog } from '@/lib/settings-dialog-store';
 import { copyWithToast } from '@/lib/clipboard';
 import {
@@ -12,6 +13,9 @@ import {
   type ComboGroup
 } from './matcher';
 import { useAiConfigStore } from './ai-config-store';
+import { ARIS } from './character/aris';
+import Companion from './character/companion';
+import type { CharacterMood } from './character/types';
 import { recordFiberQuery } from './fiber-query-stats';
 import type { InterpretResult } from './interpret';
 import { STATUS_TONE, type StandardRow } from './types';
@@ -212,6 +216,11 @@ export default function AiQueryPanel({
   const t = useTranslations();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState('');
+  const [companion, setCompanion] = useState<{ line: string | null; mood: CharacterMood }>({
+    line: null,
+    mood: 'calm'
+  });
+  const { activeTheme } = useThemeConfig();
   const config = useAiConfigStore((state) => state.config);
   const ready = useAiConfigStore((state) => state.ready);
   const hydrate = useAiConfigStore((state) => state.hydrate);
@@ -253,6 +262,34 @@ export default function AiQueryPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  async function loadLine(result: InterpretResult, question: string) {
+    try {
+      const response = await fetch('/api/character/line', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question,
+          answer: result.answer,
+          nextStep: result.nextStep,
+          pitfalls: result.pitfalls,
+          combo: result.combo,
+          needClarify: result.needClarify,
+          provider: config?.provider,
+          apiKey: config?.apiKey ?? '',
+          model: config?.model ?? '',
+          // 基沃托斯主题下让模型用爱丽丝的身份回答，其他主题保持顾问口吻
+          persona: activeTheme === 'shittim' ? 'aris' : undefined
+        })
+      });
+      const data = await response.json().catch(() => null);
+      if (typeof data?.line === 'string' && data.line.trim()) {
+        setCompanion((prev) => ({ ...prev, line: data.line as string }));
+      }
+    } catch {
+      // 台词生成失败时保留上一条，不打断问答
+    }
+  }
+
   async function send(raw: string) {
     const question = raw.trim();
     if (!question || busy) return;
@@ -274,6 +311,7 @@ export default function AiQueryPanel({
     );
 
     setInput('');
+    setCompanion((prev) => ({ ...prev, mood: 'think' }));
     setTurns((prev) => [...prev, { id, question, result: null, status: 'loading' }]);
 
     try {
@@ -286,7 +324,9 @@ export default function AiQueryPanel({
           context: { combo: lastCombo },
           provider: config?.provider,
           apiKey: config?.apiKey ?? '',
-          model: config?.model ?? ''
+          model: config?.model ?? '',
+          // 基沃托斯主题下让模型用爱丽丝的身份回答，其他主题保持顾问口吻
+          persona: activeTheme === 'shittim' ? 'aris' : undefined
         })
       });
       const data = await response.json().catch(() => null);
@@ -295,12 +335,20 @@ export default function AiQueryPanel({
         throw new Error(data?.error ?? t('没连上，再试一次'));
       }
       if (!data) throw new Error(t('没连上，再试一次'));
+      const result = data as InterpretResult;
       setTurns((prev) =>
-        prev.map((turn) =>
-          turn.id === id ? { ...turn, result: data as InterpretResult, status: 'done' } : turn
-        )
+        prev.map((turn) => (turn.id === id ? { ...turn, result, status: 'done' } : turn))
       );
+      if (result.needClarify) {
+        setCompanion({ line: ARIS.clarifyLine, mood: 'awkward' });
+      } else {
+        const mood: CharacterMood =
+          result.stage === '定量' ? 'serious' : result.combo ? 'happy' : 'smile';
+        setCompanion((prev) => ({ ...prev, mood }));
+        void loadLine(result, question);
+      }
     } catch (error) {
+      setCompanion({ line: ARIS.errorLine, mood: 'surprised' });
       setTurns((prev) =>
         prev.map((turn) =>
           turn.id === id
@@ -486,6 +534,7 @@ export default function AiQueryPanel({
           </div>
         </div>
       </div>
+      <Companion line={companion.line} mood={companion.mood} />
     </div>
   );
 }

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+*.local
+*.mp4
+*.webm
+*.zip
+node_modules/
+.DS_Store

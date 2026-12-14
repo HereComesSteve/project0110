@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>程序主标题标志生成工具</title><link rel="stylesheet" href="../assets/ba.css">
+<style>body{margin:0;padding:2rem}main{max-width:960px;margin:auto}.fields{display:flex;flex-wrap:wrap;gap:1rem}label{flex:1;min-width:180px}#preview{margin:2rem 0;background:#eef5fa;overflow:auto}canvas{max-width:100%;height:auto}#status{min-height:2rem}</style>
+<main class="ba-theme"><h1>程序主标题标志生成工具</h1><p>输入目标程序名称的两段文字，生成一个透明 PNG。不要保留默认示例名作为实际产品名称。</p>
+<div class="fields"><label>蓝色部分<input class="ba-input" id="left" value="BA"></label><label>深色部分<input class="ba-input" id="right" value="Workspace"></label></div>
+<p><button class="ba-button" id="generate">生成标志</button> <button class="ba-button" id="save" disabled>保存 PNG</button></p><p id="status" role="status"></p><div id="preview"></div>
+<p>基于 <a href="https://github.com/nulla2011/bluearchive-logo">nulla2011/bluearchive-logo</a>；几何与合成沿用原作，本地版本采用技能已授权字体。</p></main>
+<script type="module">
+import {generateLogo} from '../assets/brand-logo/generator.js';
+let output;const status=document.querySelector('#status'),save=document.querySelector('#save');
+document.querySelector('#generate').onclick=async()=>{save.disabled=true;status.textContent='生成中…';try{output=await generateLogo(document.querySelector('#left').value,document.querySelector('#right').value);document.querySelector('#preview').replaceChildren(output);save.disabled=false;status.textContent='已生成。每个程序只展示一个这样的主标题标志。';}catch(e){status.textContent=e.message;}};
+save.onclick=()=>output.toBlob(blob=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='app-title.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+document.querySelector('#generate').click();
+</script></html>

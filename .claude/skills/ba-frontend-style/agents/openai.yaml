@@ -1,0 +1,4 @@
+interface:
+  display_name: "BA 前端风格"
+  short_description: "基于 AzureArchive 组件与资源研究，为现有程序应用蔚蓝档案风格"
+  default_prompt: "使用 $ba-frontend-style 将这个程序的现有前端改成 BA 风格，并保留其业务功能。"

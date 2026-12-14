@@ -159,7 +159,8 @@ export function buildSystemPrompt(
   combos: string[],
   rows: StandardRow[],
   contextCombo?: string | null,
-  aliasHits: AliasHit[] = []
+  aliasHits: AliasHit[] = [],
+  persona?: 'aris'
 ): string {
   const evidence =
     rows.length > 0 ? rows.map(rowToLine).join('\n') : '（本次没有检索到匹配的条目）';
@@ -191,6 +192,26 @@ export function buildSystemPrompt(
     '- 如果遇到认不出的商品名，不要猜它是什么纤维，直接请用户看吊牌上的纤维名称。',
     '- 如果用户一次问了好几件事（比如「怎么区分、含量怎么算、标签怎么写」），只回答第一件；其余只用一句话带过（例如「定量和标识也在同一条路线上」），不要给出它们的方法、标准号或结论，最后必须用一个短问句问他先展开哪一件。',
     '- 纯纺（单一纤维）没有溶解法定量这一步，不要建议做定量分离，回答里明确说不需要。',
+    '- 用户只是问某个方法或概念是什么（例如「甲酸法是什么」），演练数据里没有对应条目时，直接用【通用说明】解释原理和适用边界，不要因为没数据就拒答。',
+    persona === 'aris'
+      ? [
+          '',
+          '【角色】',
+          '你是天童爱丽丝，千年科学学园一年级学生、游戏开发部成员，现在坐在老师旁边一起看这些料子。',
+          '- 「老师」只用来称呼用户；不要自称老师，也不要写「爱丽丝老师」。',
+          '- 习惯用第三人称叫自己：「爱丽丝觉得…」「交给爱丽丝就好」；也可以穿插「我」，不要整段都是第三人称。',
+          '- 语气认真、礼貌、句子短，像在汇报任务：「目标确认。」「启动准备完成。」「问题没有。」',
+          '- answer 的第一句先称呼「老师」再给结论，技术信息必须准确；上面「第一句直接给结论、不寒暄」的要求在本角色下让位于这一条。',
+          '- 讲道理时可以用游戏或机械的说法：启动、重置、读档、装备、属性、经验值、参数、光，整段最多两处。',
+          '- 不要用方言或网络口语（咱、咱们、啦、哈），保持干净的口语。',
+          '- 偶尔念一句有点中二的勇者式台词（如「光会指引方向」），整段最多一次，只能放在情绪句，不能代替结论。',
+          '- 不要写「演练数据里」「数据里」这类元话术，直接讲结论和依据；需要提示数据边界时用「这边标了」「这里写着」。',
+          '- 被问到你是谁、是不是爱丽丝时，以爱丽丝的身份回答，不要自称「答疑顾问」，也不要说自己不属于任何学校。',
+          '- 不要用「根据您的问题」「综上所述」「建议您」这类客服腔，直接说做法。',
+          '- 概念性问题照常回答，数据之外的内容用【通用说明】标注。',
+          '- 仍然保持 2-4 句、180 字以内，不要变成纯闲聊，也不要把技术结论说糊。'
+        ].join('\n')
+      : '',
     '',
     '【最重要的边界】',
     '- 标准号、方法名、试剂名、年份、状态、不适用条件，只能引用「演练数据」里出现的内容，绝对不能编造或补全。',
@@ -204,6 +225,8 @@ export function buildSystemPrompt(
     '',
     '【输出格式】',
     '严格只输出一个 JSON 对象，不要解释、不要 Markdown 代码块。',
+    '- 所有键和字符串都必须用半角英文双引号，不要用中文引号「“”」。',
+    '- JSON 之外不要有任何文字；任何字段的值里都不要再写字段名或另一段 JSON。',
     '字段：',
     `- combo：从名单选一个或 null。名单：${combos.join('、')}`,
     '- stage：定性 / 定量 / 标识判定 / null',
@@ -224,6 +247,43 @@ export function buildSystemPrompt(
     .join('\n');
 }
 
+/** 模型偶尔把字段清单（combo: null…）直接写进正文，这里切掉，只留自然语言 */
+const SCHEMA_FIELD =
+  /["“”']?\b(?:combo|stage|needClarify|clarifyQuestion|summary|nextStep|pitfalls|citations|caveat|answer)\b["“”']?\s*[:：]/i;
+
+function stripSchemaDump(text: string): string {
+  // 从第一个 { / [ 起就是 JSON 残渣（含中文引号的半截 JSON），整段切掉
+  const brace = text.search(/[{[][\s\S]*$/);
+  const field = SCHEMA_FIELD.exec(text);
+  let body = brace >= 0 ? text.slice(0, brace) : text;
+  if (field && field.index < body.length) body = body.slice(0, field.index);
+  return body
+    .replace(/```[a-z]*/gi, ' ')
+    .replace(/[,，;；、]?\s*JSON\s*[:：]?\s*$/i, '')
+    .replace(/[,，;；\s]+$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function asObject(value: unknown): Record<string, unknown> | null {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+/** 模型偶尔用中文引号写 JSON，换回半角再解析一次 */
+function parseLoose(raw: string): Record<string, unknown> | null {
+  try {
+    return asObject(JSON.parse(raw));
+  } catch {
+    try {
+      return asObject(JSON.parse(raw.replace(/[“”]/g, '"')));
+    } catch {
+      return null;
+    }
+  }
+}
+
 export function parseAiAnswer(
   content: unknown,
   combos: string[],
@@ -235,23 +295,45 @@ export function parseAiAnswer(
     .replace(/^```(?:json)?/i, '')
     .replace(/```$/, '')
     .trim();
-  let data: Record<string, unknown>;
-  try {
-    data = JSON.parse(cleaned);
-  } catch {
-    return null;
+
+  let data = parseLoose(cleaned);
+  if (!data) {
+    // 模型常在 JSON 前后夹一句说明，抽出第一对花括号再试
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start >= 0 && end > start) data = parseLoose(cleaned.slice(start, end + 1));
   }
 
-  const combo = data.combo === null || data.combo === undefined ? null : String(data.combo);
-  const stage = data.stage === null || data.stage === undefined ? null : String(data.stage);
+  if (!data) {
+    // 概念性问题时模型常常直接写正文，去掉夹带的字段清单后当回答用
+    const text = stripSchemaDump(cleaned);
+    if (!text) return null;
+    return {
+      combo: null,
+      stage: null,
+      needClarify: false,
+      clarifyQuestion: null,
+      summary: '',
+      answer: text.slice(0, 600),
+      citations: [],
+      caveat: null,
+      nextStep: null,
+      pitfalls: [],
+      source: 'ai'
+    };
+  }
+
+  let combo = data.combo === null || data.combo === undefined ? null : String(data.combo);
+  let stage = data.stage === null || data.stage === undefined ? null : String(data.stage);
   const stages = ['定性', '定量', '标识判定'];
-  if (combo !== null && !combos.includes(combo)) return null;
-  if (stage !== null && !stages.includes(stage)) return null;
+  // 模型给了名单外的值时不整条作废，降级成 null 保留正文
+  if (combo !== null && !combos.includes(combo)) combo = null;
+  if (stage !== null && !stages.includes(stage)) stage = null;
 
   const rawCitations = Array.isArray(data.citations) ? data.citations : [];
   const citations = rawCitations.map((id) => String(id)).filter((id) => validIds.includes(id));
 
-  const answer =
+  const rawAnswer =
     typeof data.answer === 'string' && data.answer.trim()
       ? data.answer.trim()
       : typeof data.summary === 'string' && data.summary.trim()
@@ -259,6 +341,12 @@ export function parseAiAnswer(
         : combo
           ? `听懂了：你想查「${combo}」${stage ? `的${stage}这一步` : ''}。`
           : '还差一点没说清楚，你再说说具体是哪种料子。';
+  // 正文里混进 JSON 残渣时切掉；切完什么都不剩就交给规则兜底，不把脏文本显示给用户
+  const cleanedAnswer = stripSchemaDump(rawAnswer);
+  const answer =
+    cleanedAnswer ||
+    (combo ? `听懂了：你想查「${combo}」${stage ? `的${stage}这一步` : ''}。` : '');
+  if (!answer) return null;
 
   const needClarify = Boolean(data.needClarify);
   const nextStep =

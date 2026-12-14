@@ -36,6 +36,7 @@ export async function POST(request: Request) {
   let history: ChatTurn[] = [];
   let contextCombo: string | null = null;
   let provider: AiProviderId = 'deepseek';
+  let persona: 'aris' | undefined;
   let apiKey = '';
   let model = '';
 
@@ -50,6 +51,7 @@ export async function POST(request: Request) {
     }
     if (typeof body?.apiKey === 'string') apiKey = body.apiKey.trim().slice(0, 300);
     if (typeof body?.model === 'string') model = body.model.trim().slice(0, 80);
+    if (body?.persona === 'aris') persona = 'aris';
   } catch {
     return NextResponse.json({ error: '没读到问题' }, { status: 400 });
   }
@@ -82,6 +84,7 @@ export async function POST(request: Request) {
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
+  const systemPrompt = buildSystemPrompt(COMBOS, evidenceRows, contextCombo, aliases.hits, persona);
   try {
     const response = await fetch(AI_PROVIDERS[provider].endpoint, {
       method: 'POST',
@@ -92,15 +95,13 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model,
         messages: [
-          {
-            role: 'system',
-            content: buildSystemPrompt(COMBOS, evidenceRows, contextCombo, aliases.hits)
-          },
+          { role: 'system', content: systemPrompt },
           ...history,
           { role: 'user', content: question }
         ],
         stream: false,
-        temperature: 0
+        // 基沃托斯主题要走角色口吻，温度调到 0.5 才有语气变化；普通主题保持 0
+        temperature: persona ? 0.5 : 0
       }),
       signal: controller.signal
     });
@@ -113,10 +114,8 @@ export async function POST(request: Request) {
     const data = await response.json();
     const parsed = parseAiAnswer(data?.choices?.[0]?.message?.content, COMBOS, validIds);
     if (!parsed) {
-      return NextResponse.json(
-        { error: '模型没有按约定格式回答，请换个模型重试' },
-        { status: 400 }
-      );
+      // 模型这次既没给 JSON 也没给出可用正文，退回本地规则，别把提示甩给用户
+      return NextResponse.json(ruleInterpret(question, COMBOS, contextCombo, rows));
     }
     return NextResponse.json(parsed);
   } catch {
