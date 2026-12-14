@@ -40,17 +40,13 @@ export const demoChat = createChat<DemoUIMessage>()
         changePct: 12.5,
         topDriver: '回访客户'
       });
-    writer.text(
-      '上个月营收 ¥1,250，环比增长 12.5%，上升趋势明确。'
-    );
+    writer.text('aiChatRevenueSummary');
     writer.text('增长主要来自回访客户。');
   })
   .user('不错。那接下来重点放哪里？')
   .sleep(500)
   .assistant(({ writer }) => {
-    writer.reasoning(
-      '营收健康、靠留存拉动，短板在获客。给出一个具体、成本低的动作建议。'
-    );
+    writer.reasoning('营收健康、靠留存拉动，短板在获客。给出一个具体、成本低的动作建议。');
     writer.text(
       '既然增长主要靠回访客户，建议把重心转向新客获取——本期新客下滑约 20%。做一个老带新激励，或一次小范围定向投放，就能把漏斗补回来，投入也不大。'
     );

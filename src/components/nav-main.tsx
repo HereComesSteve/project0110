@@ -16,6 +16,8 @@ import {
 } from '@/components/ui/sidebar';
 import { Icon } from '@/components/icons';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 export function NavMain({
   items
 }: {
@@ -30,9 +32,12 @@ export function NavMain({
     }[];
   }[];
 }) {
+  const t = useTranslations();
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>平台</SidebarGroupLabel>
+      <SidebarGroupLabel>
+        <T>平台</T>
+      </SidebarGroupLabel>
       <SidebarGroupContent className='flex flex-col gap-2'>
         <SidebarMenu>
           {items.map((item) => (
@@ -40,13 +45,13 @@ export function NavMain({
               <CollapsibleTrigger
                 render={
                   <SidebarMenuButton
-                    tooltip={item.title}
+                    tooltip={t(item.title)}
                     className='group/collapsible bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground min-w-8 duration-200 ease-linear'
                   />
                 }
               >
                 {item.icon && <item.icon />}
-                <span>{item.title}</span>
+                <span>{t(item.title)}</span>
                 <Icons.chevronRight className='ml-auto transition-transform duration-200 group-data-panel-open/collapsible:rotate-90' />
               </CollapsibleTrigger>
               <CollapsibleContent>
@@ -54,9 +59,9 @@ export function NavMain({
                   {item.items?.map((subItem) => (
                     <SidebarMenuSubItem key={subItem.title}>
                       <SidebarMenuSubButton
-                        render={<a href={subItem.url} aria-label={subItem.title} />}
+                        render={<a href={subItem.url} aria-label={t(subItem.title)} />}
                       >
-                        <span>{subItem.title}</span>
+                        <span>{t(subItem.title)}</span>
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>
                   ))}

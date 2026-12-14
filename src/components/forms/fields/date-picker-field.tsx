@@ -2,7 +2,8 @@
 
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { FieldError } from './field-error';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
@@ -49,7 +50,11 @@ export function DatePickerField({
           }
         >
           <Icons.calendar className='mr-2 h-4 w-4' />
-          {field.state.value ? format(field.state.value, 'yyyy年M月d日') : <span>{placeholder}</span>}
+          {field.state.value ? (
+            format(field.state.value, 'yyyy年M月d日')
+          ) : (
+            <span>{placeholder}</span>
+          )}
         </PopoverTrigger>
         <PopoverContent className='w-auto p-0' align='start'>
           <Calendar

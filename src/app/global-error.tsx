@@ -29,9 +29,7 @@ export default function GlobalError({
       >
         <div style={{ textAlign: 'center', padding: '1rem' }}>
           <h1 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>出错了</h1>
-          <p style={{ color: '#6b7280', marginBottom: '1.25rem' }}>
-            发生了意外错误，请重试。
-          </p>
+          <p style={{ color: '#6b7280', marginBottom: '1.25rem' }}>发生了意外错误，请重试。</p>
           <button
             onClick={() => reset()}
             style={{

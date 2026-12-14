@@ -1,9 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useMemo, useState } from 'react';
-import { comboKeyOf, standardLabel, type ComboGroup } from './matcher';
+import { comboKeyOf, normalizeSearch, standardLabel, type ComboGroup } from './matcher';
 import { STAGES, STATUSES, STATUS_TONE, type StandardRow } from './types';
 
+import { T } from '@/i18n/T';
 type SortKey = 'fiber_combo' | 'stage' | 'method' | 'standard_no' | 'status';
 
 const COLUMNS: { key: SortKey | 'year'; label: string; sortable: boolean }[] = [
@@ -17,14 +20,19 @@ const COLUMNS: { key: SortKey | 'year'; label: string; sortable: boolean }[] = [
 
 export default function AllEntries({
   rows,
-  groups
+  groups,
+  status,
+  onStatusChange
 }: {
   rows: StandardRow[];
   groups: ComboGroup[];
+  status: string;
+  onStatusChange: (value: string) => void;
 }) {
+  const t = useTranslations();
   const [query, setQuery] = useState('');
   const [stage, setStage] = useState('');
-  const [status, setStatus] = useState('');
+  const setStatus = onStatusChange;
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({
     key: 'fiber_combo',
     desc: false
@@ -39,15 +47,22 @@ export default function AllEntries({
   const nameOf = (row: StandardRow) => nameByKey.get(comboKeyOf(row)) ?? row.fiber_combo;
 
   const filtered = useMemo(() => {
-    const keyword = query.trim().toLowerCase();
+    const keyword = normalizeSearch(query);
     const list = rows.filter((row) => {
       if (stage && row.stage !== stage) return false;
       if (status && row.status !== status) return false;
       if (!keyword) return true;
-      return [nameOf(row), row.method, row.standard_no, row.standard_title ?? '', ...row.components]
-        .join(' ')
-        .toLowerCase()
-        .includes(keyword);
+      // 原始数据是中文，界面按当前语言展示；中英文都要能搜到。
+      return [
+        nameOf(row),
+        row.method,
+        row.standard_no,
+        row.standard_title ?? '',
+        ...row.components
+      ].some(
+        (value) =>
+          normalizeSearch(value).includes(keyword) || normalizeSearch(t(value)).includes(keyword)
+      );
     });
     const factor = sort.desc ? -1 : 1;
     return [...list].sort((a, b) => {
@@ -65,7 +80,7 @@ export default function AllEntries({
       <div className='flex flex-wrap items-center gap-2'>
         <input
           className='skin-input min-w-[200px] flex-1 px-3 py-1.5 text-sm outline-none'
-          placeholder='搜料子 / 方法 / 编号'
+          placeholder={t('搜料子 / 方法 / 编号')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -165,7 +180,9 @@ export default function AllEntries({
                       row.id === selectedId ? 'bg-primary/5' : 'hover:bg-muted/50'
                     }`}
                   >
-                    <td className='px-3 py-1.5 font-medium'>{nameOf(row)}</td>
+                    <td className='px-3 py-1.5 font-medium'>
+                      <T>{nameOf(row)}</T>
+                    </td>
                     <td className='text-muted-foreground px-3 py-1.5'>{row.stage}</td>
                     <td className='px-3 py-1.5'>{row.method}</td>
                     <td className='px-3 py-1.5 font-mono text-xs'>{row.standard_no}</td>
@@ -194,7 +211,9 @@ export default function AllEntries({
         </div>
 
         <div className='skin-card text-card-foreground h-fit p-4'>
-          <div className='mb-3 text-sm font-medium'>条目详情</div>
+          <div className='mb-3 text-sm font-medium'>
+            <T>条目详情</T>
+          </div>
           {selected ? (
             <dl className='flex flex-col gap-2 text-xs'>
               {[
@@ -216,7 +235,9 @@ export default function AllEntries({
               ))}
             </dl>
           ) : (
-            <p className='text-muted-foreground text-xs'>点一行看详情</p>
+            <p className='text-muted-foreground text-xs'>
+              <T>点一行看详情</T>
+            </p>
           )}
         </div>
       </div>

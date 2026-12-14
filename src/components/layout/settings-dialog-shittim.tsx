@@ -23,6 +23,8 @@ import { useSettingsDialog } from '@/lib/settings-dialog-store';
 import AiSettingsSection from '@/features/standards/ai-settings-section';
 import { StgCard, StgSectionTitle, StgYesNo } from './settings-shittim-parts';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 const THEME_ITEMS = THEMES.map((theme) => ({ value: theme.value, label: theme.name }));
 
 const REPO_URL = 'https://github.com/Kano-u/fiberboard';
@@ -36,6 +38,7 @@ const TABS: { value: SettingsTab; label: string }[] = [
 
 /** 基沃托斯风格设置弹窗内容，渲染在 .stg-dialog 面板内 */
 export function SettingsDialogShittim() {
+  const t = useTranslations();
   const section = useSettingsDialog((state) => state.section);
   const [tab, setTab] = useState<SettingsTab>(section === 'ai' ? 'ai' : 'general');
   const { activeTheme, setActiveTheme } = useThemeConfig();
@@ -68,10 +71,16 @@ export function SettingsDialogShittim() {
           height={256}
           className='stg-header-gears'
         />
-        <DialogTitle className='stg-title'>设置</DialogTitle>
-        <DialogClose render={<button type='button' className='stg-close' aria-label='关闭' />} />
+        <DialogTitle className='stg-title'>
+          <T>设置</T>
+        </DialogTitle>
+        <DialogClose
+          render={<button type='button' className='stg-close' aria-label={t('关闭')} />}
+        />
       </header>
-      <DialogDescription className='sr-only'>调整界面外观与 AI 问答</DialogDescription>
+      <DialogDescription className='sr-only'>
+        <T>调整界面外观与 AI 问答</T>
+      </DialogDescription>
 
       <div className='stg-body'>
         <nav className='stg-rail' aria-label='设置分类'>
@@ -92,27 +101,31 @@ export function SettingsDialogShittim() {
             data-active={tab === 'about'}
             onClick={() => setTab('about')}
           >
-            关于
+            <T>关于</T>
           </button>
         </nav>
 
         <div className='stg-content'>
           {tab === 'general' && (
             <>
-              <StgSectionTitle>界面外观</StgSectionTitle>
+              <StgSectionTitle>
+                <T>界面外观</T>
+              </StgSectionTitle>
               <StgCard
-                title='皮肤风格'
+                title={t('皮肤风格')}
                 description='选择纤检对照台的界面皮肤'
                 row
                 watermark={<IconPalette />}
               >
                 <Select items={THEME_ITEMS} value={activeTheme} onValueChange={handleThemeChange}>
-                  <SelectTrigger className='stg-select' aria-label='皮肤风格'>
-                    <SelectValue placeholder='选择皮肤' />
+                  <SelectTrigger className='stg-select' aria-label={t('皮肤风格')}>
+                    <SelectValue placeholder={t('选择皮肤')} />
                   </SelectTrigger>
                   <SelectContent className='stg-select-content' alignItemWithTrigger={false}>
                     <SelectGroup>
-                      <SelectLabel>皮肤风格</SelectLabel>
+                      <SelectLabel>
+                        <T>皮肤风格</T>
+                      </SelectLabel>
                       {THEME_ITEMS.map((theme) => (
                         <SelectItem key={theme.value} value={theme.value}>
                           {theme.label}
@@ -124,13 +137,13 @@ export function SettingsDialogShittim() {
               </StgCard>
 
               <StgCard
-                title='暗色模式'
+                title={t('暗色模式')}
                 description={
                   supportsDark ? '切换界面的深浅配色' : `${activeThemeName}皮肤不支持暗色模式`
                 }
               >
                 <StgYesNo
-                  label='暗色模式'
+                  label={t('暗色模式')}
                   value={supportsDark && isDark}
                   disabled={!supportsDark}
                   onChange={(checked) =>
@@ -143,15 +156,19 @@ export function SettingsDialogShittim() {
 
           {tab === 'ai' && (
             <>
-              <StgSectionTitle>AI 问答</StgSectionTitle>
+              <StgSectionTitle>
+                <T>AI 问答</T>
+              </StgSectionTitle>
               <AiSettingsSection variant='shittim' />
             </>
           )}
 
           {tab === 'about' && (
             <>
-              <StgSectionTitle>关于本软件</StgSectionTitle>
-              <StgCard title='纤检对照台' description='纤维成分与检测标准查询助手'>
+              <StgSectionTitle>
+                <T>关于本软件</T>
+              </StgSectionTitle>
+              <StgCard title={t('纤检对照台')} description={t('纤维成分与检测标准查询助手')}>
                 <div className='stg-about-row'>
                   <span className='skin-chip stg-version'>v{pkg.version}</span>
                   <a className='stg-link' href={REPO_URL} target='_blank' rel='noreferrer'>
@@ -162,8 +179,10 @@ export function SettingsDialogShittim() {
                 </div>
               </StgCard>
               <StgCard
-                title='数据说明'
-                description='收录的是研发演练数据，不是真实检测标准，仅用于课程演示与产品验证，请勿作为检测依据。'
+                title={t('数据说明')}
+                description={t(
+                  '收录的是研发演练数据，不是真实检测标准，仅用于课程演示与产品验证，请勿作为检测依据。'
+                )}
               />
             </>
           )}

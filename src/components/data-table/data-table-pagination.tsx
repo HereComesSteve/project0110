@@ -10,6 +10,7 @@ import type { DataTableFeatures } from '@/lib/data-table-features';
 import { getVisibleSelectedRows } from '@/lib/data-table-utils';
 import { Button } from '@/components/ui/button';
 import { useDirection } from '@/components/ui/direction';
+import { T } from '@/i18n/T';
 import {
   Select,
   SelectContent,
@@ -106,7 +107,7 @@ function DataTablePaginationContent<TData extends RowData>({
       <div className='flex items-center gap-2 sm:gap-6 lg:gap-8'>
         <div className='hidden items-center gap-2 sm:flex'>
           <p id={pageSizeLabelId} className='text-sm font-medium whitespace-nowrap'>
-            每页行数
+            <T>每页行数</T>
           </p>
           <Select
             value={`${pageSize}`}
@@ -140,7 +141,7 @@ function DataTablePaginationContent<TData extends RowData>({
         </div>
         <div className='flex items-center gap-1'>
           <Button
-            aria-label='跳到第一页'
+            aria-label={'跳到第一页'}
             variant='outline'
             size='icon'
             className='hidden size-8 lg:flex'
@@ -150,7 +151,7 @@ function DataTablePaginationContent<TData extends RowData>({
             <IconChevronsLeft className='rtl:rotate-180' />
           </Button>
           <Button
-            aria-label='跳到上一页'
+            aria-label={'跳到上一页'}
             variant='outline'
             size='icon'
             className='size-8'
@@ -160,7 +161,7 @@ function DataTablePaginationContent<TData extends RowData>({
             <IconChevronLeft className='rtl:rotate-180' />
           </Button>
           <Button
-            aria-label='跳到下一页'
+            aria-label={'跳到下一页'}
             variant='outline'
             size='icon'
             className='size-8'
@@ -170,7 +171,7 @@ function DataTablePaginationContent<TData extends RowData>({
             <IconChevronRight className='rtl:rotate-180' />
           </Button>
           <Button
-            aria-label='跳到最后一页'
+            aria-label={'跳到最后一页'}
             variant='outline'
             size='icon'
             className='hidden size-8 lg:flex'

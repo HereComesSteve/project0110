@@ -36,6 +36,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icons } from '@/components/icons';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 // Nav styling lives here so ui/sidebar.tsx stays identical to upstream.
 // Active = soft pill + medium weight + primary-coloured icon. Hover is the same pill at 30%,
 // so a hovered item never reads as a second active one (theme pills are tuned for this).
@@ -51,6 +53,7 @@ const subItemClass =
 const railPadding = 'group-data-[collapsible=icon]:px-1';
 
 export default function AppSidebar() {
+  const t = useTranslations();
   const pathname = usePathname();
   const developerGroups = useFilteredNavGroups(navGroups);
   const { hidden } = useNavVisibility();
@@ -76,7 +79,7 @@ export default function AppSidebar() {
               // The rail hides labels by pulling them up over the previous group's last item
               // (-mt-8 + opacity-0); without pointer-events-none they swallow its clicks
               <SidebarGroupLabel className='group-data-[collapsible=icon]:pointer-events-none'>
-                {group.label}
+                {t(group.label)}
               </SidebarGroupLabel>
             )}
             <SidebarMenu className='gap-0.5'>
@@ -113,6 +116,7 @@ function getActiveUrl(pathname: string, groups: NavGroup[]) {
 }
 
 function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string }) {
+  const t = useTranslations();
   const { state, isMobile, setOpenMobile } = useSidebar();
   const Icon = item.icon ? Icons[item.icon] : Icons.logo;
   const children = item.items ?? [];
@@ -126,17 +130,17 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
           render={
             <Link
               href={item.url}
-              aria-label={item.title}
+              aria-label={t(item.title)}
               aria-current={active ? 'page' : undefined}
             />
           }
-          tooltip={item.title}
+          tooltip={t(item.title)}
           isActive={active}
           className={itemClass}
           onClick={closeMobile}
         >
           <Icon />
-          <span>{item.title}</span>
+          <span>{t(item.title)}</span>
         </SidebarMenuButton>
       </SidebarMenuItem>
     );
@@ -152,7 +156,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
           <DropdownMenuTrigger
             render={
               <SidebarMenuButton
-                tooltip={item.title}
+                tooltip={t(item.title)}
                 isActive={hasActiveChild}
                 className={cn(
                   itemClass,
@@ -162,7 +166,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
             }
           >
             <Icon />
-            <span>{item.title}</span>
+            <span>{t(item.title)}</span>
           </DropdownMenuTrigger>
           {/* sideOffset 16 clears the rail's own padding so the menu doesn't touch the panel */}
           <DropdownMenuContent
@@ -174,7 +178,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
             <DropdownMenuGroup className='border-b px-2.5 py-2'>
               <DropdownMenuLabel className='text-foreground flex items-center gap-2 p-0 text-sm'>
                 <Icon className='text-muted-foreground size-4' />
-                {item.title}
+                {t(item.title)}
                 <span className='text-muted-foreground ml-auto text-xs font-normal tabular-nums'>
                   {children.length}
                 </span>
@@ -190,7 +194,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
                     render={
                       <Link
                         href={child.url}
-                        aria-label={child.title}
+                        aria-label={t(child.title)}
                         aria-current={active ? 'page' : undefined}
                       />
                     }
@@ -200,7 +204,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
                     )}
                   >
                     {ChildIcon && <ChildIcon />}
-                    {child.title}
+                    {t(child.title)}
                   </DropdownMenuItem>
                 );
               })}
@@ -218,14 +222,14 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
       <CollapsibleTrigger
         render={
           <SidebarMenuButton
-            tooltip={item.title}
+            tooltip={t(item.title)}
             isActive={item.url === activeUrl}
             className={cn('group/collapsible', itemClass, branchActive && branchActiveClass)}
           />
         }
       >
         {item.icon && <Icon />}
-        <span>{item.title}</span>
+        <span>{t(item.title)}</span>
         <Icons.chevronRight className='ml-auto transition-transform duration-200 group-data-panel-open/collapsible:rotate-90' />
       </CollapsibleTrigger>
       <CollapsibleContent>
@@ -238,7 +242,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
                   render={
                     <Link
                       href={child.url}
-                      aria-label={child.title}
+                      aria-label={t(child.title)}
                       aria-current={active ? 'page' : undefined}
                     />
                   }
@@ -246,7 +250,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
                   className={subItemClass}
                   onClick={closeMobile}
                 >
-                  <span>{child.title}</span>
+                  <span>{t(child.title)}</span>
                 </SidebarMenuSubButton>
               </SidebarMenuSubItem>
             );
@@ -258,6 +262,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
 }
 
 function NavUser() {
+  const t = useTranslations();
   const router = useRouter();
   const user = useAuth();
   const { isMobile, state } = useSidebar();
@@ -285,9 +290,9 @@ function NavUser() {
           >
             <Icons.account />
             <div className='grid flex-1 text-left text-sm leading-tight'>
-              <span className='truncate font-medium'>{user?.displayName ?? '未登录'}</span>
+              <span className='truncate font-medium'>{user?.displayName ?? t('未登录')}</span>
               <span className='text-sidebar-foreground/80 truncate text-xs'>
-                {user ? ROLE_LABELS[user.role] : '请重新登录'}
+                {user ? t(ROLE_LABELS[user.role]) : t('请重新登录')}
               </span>
             </div>
             <Icons.chevronsUpDown className='text-muted-foreground ml-auto size-4' />
@@ -304,23 +309,23 @@ function NavUser() {
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel>
-                {user ? `${user.username} · ${ROLE_LABELS[user.role]}` : '账户'}
+                {user ? `${user.username} · ${t(ROLE_LABELS[user.role])}` : t('账户')}
               </DropdownMenuLabel>
               <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
                 <Icons.notification />
-                通知中心
+                <T>通知中心</T>
               </DropdownMenuItem>
               {user && hasPermission(user.role, 'manageUsers') && (
                 <DropdownMenuItem onClick={() => router.push('/dashboard/accounts')}>
                   <Icons.userPen />
-                  用户与权限
+                  <T>用户与权限</T>
                 </DropdownMenuItem>
               )}
             </DropdownMenuGroup>
             <DropdownMenuGroup>
               <DropdownMenuItem onClick={logout}>
                 <Icons.logout />
-                退出登录
+                <T>退出登录</T>
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>

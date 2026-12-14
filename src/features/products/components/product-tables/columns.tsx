@@ -8,6 +8,7 @@ import { Icons } from '@/components/icons';
 import Image from 'next/image';
 import { CellAction } from './cell-action';
 import { CATEGORY_OPTIONS } from './options';
+import { T } from '@/i18n/T';
 
 export const columns: ColumnDef<DataTableFeatures, Product>[] = [
   {
@@ -30,7 +31,7 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
   {
     id: 'name',
     accessorKey: 'name',
-    header: ({ column }) => <DataTableColumnHeader column={column} label='商品名称' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label={'商品名称'} />,
     cell: ({ cell }) => <div>{cell.getValue<Product['name']>()}</div>,
     meta: {
       label: '商品名称',
@@ -44,7 +45,7 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
     id: 'category',
     accessorKey: 'category',
     enableSorting: false,
-    header: ({ column }) => <DataTableColumnHeader column={column} label='分类' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label={'分类'} />,
     cell: ({ cell }) => {
       const status = cell.getValue<Product['category']>();
       const Icon = status === 'active' ? Icons.circleCheck : Icons.xCircle;
@@ -72,7 +73,8 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
   },
   {
     accessorKey: 'description',
-    header: '描述'
+    header: '描述',
+    cell: ({ cell }) => <T>{cell.getValue<Product['description']>()}</T>
   },
 
   {

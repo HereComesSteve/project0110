@@ -21,6 +21,8 @@ import { toast } from 'sonner';
 import { userSchema, type UserFormValues } from '../schemas/user';
 import { ROLE_OPTIONS } from './users-table/options';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 const STATUS_OPTIONS = [
   { value: '启用', label: '启用' },
   { value: '停用', label: '停用' },
@@ -34,6 +36,7 @@ interface UserFormSheetProps {
 }
 
 export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) {
+  const t = useTranslations();
   const isEdit = !!user;
   const queryClient = useQueryClient();
 
@@ -65,7 +68,7 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
       email: user?.email ?? '',
       phone: user?.phone ?? '',
       role: user?.role ?? '',
-      status: user?.status ?? '启用'
+      status: user?.status ?? t('启用')
     } as UserFormValues,
     validators: {
       onSubmit: userSchema
@@ -85,7 +88,7 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className='flex flex-col'>
         <SheetHeader>
-          <SheetTitle>{isEdit ? '编辑用户' : '新增用户'}</SheetTitle>
+          <SheetTitle>{isEdit ? '编辑用户' : t('新增用户')}</SheetTitle>
           <SheetDescription>
             {isEdit ? '在下方修改用户信息。' : '填写下面的信息以创建新用户。'}
           </SheetDescription>
@@ -116,7 +119,7 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                 name='email'
                 children={(field) => (
                   <field.TextField
-                    label='邮箱'
+                    label={t('邮箱')}
                     required
                     type='email'
                     placeholder='zhangsan@example.com'
@@ -127,7 +130,12 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
               <form.AppField
                 name='phone'
                 children={(field) => (
-                  <field.TextField label='手机号' required type='tel' placeholder='138 0000 0000' />
+                  <field.TextField
+                    label={t('手机号')}
+                    required
+                    type='tel'
+                    placeholder='138 0000 0000'
+                  />
                 )}
               />
 
@@ -135,10 +143,10 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                 name='role'
                 children={(field) => (
                   <field.SelectField
-                    label='角色'
+                    label={t('角色')}
                     required
                     options={ROLE_OPTIONS}
-                    placeholder='请选择角色'
+                    placeholder={t('请选择角色')}
                   />
                 )}
               />
@@ -147,10 +155,10 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                 name='status'
                 children={(field) => (
                   <field.SelectField
-                    label='状态'
+                    label={t('状态')}
                     required
                     options={STATUS_OPTIONS}
-                    placeholder='请选择状态'
+                    placeholder={t('请选择状态')}
                   />
                 )}
               />
@@ -160,10 +168,10 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
 
         <SheetFooter>
           <Button type='button' variant='outline' onClick={() => onOpenChange(false)}>
-            取消
+            <T>取消</T>
           </Button>
           <LoadingButton loading={isPending} type='submit' form='user-form-sheet'>
-            {isEdit ? '保存修改' : '创建用户'}
+            {isEdit ? t('保存修改') : t('创建用户')}
           </LoadingButton>
         </SheetFooter>
       </SheetContent>
@@ -177,7 +185,7 @@ export function UserFormSheetTrigger() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>
-        <Icons.add className='mr-2 h-4 w-4' /> 新增用户
+        <Icons.add className='mr-2 h-4 w-4' /> <T>新增用户</T>
       </Button>
       <UserFormSheet open={open} onOpenChange={setOpen} />
     </>

@@ -24,6 +24,7 @@ import {
 import { DataTablePagination } from '@/components/data-table/data-table-pagination';
 import { useDirection } from '@/components/ui/direction';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { T } from '@/i18n/T';
 import {
   Table,
   TableBody,
@@ -187,7 +188,7 @@ function DataTableBody<TData extends RowData>({ table }: DataTableBodyProps<TDat
                 colSpan={table.getVisibleLeafColumns().length || 1}
                 className='h-24 text-center'
               >
-                暂无数据
+                <T>暂无数据</T>
               </TableCell>
             </TableRow>
           </TableBody>

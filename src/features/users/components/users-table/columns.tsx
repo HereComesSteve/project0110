@@ -1,4 +1,6 @@
 'use client';
+
+import { T } from '@/i18n/T';
 import { Badge } from '@/components/ui/badge';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import type { User } from '../../api/types';
@@ -12,12 +14,12 @@ export const columns: ColumnDef<DataTableFeatures, User>[] = [
   {
     id: 'name',
     accessorFn: (row) => `${row.last_name}${row.first_name}`,
-    header: ({ column }) => <DataTableColumnHeader column={column} label='姓名' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label={'姓名'} />,
     cell: ({ row }) => (
       <div className='flex flex-col'>
         <span className='font-medium'>
-          {row.original.last_name}
-          {row.original.first_name}
+          <T>{row.original.last_name}</T>
+          <T>{row.original.first_name}</T>
         </span>
         <span className='text-muted-foreground text-xs'>{row.original.email}</span>
       </div>
@@ -38,7 +40,7 @@ export const columns: ColumnDef<DataTableFeatures, User>[] = [
     id: 'role',
     accessorKey: 'role',
     enableSorting: false,
-    header: ({ column }) => <DataTableColumnHeader column={column} label='角色' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label={'角色'} />,
     cell: ({ cell }) => {
       return (
         <Badge variant='outline' className='capitalize'>

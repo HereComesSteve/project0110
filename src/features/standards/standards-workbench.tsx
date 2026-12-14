@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { groupCombos } from './matcher';
@@ -13,9 +15,12 @@ export default function StandardsWorkbench({
   initial
 }: {
   rows: StandardRow[];
-  initial: { view: View; combo: string };
+  initial: { view: View; combo: string; fiber: string; status: string };
 }) {
+  const t = useTranslations();
   const [view, setView] = useState<View>(initial.view);
+  const [status, setStatus] = useState(initial.status);
+  const [fiberParam] = useState(initial.fiber);
   const [activeKey, setActiveKey] = useState<string | null>(() => {
     if (!initial.combo) return null;
     return groupCombos(rows).find((group) => group.name === initial.combo)?.key ?? null;
@@ -30,13 +35,17 @@ export default function StandardsWorkbench({
     if (view !== 'fiber') params.set('view', view);
     const name = groups.find((group) => group.key === activeKey)?.name;
     if (name) params.set('combo', name);
+    // 状态筛选由「全部条目」视图持有，切视图/料子时保留来自下钻链接的 status，
+    // 避免数据质量看板跳入时筛选条件被同步逻辑冲掉。
+    if (status) params.set('status', status);
+    if (fiberParam) params.set('fiber', fiberParam);
     const query = params.toString();
     window.history.replaceState(
       null,
       '',
       query ? `${window.location.pathname}?${query}` : window.location.pathname
     );
-  }, [view, activeKey, groups]);
+  }, [view, activeKey, groups, status, fiberParam]);
 
   return (
     <div className='flex flex-col gap-4'>
@@ -54,24 +63,37 @@ export default function StandardsWorkbench({
                   : 'skin-tab hover:brightness-105'
               )}
             >
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
         </div>
 
         <div className='text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs'>
-          <span>{rows.length} 条</span>
+          <span>
+            {rows.length} {t('条')}
+          </span>
           <span className='bg-border h-3 w-px' />
-          <span>{groups.length} 种料子</span>
+          <span>
+            {groups.length} {t('种料子')}
+          </span>
           <span className='bg-border h-3 w-px' />
-          <span>{methodCount} 种方法</span>
+          <span>
+            {methodCount} {t('种方法')}
+          </span>
           <span className='bg-border h-3 w-px' />
-          <span>{standardCount} 个编号</span>
+          <span>
+            {standardCount} {t('个编号')}
+          </span>
         </div>
       </div>
 
       {view === 'fiber' && (
-        <ByFiber groups={groups} activeKey={activeKey} onSelect={setActiveKey} />
+        <ByFiber
+          groups={groups}
+          activeKey={activeKey}
+          initialFiber={fiberParam}
+          onSelect={setActiveKey}
+        />
       )}
       {view === 'standard' && (
         <ByStandard
@@ -83,7 +105,9 @@ export default function StandardsWorkbench({
           }}
         />
       )}
-      {view === 'all' && <AllEntries rows={rows} groups={groups} />}
+      {view === 'all' && (
+        <AllEntries rows={rows} groups={groups} status={status} onStatusChange={setStatus} />
+      )}
     </div>
   );
 }

@@ -11,7 +11,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Kbd } from '@/components/ui/kbd';
 import { startThemeTransition } from '@/lib/theme-transition';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 export function ThemeModeToggle() {
+  const t = useTranslations();
   const { setTheme, resolvedTheme } = useTheme();
   const { activeTheme } = useThemeConfig();
   const supportsDark = themeSupportsDark(activeTheme);
@@ -61,15 +64,17 @@ export function ThemeModeToggle() {
         }
       >
         <Icons.brightness />
-        <span className='sr-only'>切换深色模式</span>
+        <span className='sr-only'>
+          <T>切换深色模式</T>
+        </span>
       </TooltipTrigger>
       <TooltipContent>
         {supportsDark ? (
           <>
-            切换主题 <Kbd>⌘⇧D</Kbd> <Kbd>D D</Kbd>
+            <T>切换主题</T> <Kbd>⌘⇧D</Kbd> <Kbd>D D</Kbd>
           </>
         ) : (
-          '当前皮肤不支持暗色模式'
+          t('当前皮肤不支持暗色模式')
         )}
       </TooltipContent>
     </Tooltip>

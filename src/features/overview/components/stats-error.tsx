@@ -3,6 +3,7 @@
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Icons } from '@/components/icons';
 
+import { T } from '@/i18n/T';
 interface StatsErrorAlertProps {
   message: string;
   action: React.ReactNode;
@@ -15,7 +16,9 @@ export function StatsErrorAlert({ message, action }: StatsErrorAlertProps) {
   return (
     <Alert variant='destructive'>
       <Icons.alertCircle className='h-4 w-4' />
-      <AlertTitle>出错了</AlertTitle>
+      <AlertTitle>
+        <T>出错了</T>
+      </AlertTitle>
       <AlertDescription className='flex flex-col items-start gap-3'>
         <span>{message}</span>
         {action}

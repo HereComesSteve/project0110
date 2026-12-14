@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 
+import { T } from '@/i18n/T';
 export default function NotFound() {
   const router = useRouter();
 
@@ -12,14 +13,18 @@ export default function NotFound() {
       <span className='from-foreground bg-linear-to-b to-transparent bg-clip-text text-[10rem] leading-none font-extrabold text-transparent'>
         404
       </span>
-      <h2 className='my-2 text-2xl font-bold'>页面走丢了</h2>
-      <p>抱歉，你要找的页面不存在，或者已经被移动了。</p>
+      <h2 className='my-2 text-2xl font-bold'>
+        <T>页面走丢了</T>
+      </h2>
+      <p>
+        <T>抱歉，你要找的页面不存在，或者已经被移动了。</T>
+      </p>
       <div className='mt-8 flex justify-center gap-2'>
         <Button onClick={() => router.back()} variant='default' size='lg'>
-          返回上一页
+          <T>返回上一页</T>
         </Button>
         <Button onClick={() => router.push('/dashboard')} variant='ghost' size='lg'>
-          回到首页
+          <T>回到首页</T>
         </Button>
       </div>
     </div>

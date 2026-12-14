@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { IconChevronDown, IconChevronUp, IconSelector, IconEyeClosed } from '@tabler/icons-react';
 
+import { T } from '@/i18n/T';
 interface DataTableColumnHeaderProps<TData extends RowData, TValue> extends React.ComponentProps<
   typeof DropdownMenuTrigger
 > {
@@ -115,7 +116,7 @@ function DataTableColumnHeaderMenu<TData extends RowData, TValue>({
               onClick={() => onSortDirectionChange('asc')}
             >
               <IconChevronUp />
-              升序
+              <T>升序</T>
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               className='[&_svg]:text-muted-foreground'
@@ -123,7 +124,7 @@ function DataTableColumnHeaderMenu<TData extends RowData, TValue>({
               onClick={() => onSortDirectionChange('desc')}
             >
               <IconChevronDown />
-              降序
+              <T>降序</T>
             </DropdownMenuCheckboxItem>
           </>
         )}
@@ -134,7 +135,7 @@ function DataTableColumnHeaderMenu<TData extends RowData, TValue>({
             onClick={() => column.toggleVisibility(false)}
           >
             <IconEyeClosed />
-            隐藏
+            <T>隐藏</T>
           </DropdownMenuCheckboxItem>
         )}
       </DropdownMenuContent>

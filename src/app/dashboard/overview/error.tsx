@@ -6,7 +6,10 @@ import { StatsErrorAlert } from '@/features/overview/components/stats-error';
 import { useRouter } from 'next/navigation';
 import { useEffect, useTransition } from 'react';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 export default function OverviewError({ error, reset }: { error: Error; reset: () => void }) {
+  const t = useTranslations();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -31,14 +34,14 @@ export default function OverviewError({ error, reset }: { error: Error; reset: (
             {isPending ? (
               <>
                 <Icons.spinner className='mr-2 h-4 w-4 animate-spin' aria-hidden='true' />
-                正在重试…
+                <T>正在重试…</T>
               </>
             ) : (
-              '重试'
+              t('重试')
             )}
           </Button>
           <span role='status' aria-live='polite' className='sr-only'>
-            {isPending ? '正在重试' : ''}
+            {isPending ? t('正在重试') : ''}
           </span>
         </>
       }

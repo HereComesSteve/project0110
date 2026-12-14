@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { IconX } from '@tabler/icons-react';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 interface DataTableToolbarProps<TData extends RowData> extends React.ComponentProps<'div'> {
   table: ReactTable<DataTableFeatures, TData, unknown>;
 }
@@ -48,13 +50,13 @@ export function DataTableToolbar<TData extends RowData>({
           {(isFiltered) =>
             isFiltered && (
               <Button
-                aria-label='重置筛选条件'
+                aria-label={'重置筛选条件'}
                 variant='outline'
                 className='border-dashed'
                 onClick={onReset}
               >
                 <IconX />
-                重置
+                <T>重置</T>
               </Button>
             )
           }

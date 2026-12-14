@@ -1,6 +1,7 @@
 'use client';
 
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { FieldError } from './field-error';
 import {
   InputOTP,
   InputOTPGroup,

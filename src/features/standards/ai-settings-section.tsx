@@ -19,6 +19,8 @@ import { useAiConfigStore } from './ai-config-store';
 import { AI_PROVIDERS, type AiConfig, type AiProviderId } from './ai-providers';
 import { useVoiceConfigStore, type VoiceConfig } from './voice-config-store';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 const PROVIDER_ITEMS = Object.entries(AI_PROVIDERS).map(([value, provider]) => ({
   value,
   label: provider.label
@@ -35,6 +37,7 @@ export default function AiSettingsSection({
 }: {
   variant?: AiSettingsVariant;
 }) {
+  const t = useTranslations();
   const config = useAiConfigStore((state) => state.config);
   const hydrate = useAiConfigStore((state) => state.hydrate);
 
@@ -60,6 +63,7 @@ function AiSettingsForm({
   initial: AiConfig | null;
   variant: AiSettingsVariant;
 }) {
+  const t = useTranslations();
   const ready = useAiConfigStore((state) => state.ready);
   const save = useAiConfigStore((state) => state.save);
   const clear = useAiConfigStore((state) => state.clear);
@@ -102,7 +106,9 @@ function AiSettingsForm({
         alignItemWithTrigger={false}
       >
         <SelectGroup>
-          <SelectLabel>模型服务商</SelectLabel>
+          <SelectLabel>
+            <T>模型服务商</T>
+          </SelectLabel>
           {PROVIDER_ITEMS.map((item) => (
             <SelectItem key={item.value} value={item.value}>
               {item.label}
@@ -139,22 +145,22 @@ function AiSettingsForm({
   if (isShittim) {
     return (
       <div>
-        <StgCard title='模型服务商' description='选择用于纤维检测问答的大模型服务商' row>
+        <StgCard title={t('模型服务商')} description='选择用于纤维检测问答的大模型服务商' row>
           {providerSelect}
         </StgCard>
-        <StgCard title='模型名称' description='已填默认值，可改成该服务商的其他模型'>
+        <StgCard title={t('模型名称')} description={t('已填默认值，可改成该服务商的其他模型')}>
           {modelInput}
         </StgCard>
         <StgCard
           title='API Key'
-          description='只存在当前标签页的 sessionStorage，关闭标签页即失效。'
+          description={t('只存在当前标签页的 sessionStorage，关闭标签页即失效。')}
         >
           <div className='stg-ai-key-row'>
             {keyInput}
             <div className='stg-ai-key-actions'>
               {initial && (
                 <button type='button' className='skin-btn-secondary' onClick={clear}>
-                  清除
+                  <T>清除</T>
                 </button>
               )}
               <button
@@ -163,7 +169,7 @@ function AiSettingsForm({
                 onClick={handleSave}
                 disabled={disabled}
               >
-                保存
+                <T>保存</T>
               </button>
             </div>
           </div>
@@ -176,28 +182,36 @@ function AiSettingsForm({
   return (
     <div className='flex flex-col gap-4'>
       <div className='flex flex-col gap-1'>
-        <span className='text-sm font-medium'>AI 问答</span>
+        <span className='text-sm font-medium'>
+          <T>AI 问答</T>
+        </span>
         <span className='text-muted-foreground text-xs'>
           用你自己的密钥调用模型；没配密钥时使用服务器默认密钥（如已配置）。
         </span>
       </div>
 
       <div className='flex flex-col gap-2'>
-        <Label htmlFor='ai-provider'>模型服务商</Label>
+        <Label htmlFor='ai-provider'>
+          <T>模型服务商</T>
+        </Label>
         {providerSelect}
       </div>
 
       <div className='flex flex-col gap-2'>
-        <Label htmlFor='ai-model'>模型名称</Label>
+        <Label htmlFor='ai-model'>
+          <T>模型名称</T>
+        </Label>
         {modelInput}
-        <span className='text-muted-foreground text-xs'>已填默认值，可改成该服务商的其他模型</span>
+        <span className='text-muted-foreground text-xs'>
+          <T>已填默认值，可改成该服务商的其他模型</T>
+        </span>
       </div>
 
       <div className='flex flex-col gap-2'>
         <Label htmlFor='ai-key'>API Key</Label>
         {keyInput}
         <span className='text-muted-foreground text-xs'>
-          只存在当前标签页的 sessionStorage，关闭标签页即失效。
+          <T>只存在当前标签页的 sessionStorage，关闭标签页即失效。</T>
         </span>
       </div>
 
@@ -210,7 +224,7 @@ function AiSettingsForm({
             </Button>
           )}
           <Button size='sm' onClick={handleSave} disabled={disabled}>
-            保存
+            <T>保存</T>
           </Button>
         </div>
       </div>

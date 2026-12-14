@@ -13,6 +13,8 @@ import { toast } from 'sonner';
 import { productMutations, productQueries } from '../api/queries';
 import type { Product } from '../api/types';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 export default function ProductForm({
   initialData,
   pageTitle
@@ -20,6 +22,7 @@ export default function ProductForm({
   initialData: Product | null;
   pageTitle: string;
 }) {
+  const t = useTranslations();
   const router = useRouter();
   const queryClient = useQueryClient();
   const isEdit = !!initialData;
@@ -54,7 +57,7 @@ export default function ProductForm({
       name: initialData?.name ?? '',
       category: initialData?.category ?? '',
       price: initialData?.price,
-      description: initialData?.description ?? ''
+      description: initialData ? t(initialData.description) : ''
     } as ProductFormValues,
     validators: {
       onSubmit: productSchema
@@ -107,7 +110,11 @@ export default function ProductForm({
               <form.AppField
                 name='name'
                 children={(field) => (
-                  <field.TextField label='商品名称' required placeholder='请输入商品名称' />
+                  <field.TextField
+                    label={t('商品名称')}
+                    required
+                    placeholder={t('请输入商品名称')}
+                  />
                 )}
               />
 
@@ -115,10 +122,10 @@ export default function ProductForm({
                 name='category'
                 children={(field) => (
                   <field.SelectField
-                    label='分类'
+                    label={t('分类')}
                     required
                     options={categoryOptions}
-                    placeholder='请选择分类'
+                    placeholder={t('请选择分类')}
                   />
                 )}
               />
@@ -127,7 +134,7 @@ export default function ProductForm({
                 name='price'
                 children={(field) => (
                   <field.TextField
-                    label='价格'
+                    label={t('价格')}
                     required
                     type='number'
                     min={0}
@@ -142,9 +149,9 @@ export default function ProductForm({
               name='description'
               children={(field) => (
                 <field.TextareaField
-                  label='商品描述'
+                  label={t('商品描述')}
                   required
-                  placeholder='请输入商品描述'
+                  placeholder={t('请输入商品描述')}
                   maxLength={500}
                   rows={4}
                 />
@@ -154,10 +161,10 @@ export default function ProductForm({
 
           <div className='flex justify-end gap-2'>
             <Button type='button' variant='outline' onClick={() => router.back()}>
-              取消
+              <T>取消</T>
             </Button>
             <LoadingButton loading={isPending} type='submit'>
-              {isEdit ? '保存修改' : '新增商品'}
+              {isEdit ? t('保存修改') : t('新增商品')}
             </LoadingButton>
           </div>
         </form>

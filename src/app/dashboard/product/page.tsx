@@ -8,9 +8,21 @@ import Link from 'next/link';
 import { SearchParams } from 'nuqs/server';
 import { productInfoContent } from '@/config/infoconfig';
 
-export const metadata = {
-  title: '商品管理'
-};
+import { T } from '@/i18n/T';
+import { cookies } from 'next/headers';
+import type { Metadata } from 'next';
+import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
+import messagesZh from '@/i18n/messages/zh.json';
+import messagesEn from '@/i18n/messages/en.json';
+import messagesJa from '@/i18n/messages/ja.json';
+const I18N_MESSAGES = { zh: messagesZh, en: messagesEn, ja: messagesJa };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const raw = (await cookies()).get('NEXT_LOCALE')?.value;
+  const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const key = '商品管理';
+  return { title: I18N_MESSAGES[locale][key] ?? key };
+}
 
 type pageProps = {
   searchParams: Promise<SearchParams>;
@@ -27,7 +39,7 @@ export default async function Page(props: pageProps) {
       infoContent={productInfoContent}
       pageHeaderAction={
         <Link href='/dashboard/product/new' className={cn(buttonVariants(), 'text-xs md:text-sm')}>
-          <Icons.add className='mr-2 h-4 w-4' /> 新增商品
+          <Icons.add className='mr-2 h-4 w-4' /> <T>新增商品</T>
         </Link>
       }
     >

@@ -4,12 +4,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import {
   Field,
   FieldDescription,
-  FieldError,
   FieldGroup,
   FieldLabel,
   FieldLegend,
   FieldSet
 } from '@/components/ui/field';
+import { FieldError } from './field-error';
 import { cn } from '@/lib/utils';
 import { useFieldContext, useFieldInvalid, type BaseFieldProps } from '@/lib/form-context';
 

@@ -1,9 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useMemo, useState } from 'react';
 import { countByStandard, lookupStandard, standardLabel, type ComboGroup } from './matcher';
 import { STATUS_TONE, type StandardRow } from './types';
 
+import { T } from '@/i18n/T';
 export default function ByStandard({
   rows,
   groups,
@@ -13,6 +16,7 @@ export default function ByStandard({
   groups: ComboGroup[];
   onPickCombo: (key: string) => void;
 }) {
+  const t = useTranslations();
   const [query, setQuery] = useState('');
   const common = useMemo(() => countByStandard(rows), [rows]);
   const result = lookupStandard(query, rows, groups);
@@ -23,7 +27,7 @@ export default function ByStandard({
         <div className='flex flex-col gap-2 sm:flex-row'>
           <input
             className='skin-input flex-1 px-3 py-2 font-mono text-sm outline-none'
-            placeholder='输入标准编号，如 GB/T 9201'
+            placeholder={t('输入标准编号，如 GB/T 9201')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -33,12 +37,14 @@ export default function ByStandard({
               onClick={() => setQuery('')}
               className='skin-btn-secondary text-sm'
             >
-              清空
+              <T>清空</T>
             </button>
           )}
         </div>
         <div className='flex flex-wrap items-center gap-1.5'>
-          <span className='text-muted-foreground text-[11px]'>收录的编号</span>
+          <span className='text-muted-foreground text-[11px]'>
+            <T>收录的编号</T>
+          </span>
           {common.slice(0, 12).map((item) => (
             <button
               key={item.no}
@@ -57,11 +63,13 @@ export default function ByStandard({
 
       {!result ? (
         <div className='skin-card text-muted-foreground flex min-h-[240px] items-center justify-center text-sm'>
-          输入一个编号，看它管哪些料子、用的是哪种方法
+          <T>输入一个编号，看它管哪些料子、用的是哪种方法</T>
         </div>
       ) : result.hits.length === 0 ? (
         <div className='skin-card flex min-h-[240px] flex-col items-center justify-center gap-2 text-sm'>
-          <span className='font-medium'>没有这个编号</span>
+          <span className='font-medium'>
+            <T>没有这个编号</T>
+          </span>
           <span className='text-muted-foreground text-xs'>
             对照表里收录的编号共 {common.length} 个，点上面任意一个试试
           </span>
@@ -73,7 +81,7 @@ export default function ByStandard({
               <span className='font-mono text-sm font-medium'>{result.hits[0].standard_no}</span>
               <span className='text-sm'>{result.methods.join(' / ')}</span>
               <span className='text-muted-foreground text-xs'>
-                覆盖 {result.groups.length} 种料子 · {result.hits.length} 条
+                {t('覆盖')} {result.groups.length} {t('种料子')} · {result.hits.length} {t('条')}
               </span>
             </div>
             <div className='flex flex-wrap gap-1.5'>
@@ -84,7 +92,7 @@ export default function ByStandard({
                   onClick={() => onPickCombo(group.key)}
                   className='skin-chip hover:brightness-105'
                 >
-                  {group.name}
+                  <T>{group.name}</T>
                 </button>
               ))}
             </div>
@@ -94,11 +102,21 @@ export default function ByStandard({
             <table className='w-full text-left text-sm'>
               <thead className='bg-muted/60 text-muted-foreground text-xs'>
                 <tr>
-                  <th className='px-3 py-2 font-medium'>料子</th>
-                  <th className='px-3 py-2 font-medium'>环节</th>
-                  <th className='px-3 py-2 font-medium'>方法</th>
-                  <th className='px-3 py-2 font-medium'>编号</th>
-                  <th className='px-3 py-2 font-medium'>状态</th>
+                  <th className='px-3 py-2 font-medium'>
+                    <T>料子</T>
+                  </th>
+                  <th className='px-3 py-2 font-medium'>
+                    <T>环节</T>
+                  </th>
+                  <th className='px-3 py-2 font-medium'>
+                    <T>方法</T>
+                  </th>
+                  <th className='px-3 py-2 font-medium'>
+                    <T>编号</T>
+                  </th>
+                  <th className='px-3 py-2 font-medium'>
+                    <T>状态</T>
+                  </th>
                 </tr>
               </thead>
               <tbody>

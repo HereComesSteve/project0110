@@ -6,24 +6,27 @@ import { notFound } from 'next/navigation';
 import ProductForm from './product-form';
 import { productQueries } from '../api/queries';
 
+import { useTranslations } from 'next-intl';
 type TProductViewPageProps = {
   productId: string;
 };
 
 export default function ProductViewPage({ productId }: TProductViewPageProps) {
+  const t = useTranslations();
   if (productId === 'new') {
-    return <ProductForm initialData={null} pageTitle='新增商品' />;
+    return <ProductForm initialData={null} pageTitle={t('新增商品')} />;
   }
 
   return <EditProductView productId={Number(productId)} />;
 }
 
 function EditProductView({ productId }: { productId: number }) {
+  const t = useTranslations();
   const { data } = useSuspenseQuery(productQueries.detail(productId));
 
   if (!data?.success || !data?.product) {
     notFound();
   }
 
-  return <ProductForm initialData={data.product as Product} pageTitle='编辑商品' />;
+  return <ProductForm initialData={data.product as Product} pageTitle={t('编辑商品')} />;
 }

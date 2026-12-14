@@ -4,6 +4,7 @@ import type { FC } from 'react';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 export type NotificationStatus = 'unread' | 'read' | 'archived';
 export type ActionType = 'redirect' | 'api_call' | 'workflow' | 'modal';
@@ -77,6 +78,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
   loadingActionId,
   className
 }) => {
+  const t = useTranslations();
   const isUnread = status === 'unread';
 
   return (
@@ -162,7 +164,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
                 variant='ghost'
                 size='icon-xs'
                 onClick={() => onMarkAsRead(id)}
-                aria-label='标为已读'
+                aria-label={t.has('标为已读') ? t('标为已读') : '标为已读'}
                 className='text-muted-foreground'
               >
                 <Icons.check />

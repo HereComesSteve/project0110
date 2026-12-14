@@ -19,6 +19,7 @@ import { Bubble, BubbleContent } from '@/components/ui/bubble';
 import { Marker, MarkerContent, MarkerIcon } from '@/components/ui/marker';
 import { chatTransport, demoChat, initialMessages, type DemoUIMessage } from '../chat';
 
+import { T } from '@/i18n/T';
 const STATUS_LABELS: Record<string, string> = {
   ready: '就绪',
   submitted: '已提交',
@@ -87,8 +88,12 @@ export function AiChatDemo() {
             <Icons.sparkles className='size-4' />
           </div>
           <div className='min-w-0'>
-            <p className='text-sm font-medium'>发布助手</p>
-            <p className='text-muted-foreground text-xs'>预设脚本演示 · 通过 useChat 流式输出</p>
+            <p className='text-sm font-medium'>
+              <T>发布助手</T>
+            </p>
+            <p className='text-muted-foreground text-xs'>
+              <T>预设脚本演示 · 通过 useChat 流式输出</T>
+            </p>
           </div>
           <Badge variant='outline' className='ml-auto'>
             {STATUS_LABELS[status] ?? status}
@@ -102,7 +107,9 @@ export function AiChatDemo() {
                 {messages.length === 0 ? (
                   <div className='text-muted-foreground flex flex-1 flex-col items-center justify-center gap-2 text-center text-sm'>
                     <Icons.sparkles className='size-8' />
-                    <p>点击下方按钮，把这段对话流式播放出来。</p>
+                    <p>
+                      <T>点击下方按钮，把这段对话流式播放出来。</T>
+                    </p>
                   </div>
                 ) : (
                   messages.map((message) => {
@@ -139,7 +146,7 @@ export function AiChatDemo() {
                                     align={isUser ? 'end' : 'start'}
                                   >
                                     <BubbleContent className='whitespace-pre-wrap'>
-                                      {part.text}
+                                      <T>{part.text}</T>
                                     </BubbleContent>
                                   </Bubble>
                                 );
@@ -174,7 +181,9 @@ export function AiChatDemo() {
                       </MessageAvatar>
                       <MessageContent>
                         <Marker>
-                          <MarkerContent className='shimmer'>正在思考…</MarkerContent>
+                          <MarkerContent className='shimmer'>
+                            <T>正在思考…</T>
+                          </MarkerContent>
                         </Marker>
                       </MessageContent>
                     </Message>
@@ -193,7 +202,7 @@ export function AiChatDemo() {
             onClick={() => setMessages(demoChat.get(0))}
             disabled={isBusy || messages.length === 0}
           >
-            重新开始
+            <T>重新开始</T>
           </Button>
           <LoadingButton
             className='ml-auto'
@@ -206,7 +215,7 @@ export function AiChatDemo() {
           >
             {nextMessage ? (
               <>
-                <Icons.send className='size-4' /> 发送下一条
+                <Icons.send className='size-4' /> <T>发送下一条</T>
               </>
             ) : (
               '演示结束'

@@ -3,6 +3,14 @@ import { resolveAliases } from './fiber-aliases';
 
 type NameOf = (row: StandardRow) => string;
 
+/** 搜索时忽略大小写与斜杠/连字符等分隔符，让 polyester-cotton 能命中 Polyester / Cotton */
+export function normalizeSearch(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/[\s/\\、,，·〜~\-—_()（）]+/g, '');
+}
+
 export const STAGE_OF_STEP: Record<number, string> = {
   1: '定性',
   2: '定量',
