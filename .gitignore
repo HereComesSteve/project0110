@@ -34,6 +34,10 @@ yarn-error.log*
 # 运行时账号与会话数据（首次启动按 AUTH_BOOTSTRAP_PASSWORD 生成 admin）
 /data/
 
+# AI 工具本地目录
+/.claude/
+/.trae/
+
 # vercel
 .vercel
 
