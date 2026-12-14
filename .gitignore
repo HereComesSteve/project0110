@@ -37,6 +37,7 @@ yarn-error.log*
 # AI 工具本地目录
 /.claude/
 /.trae/
+/.workbuddy/
 
 # vercel
 .vercel
@@ -62,3 +63,4 @@ next-env.d.ts
 .dev.log
 .dev-start.log
 .dev-start.err.log
+*.pptx
