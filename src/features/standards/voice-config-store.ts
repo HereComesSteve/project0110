@@ -11,6 +11,8 @@ export interface VoiceConfig {
   autoSpeak: boolean;
   /** 本地爱丽丝语音服务地址（edge-tts + RVC） */
   baseUrl: string;
+  /** Fish Audio 密钥：本地服务连不上时改用它合成，留空则只用本地 */
+  fishKey: string;
   /** 播放音量 0-1 */
   volume: number;
 }
@@ -19,6 +21,7 @@ export const DEFAULT_VOICE_CONFIG: VoiceConfig = {
   enabled: true,
   autoSpeak: true,
   baseUrl: 'http://127.0.0.1:9881',
+  fishKey: '',
   volume: 1
 };
 
@@ -31,6 +34,7 @@ function normalize(input: unknown): VoiceConfig | null {
     enabled: raw.enabled !== false,
     autoSpeak: raw.autoSpeak !== false,
     baseUrl,
+    fishKey: typeof raw.fishKey === 'string' ? raw.fishKey.trim() : '',
     volume:
       typeof raw.volume === 'number' && raw.volume >= 0 && raw.volume <= 1
         ? raw.volume

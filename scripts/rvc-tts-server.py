@@ -15,6 +15,7 @@ import os
 import sys
 import tempfile
 import threading
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 RVC_ROOT = os.environ.get("RVC_ROOT", r"D:\RVC\RVC1006Nvidia")
@@ -25,10 +26,8 @@ os.environ.setdefault("index_root", os.path.join(RVC_ROOT, "logs"))
 os.environ.setdefault("outside_index_root", os.path.join(RVC_ROOT, "logs"))
 os.environ.setdefault("rmvpe_root", os.path.join(RVC_ROOT, "assets", "rmvpe"))
 # 国内直连微软语音服务要 5s 以上，默认走本机代理，直连更快时把 EDGE_PROXY 设为空
-proxy = os.environ.get("EDGE_PROXY", "http://127.0.0.1:10808")
-if proxy:
-    os.environ.setdefault("HTTPS_PROXY", proxy)
-    os.environ.setdefault("HTTP_PROXY", proxy)
+# edge-tts 底层 aiohttp 默认 trust_env=False，不读 HTTPS_PROXY 环境变量，代理必须显式传给 Communicate
+proxy = os.environ.get("EDGE_PROXY", "http://127.0.0.1:7890") or None
 
 import edge_tts
 import soundfile as sf
@@ -42,7 +41,7 @@ INDEX = os.environ.get(
     os.path.join(RVC_ROOT, "logs", "AL1S", "added_IVF939_Flat_nprobe_1_AL1S_v2.index"),
 )
 VOICE = os.environ.get("EDGE_VOICE", "zh-CN-XiaoyiNeural")
-F0_KEY = int(os.environ.get("RVC_F0_KEY", "12"))
+F0_KEY = int(os.environ.get("RVC_F0_KEY", "6"))
 PORT = int(os.environ.get("RVC_TTS_PORT", "9881"))
 
 vc = VC(Config())
@@ -63,7 +62,7 @@ def ensure_model() -> None:
 def edge_speech(text: str, voice: str) -> str:
     async def run() -> bytes:
         buf = bytearray()
-        async for chunk in edge_tts.Communicate(text, voice).stream():
+        async for chunk in edge_tts.Communicate(text, voice, proxy=proxy).stream():
             if chunk["type"] == "audio":
                 buf.extend(chunk["data"])
         return bytes(buf)
@@ -134,6 +133,10 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 audio = convert(text, voice, f0)
         except Exception as err:  # noqa: BLE001 - 任何失败都回 502，前端会提示
+            traceback.print_exc()
+            received = getattr(err, "received", None)
+            if received:
+                print("服务端返回消息:", received, flush=True)
             self.send_json(502, {"error": str(err)})
             return
 
@@ -151,10 +154,14 @@ def warmup() -> None:
             convert("嗯，爱丽丝准备好了。", VOICE, F0_KEY)
         print("预热完成", flush=True)
     except Exception as err:  # noqa: BLE001 - 预热失败不影响服务
+        traceback.print_exc()
         print(f"预热失败：{err}", flush=True)
 
 
 if __name__ == "__main__":
-    print(f"RVC 语音服务 http://127.0.0.1:{PORT} 模型={MODEL} 音色={VOICE}", flush=True)
+    print(
+        f"RVC 语音服务 http://127.0.0.1:{PORT} 模型={MODEL} 音色={VOICE} 代理={proxy}",
+        flush=True,
+    )
     threading.Thread(target=warmup, daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

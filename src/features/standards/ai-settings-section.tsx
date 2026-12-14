@@ -283,14 +283,27 @@ function VoiceSettings({ variant }: { variant: AiSettingsVariant }) {
           </div>
         </StgCard>
 
-        <StgCard title='爱丽丝语音服务' description='本地 RVC 语音服务地址，默认 127.0.0.1:9881'>
-          <input
-            className='stg-input'
-            value={draft.baseUrl}
-            onChange={(event) => update({ baseUrl: event.target.value })}
-            placeholder='http://127.0.0.1:9881'
-            autoComplete='off'
-          />
+        <StgCard
+          title='爱丽丝语音服务'
+          description='本地 RVC 服务地址；连不上时改用云端爱丽丝模型（填了密钥才生效）'
+        >
+          <div className='flex flex-col gap-2'>
+            <input
+              className='stg-input'
+              value={draft.baseUrl}
+              onChange={(event) => update({ baseUrl: event.target.value })}
+              placeholder='http://127.0.0.1:9881'
+              autoComplete='off'
+            />
+            <input
+              className='stg-input'
+              type='password'
+              value={draft.fishKey}
+              onChange={(event) => update({ fishKey: event.target.value })}
+              placeholder='Fish Audio 密钥（云端兜底，留空则只用本地）'
+              autoComplete='off'
+            />
+          </div>
         </StgCard>
 
         <div className='flex justify-end'>
@@ -337,6 +350,18 @@ function VoiceSettings({ variant }: { variant: AiSettingsVariant }) {
           value={draft.baseUrl}
           onChange={(event) => update({ baseUrl: event.target.value })}
           placeholder='http://127.0.0.1:9881'
+          autoComplete='off'
+        />
+      </div>
+
+      <div className='flex flex-col gap-2'>
+        <Label htmlFor='voice-fish-key'>云端语音密钥</Label>
+        <Input
+          id='voice-fish-key'
+          type='password'
+          value={draft.fishKey}
+          onChange={(event) => update({ fishKey: event.target.value })}
+          placeholder='Fish Audio 密钥，本地服务连不上时用它合成'
           autoComplete='off'
         />
       </div>
