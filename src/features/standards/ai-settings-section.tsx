@@ -14,9 +14,10 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
-import { StgCard } from '@/components/layout/settings-shittim-parts';
+import { StgCard, StgYesNo } from '@/components/layout/settings-shittim-parts';
 import { useAiConfigStore } from './ai-config-store';
 import { AI_PROVIDERS, type AiConfig, type AiProviderId } from './ai-providers';
+import { useVoiceConfigStore, type VoiceConfig } from './voice-config-store';
 
 const PROVIDER_ITEMS = Object.entries(AI_PROVIDERS).map(([value, provider]) => ({
   value,
@@ -44,7 +45,12 @@ export default function AiSettingsSection({
   // 配置变化（保存或清除）时用 key 重挂载，草稿状态直接从 initial 初始化。
   const version = config ? `${config.provider}|${config.model}|${config.apiKey}` : 'empty';
 
-  return <AiSettingsForm key={version} initial={config} variant={variant} />;
+  return (
+    <div className='flex flex-col gap-6'>
+      <AiSettingsForm key={version} initial={config} variant={variant} />
+      <VoiceSettings variant={variant} />
+    </div>
+  );
 }
 
 function AiSettingsForm({
@@ -207,6 +213,124 @@ function AiSettingsForm({
             保存
           </Button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function VoiceSettings({ variant }: { variant: AiSettingsVariant }) {
+  const stored = useVoiceConfigStore((state) => state.config);
+  const ready = useVoiceConfigStore((state) => state.ready);
+  const hydrate = useVoiceConfigStore((state) => state.hydrate);
+  const save = useVoiceConfigStore((state) => state.save);
+  const [draft, setDraft] = useState<VoiceConfig>(stored);
+
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
+
+  // 读取到存储配置后在 render 期同步草稿，避免 effect 里 setState 造成级联渲染
+  const [syncedFrom, setSyncedFrom] = useState<VoiceConfig>(stored);
+  if (ready && stored !== syncedFrom) {
+    setSyncedFrom(stored);
+    setDraft(stored);
+  }
+
+  function update(patch: Partial<VoiceConfig>) {
+    setDraft((prev) => ({ ...prev, ...patch }));
+  }
+
+  const isShittim = variant === 'shittim';
+
+  if (isShittim) {
+    return (
+      <div>
+        <StgCard
+          title='角色陪伴'
+          description='在 AI 问答页显示天童爱丽丝，用她的口吻提炼结论，不朗读回答原文'
+        >
+          <div className='flex flex-col gap-3'>
+            <div className='flex items-center justify-between gap-4'>
+              <span className='text-sm'>启用角色陪伴</span>
+              <StgYesNo
+                label='启用角色陪伴'
+                value={draft.enabled}
+                onChange={(value) => update({ enabled: value })}
+              />
+            </div>
+            <div className='flex items-center justify-between gap-4'>
+              <span className='text-sm'>回答后自动说话</span>
+              <StgYesNo
+                label='回答后自动说话'
+                value={draft.autoSpeak}
+                onChange={(value) => update({ autoSpeak: value })}
+              />
+            </div>
+          </div>
+        </StgCard>
+
+        <StgCard title='爱丽丝语音服务' description='本地 RVC 语音服务地址，默认 127.0.0.1:9881'>
+          <input
+            className='stg-input'
+            value={draft.baseUrl}
+            onChange={(event) => update({ baseUrl: event.target.value })}
+            placeholder='http://127.0.0.1:9881'
+            autoComplete='off'
+          />
+        </StgCard>
+
+        <div className='flex justify-end'>
+          <button type='button' className='skin-btn-primary' onClick={() => save(draft)}>
+            保存语音设置
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className='flex flex-col gap-4'>
+      <div className='flex flex-col gap-1'>
+        <span className='text-sm font-medium'>角色陪伴</span>
+        <span className='text-muted-foreground text-xs'>
+          在 AI 问答页显示天童爱丽丝，用她的口吻提炼结论，不朗读回答原文。
+        </span>
+      </div>
+
+      <div className='flex items-center gap-6 text-sm'>
+        <label className='flex items-center gap-2'>
+          <input
+            type='checkbox'
+            checked={draft.enabled}
+            onChange={(event) => update({ enabled: event.target.checked })}
+          />
+          启用角色陪伴
+        </label>
+        <label className='flex items-center gap-2'>
+          <input
+            type='checkbox'
+            checked={draft.autoSpeak}
+            onChange={(event) => update({ autoSpeak: event.target.checked })}
+          />
+          回答后自动说话
+        </label>
+      </div>
+
+      <div className='flex flex-col gap-2'>
+        <Label htmlFor='voice-base-url'>爱丽丝语音服务地址</Label>
+        <Input
+          id='voice-base-url'
+          value={draft.baseUrl}
+          onChange={(event) => update({ baseUrl: event.target.value })}
+          placeholder='http://127.0.0.1:9881'
+          autoComplete='off'
+        />
+      </div>
+
+      <div className='flex justify-end'>
+        <Button size='sm' onClick={() => save(draft)}>
+          保存语音设置
+        </Button>
       </div>
     </div>
   );

@@ -1317,3 +1317,154 @@
 [data-theme='shittim'] tbody tr:hover {
   background-color: color-mix(in srgb, var(--sidebar-primary) 4%, transparent);
 }
+
+/* ============================================================
+   角色陪伴：天童爱丽丝立绘 + 台词气泡（仅基沃托斯主题）
+   宽屏时聊天框右侧让出 300px，立绘固定在右下角
+   ============================================================ */
+
+[data-theme='shittim'] .companion {
+  display: none;
+}
+
+@media (min-width: 1360px) {
+  [data-theme='shittim'] .companion {
+    position: fixed;
+    right: 24px;
+    bottom: 40px;
+    z-index: 30;
+    display: flex;
+    width: 260px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  [data-theme='shittim'] .chat-frame-wrap {
+    margin-right: 300px;
+  }
+}
+
+[data-theme='shittim'] .companion-bubble {
+  position: relative;
+  max-width: 260px;
+  padding: 10px 14px 11px;
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
+  border-radius: 14px 14px 4px 14px;
+  background-color: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px -10px hsl(210 45% 35% / 0.25);
+  pointer-events: auto;
+  animation: companion-bubble-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 指向立绘的小三角 */
+[data-theme='shittim'] .companion-bubble::after {
+  content: '';
+  position: absolute;
+  right: 22px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background-color: color-mix(in srgb, var(--card) 92%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
+  transform: rotate(45deg);
+}
+
+[data-theme='shittim'] .companion-name {
+  display: inline-block;
+  margin-bottom: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+}
+
+[data-theme='shittim'] .companion-text {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--foreground);
+}
+
+[data-theme='shittim'] .companion-error {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+
+[data-theme='shittim'] .companion-portrait {
+  position: relative;
+  display: block;
+  width: 260px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 16px 28px hsl(210 45% 35% / 0.2));
+  transition: filter 0.2s ease;
+}
+
+[data-theme='shittim'] .companion-portrait:hover {
+  filter: drop-shadow(0 20px 32px hsl(210 45% 35% / 0.26)) brightness(1.03);
+}
+
+[data-theme='shittim'] .companion-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 说话时立绘轻微起伏，像在呼吸 */
+[data-theme='shittim'] .companion[data-speaking='true'] .companion-img {
+  animation: companion-talk 0.9s ease-in-out infinite;
+}
+
+@keyframes companion-talk {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.006);
+  }
+}
+
+/* 说话时立绘旁的小声波点 */
+[data-theme='shittim'] .companion-wave {
+  position: absolute;
+  right: 18px;
+  bottom: 120px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--sidebar-primary);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--sidebar-primary) 60%, transparent);
+  animation: companion-pulse 1.2s ease-out infinite;
+}
+
+@keyframes companion-bubble-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes companion-pulse {
+  to {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='shittim'] .companion-bubble,
+  [data-theme='shittim'] .companion[data-speaking='true'] .companion-img,
+  [data-theme='shittim'] .companion-wave {
+    animation: none;
+  }
+}

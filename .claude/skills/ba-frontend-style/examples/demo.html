@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BA 风格 · 完整主题 Demo</title>
+  <link rel="stylesheet" href="../assets/ba.css">
+  <link rel="stylesheet" href="../assets/ba-content.css">
+  <link rel="stylesheet" href="../assets/ba-variants.css">
+  <script src="../assets/ba-effects.js" defer></script>
+  <script type="module" src="../assets/ba-effects-upstream.js"></script>
+  <script src="../assets/ba-controls.js" defer></script>
+  <script src="content-controls.js" defer></script>
+  <style>
+    body{margin:0} .ba-brand-title{margin:0;width:min(550px,100%)} .ba-brand-title img{display:block;width:100%;height:auto} .ba-topbar>div:first-child{min-width:0;width:min(550px,100%);flex-shrink:0} @media(max-width:1000px){.ba-topbar{flex-wrap:wrap}} .demo-main{max-width:1360px;margin:auto;padding:2.8rem clamp(1.3rem,5vw,5rem) 3rem}
+    .demo-intro{display:flex;align-items:end;justify-content:space-between;gap:2rem;margin-bottom:2.5rem}
+    .demo-intro h2{font-size:clamp(1.5rem,3vw,2.2rem);letter-spacing:-.055em;line-height:1.2;margin:.6rem 0}
+    .demo-intro p{margin:.5rem 0;color:var(--ba-muted)} .demo-date{font-size:.8rem;letter-spacing:.1em;white-space:nowrap}
+    .demo-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr);gap:2.3rem}
+    .demo-list{display:grid;gap:1.3rem;margin:1.6rem 0 2rem;padding:0;list-style:none}
+    .demo-section{padding-inline:.7rem} .demo-small{font-size:.78rem;color:var(--ba-muted)}
+    .demo-line{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;border-top:1px solid var(--ba-line)}
+    .demo-line b{font-size:1.5rem;letter-spacing:-.05em} .demo-actions{display:flex;flex-wrap:wrap;gap:1.1rem;padding:.5rem}
+    .demo-status{min-height:1.5rem;padding:.8rem .3rem;color:var(--ba-ink);font-size:.9rem}
+    .demo-footer{margin-top:2rem;border-top:1px solid #c8dcea;padding-top:1rem;font-size:.75rem;color:var(--ba-muted)}
+    .demo-mark{font-weight:800;letter-spacing:.13em;font-size:.8rem;color:var(--ba-icon)}
+    .demo-gallery{margin-top:2rem}.demo-gallery h3{margin:.4rem 0 1rem;font-size:1rem}
+    .demo-gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}.demo-gallery .ba-input{max-width:100%}
+    .demo-gallery .demo-actions{margin-bottom:1rem}.demo-gallery p{font-size:.85rem;color:var(--ba-muted)}
+    .demo-progress-row{display:flex;justify-content:space-between;gap:1rem;margin:.8rem 0;font-size:.85rem}
+    .demo-settings-hero{text-align:center;margin:.5rem 0 2rem}.demo-wordmark{display:inline-block;font-weight:800;font-size:1.6rem;letter-spacing:-.055em;line-height:1.2;background:linear-gradient(100deg,#447aff,#3ebcff);background-clip:text;color:transparent}
+    .demo-settings-hero p{margin:.4rem 0;color:var(--ba-muted);font-size:.85rem}.demo-profile{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
+    .demo-profile strong{font-size:1.4rem;overflow-wrap:anywhere}.demo-profile .ba-button{flex:none}.demo-settings-subtitle{margin:0 0 .7rem;font-size:.75rem;color:var(--ba-icon);letter-spacing:.13em}
+    .demo-setting-note{margin:.6rem 0;font-size:.78rem;color:var(--ba-muted)}.demo-footer a{color:var(--ba-navy)}
+    .demo-compact .ba-card{padding-block:1rem}.demo-preview-note{min-height:1.8rem}
+    .demo-display-preferences{padding-top:1rem}.demo-display-preferences .ba-setting:first-child{padding-top:0}
+    @media(max-width:760px){.demo-gallery-grid{grid-template-columns:1fr;gap:1rem}.demo-mark{display:none}.demo-settings-hero{margin-bottom:1.5rem}}
+    @media(max-width:1000px){.demo-grid{grid-template-columns:1fr}.demo-intro{align-items:start;flex-direction:column;gap:.5rem}.demo-main{padding-top:2rem}}
+  </style>
+</head>
+<body>
+<main class="ba-theme ba-shell ba-app-shell" data-ba-effects="3">
+  <header class="ba-topbar">
+    <div><p class="ba-eyebrow">WORKSPACE / 01</p><h1 class="ba-brand-title"><img data-ba-brand-logo src="../assets/brand-logo/app-title.png" alt="BA Workspace" width="550" height="199"></h1></div>
+    <div class="demo-actions"><span class="demo-mark">BLUE ARCHIVE STYLE</span><button class="ba-button ba-button--secondary" id="open-settings">设置</button><button class="ba-button ba-button--accent" id="open-create">新建项目 ＋</button></div>
+  </header>
+  <div class="demo-main">
+    <section class="demo-intro" aria-labelledby="welcome">
+      <div><p class="ba-eyebrow">YOUR DAILY OVERVIEW</p><h2 id="welcome">从这里，开始今天的工作。</h2><p>清晰的信息，轻快的操作。把注意力留给重要的事。</p></div>
+      <span class="demo-date">DESIGN STUDY / 2026.10</span>
+    </section>
+    <div class="demo-grid">
+      <section class="demo-section" aria-labelledby="project-title">
+        <h2 class="ba-section-title" id="project-title">最近项目</h2>
+        <ul class="demo-list" id="project-list">
+          <li class="ba-card"><span class="ba-card__number" aria-hidden="true">01</span><div class="ba-card__content"><h3>界面组件整理</h3><p>主题变量、基础控件与交互状态</p></div><button class="ba-button ba-button--card" data-project="界面组件整理">打开</button></li>
+          <li class="ba-card"><span class="ba-card__number" aria-hidden="true">02</span><div class="ba-card__content"><h3>本周工作记录</h3><p>让每一项进展都有清楚的归处</p></div><button class="ba-button ba-button--card" data-project="本周工作记录">打开</button></li>
+          <li class="ba-card"><span class="ba-card__number" aria-hidden="true">03</span><div class="ba-card__content"><h3>归档项目</h3><p>已归档 · 当前为只读状态</p></div><button class="ba-button ba-button--card" disabled>已归档</button></li>
+        </ul>
+        <p class="demo-status" id="status" role="status" aria-live="polite">选择一个项目，或创建新的项目。</p>
+      </section>
+      <aside class="ba-panel" aria-label="工作台设置">
+        <p class="ba-eyebrow">QUICK SETTINGS</p><h2>工作台设置</h2>
+        <label class="ba-field" for="search">查找项目<input class="ba-input" id="search" type="search" placeholder="输入项目名称"></label>
+        <p class="ba-help">列表会根据输入实时筛选。</p>
+        <div class="demo-line"><span>可编辑项目</span><b id="count">02</b></div>
+        <div class="demo-line"><span>主题状态</span><span class="ba-tag">已启用</span></div>
+        <p class="demo-small">本页展示响应式适配；卡片、按钮、表单和弹窗保留各自的交互方式。</p>
+        <div class="demo-actions"><button class="ba-button ba-button--secondary" id="reset">重置筛选</button><button class="ba-button ba-button--secondary" id="open-sort" popovertarget="sort-menu" aria-haspopup="menu">排序 ▾</button></div>
+      </aside>
+    </div>
+    <section class="ba-panel demo-gallery" aria-labelledby="gallery-title">
+      <p class="ba-eyebrow">COMPONENT COLLECTION</p><h2 id="gallery-title">每一处，都保持轻快</h2>
+      <div class="ba-tabs" role="tablist" aria-label="主题演示">
+        <button class="ba-button ba-tab" id="components-tab" role="tab" aria-selected="true" aria-controls="components-panel">组件与状态</button>
+        <button class="ba-button ba-tab" id="interaction-tab" role="tab" aria-selected="false" aria-controls="interaction-panel" tabindex="-1">交互与反馈</button>
+      </div>
+      <div id="components-panel" role="tabpanel" aria-labelledby="components-tab">
+        <div class="demo-gallery-grid">
+          <section><h3>操作按钮</h3><div class="demo-actions"><button class="ba-button" id="preview-button">生成预览</button><button class="ba-button ba-button--secondary" id="open-info">查看说明</button><button class="ba-button ba-button--accent" id="open-confirm">完成检查</button><button class="ba-button" disabled>暂不可用</button></div>
+            <div class="demo-progress-row"><span id="progress-label">准备就绪</span><output id="progress-value">0%</output></div><progress class="ba-progress" id="preview-progress" max="100" value="0" aria-label="预览生成进度"></progress><p class="demo-preview-note" id="preview-note" role="status">选择“生成预览”，查看加载与完成反馈。</p>
+          </section>
+          <section><h3>内容与输入</h3><div class="demo-actions"><span class="ba-tag">进行中</span><span class="ba-tag">已完成</span><button class="ba-icon-button" id="focus-search" aria-label="查找项目"><i class="ba-icon ba-icon--search" aria-hidden="true"></i></button></div><label class="ba-field" for="demo-note">今日备注<textarea class="ba-input" id="demo-note" rows="2" placeholder="记录接下来要做的事"></textarea></label><p class="ba-help">创建项目的弹窗会展示输入校验与错误提示。</p></section>
+        </div>
+      </div>
+      <div id="interaction-panel" role="tabpanel" aria-labelledby="interaction-tab" hidden>
+        <div class="demo-gallery-grid"><section><h3>点击与呼吸</h3><p>点击页面的任意空白处，观察明亮蓝盘、双层旋转断环和随机三角。使用 ba-click-fx 原版默认动效与时序。</p><div class="demo-actions"><button class="ba-button" id="replay-effect">播放点击动效</button><button class="ba-button ba-button--secondary" id="show-message">显示提示</button></div></section><section><h3>弹窗与偏好</h3><p>设置窗口包含分类页签、滑杆、圆形选项和编辑弹窗；窗口内也能看到点击反馈。</p><div class="demo-actions"><button class="ba-button" id="gallery-settings">打开设置窗口</button><a class="ba-button ba-button--secondary" href="upstream-fx-lab.html">查看原版动效 →</a></div></section></div>
+      </div>
+    </section>
+    <section class="ba-panel" id="content-collection" aria-labelledby="content-title" style="margin-top:2rem">
+      <p class="ba-eyebrow">CONTENT &amp; BATCH ACTIONS</p><h2 id="content-title">让内容有条理，让操作更顺手</h2>
+      <p class="ba-help">平直内容条承载重复记录；斜面标题和入口用于突出层级。</p>
+      <ul class="ba-content-list" aria-label="资料入口">
+        <li class="ba-content-row"><span class="ba-content-row__code">A–01</span><div class="ba-content-row__body"><h3>主题变量清单</h3><p>颜色、字形和界面层次</p></div><button class="ba-button" data-content-open="主题变量清单">查看</button></li>
+        <li class="ba-content-row"><span class="ba-content-row__code">A–02</span><div class="ba-content-row__body"><h3>操作与反馈说明</h3><p>按钮、选择、输入与提示</p></div><button class="ba-button" data-content-open="操作与反馈说明">查看</button></li>
+      </ul>
+      <div class="ba-segmented" role="group" aria-label="资料分类">
+        <button class="ba-button ba-segment" data-content-category="all" aria-pressed="true">全部</button><button class="ba-button ba-segment" data-content-category="note" aria-pressed="false">笔记</button><button class="ba-button ba-segment" data-content-category="component" aria-pressed="false">组件</button>
+      </div>
+      <div class="ba-selection-toolbar">
+        <label class="ba-button ba-button--plain ba-check"><input id="select-visible" type="checkbox">选择本页</label>
+        <div class="ba-selection-toolbar__actions"><button class="ba-button ba-button--plain" id="open-content-filter" aria-haspopup="dialog"><svg class="ba-toolbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></svg><span id="content-filter-label">筛选</span></button><button class="ba-button ba-button--plain" id="content-sort" aria-label="切换排序方向" aria-pressed="false"><svg class="ba-toolbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v3H2zm0 6h11v3H2zm0 6h11v3H2zm16 2V8h-3l4-5 4 5h-3v12z"/></svg><span id="content-sort-label">升序</span></button><button class="ba-button ba-button--plain" id="clear-content-selection">↻ 取消选择</button></div>
+      </div>
+      <ul class="ba-content-list ba-content-list--inset" id="batch-content-list" aria-label="可批量处理的资料">
+        <li class="ba-content-row ba-content-row--accent" data-content-id="01" data-category="note" data-state="ready"><span class="ba-content-row__code">01</span><div class="ba-content-row__body"><h3>主题变量清单</h3><p>笔记资料 · 可编辑</p><div class="ba-content-row__meta"><span class="ba-tag">可导出</span></div></div><div class="ba-attachment-strip" aria-label="附带资源"><span class="ba-attachment-tile"><svg aria-hidden="true"><use href="../assets/navigation.svg#edit"/></svg><span>SVG</span></span><span class="ba-attachment-tile"><svg aria-hidden="true"><use href="../assets/navigation.svg#edit"/></svg><span>文档</span></span></div><label class="ba-check ba-content-row__select"><input type="checkbox" data-content-select="01" aria-label="选择主题变量清单"></label></li>
+        <li class="ba-content-row ba-content-row--accent" data-content-id="02" data-category="component" data-state="ready"><span class="ba-content-row__code">02</span><div class="ba-content-row__body"><h3>按钮组件集</h3><p>组件资料 · 可编辑</p><div class="ba-content-row__meta"><span class="ba-tag">可导出</span></div></div><div class="ba-attachment-strip" aria-label="附带资源"><span class="ba-attachment-tile"><svg aria-hidden="true"><use href="../assets/navigation.svg#components"/></svg><span>SVG</span></span><span class="ba-attachment-tile"><svg aria-hidden="true"><use href="../assets/navigation.svg#edit"/></svg><span>文档</span></span></div><label class="ba-check ba-content-row__select"><input type="checkbox" data-content-select="02" aria-label="选择按钮组件集"></label></li>
+        <li class="ba-content-row ba-content-row--accent" data-content-id="03" data-category="note" data-state="review"><span class="ba-content-row__code">03</span><div class="ba-content-row__body"><h3>表单校验笔记</h3><p>笔记资料 · 可编辑</p><div class="ba-content-row__meta"><span class="ba-tag">待确认</span></div></div><div class="ba-attachment-strip" aria-label="附带资源"><span class="ba-attachment-tile"><svg aria-hidden="true"><use href="../assets/navigation.svg#edit"/></svg><span>SVG</span></span><span class="ba-attachment-tile"><svg aria-hidden="true"><use href="../assets/navigation.svg#edit"/></svg><span>文档</span></span></div><label class="ba-check ba-content-row__select"><input type="checkbox" data-content-select="03" aria-label="选择表单校验笔记"></label></li>
+        <li class="ba-content-row ba-content-row--accent" data-content-id="04" data-category="component" data-state="locked"><span class="ba-content-row__code">04</span><div class="ba-content-row__body"><h3>归档配置</h3><p>组件资料 · 已归档</p><div class="ba-content-row__meta"><span class="ba-tag">只读</span></div></div><div class="ba-attachment-strip" aria-label="附带资源"><span class="ba-attachment-tile"><svg aria-hidden="true"><use href="../assets/navigation.svg#settings"/></svg><span>SVG</span></span><span class="ba-attachment-tile"><svg aria-hidden="true"><use href="../assets/navigation.svg#edit"/></svg><span>文档</span></span></div><label class="ba-check ba-content-row__select"><input type="checkbox" data-content-select="04" aria-label="选择归档配置" disabled></label></li>
+      </ul>
+      <p class="ba-content-empty" id="content-empty" hidden>没有符合条件的资料，请调整筛选。</p>
+      <div class="ba-batch-footer">
+        <div class="ba-batch-footer__selection">已选择 <strong id="selected-content-count">0</strong> 项<output id="content-selection-note">选择需要处理的资料。</output></div>
+        <div class="ba-stepper" id="export-stepper" data-ba-stepper>
+          <label class="ba-stepper__label" for="export-copies">每项份数</label>
+          <button class="ba-button" data-stepper-action="min" aria-label="设为最小值">最小值</button><button class="ba-button ba-stepper__sign" data-stepper-action="minus" aria-label="减少份数">−</button><span class="ba-stepper__value"><input id="export-copies" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" aria-describedby="export-copies-help"></span><button class="ba-button ba-stepper__sign" data-stepper-action="plus" aria-label="增加份数">＋</button><button class="ba-button" data-stepper-action="max" aria-label="设为最大值">最大值</button>
+          <p class="ba-stepper__message" id="export-copies-help" data-stepper-message aria-live="polite">范围 1–20</p>
+        </div>
+        <div class="demo-actions"><button class="ba-button" id="save-content-config">保存配置</button><button class="ba-button ba-button--accent" id="run-content-batch" disabled>生成清单</button></div>
+      </div>
+      <p class="demo-status" id="content-action-status" role="status" aria-live="polite">选好资料后，可以生成处理清单。</p>
+    </section>
+    <nav class="ba-bottom-nav" aria-label="主功能">
+      <a class="ba-bottom-nav__item" href="#welcome" aria-current="page"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-home"/></svg><span class="ba-bottom-nav__label">概览</span></a>
+      <button class="ba-bottom-nav__item" id="dock-create" type="button"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-action"/></svg><span class="ba-bottom-nav__label">新建</span></button>
+      <a class="ba-bottom-nav__item" href="#gallery-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-missions"/></svg><span class="ba-bottom-nav__label">组件</span></a>
+      <button class="ba-bottom-nav__item" id="dock-settings" type="button"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-settings"/></svg><span class="ba-bottom-nav__label">偏好</span></button>
+      <div class="ba-bottom-nav__meta"><time id="dock-time">--:--</time><svg class="ba-motifs" aria-hidden="true"><use href="../assets/navigation.svg#motifs"/></svg></div>
+    </nav>
+    <footer class="demo-footer">AZUREARCHIVE UI STUDY · 完整主题示例 <span aria-hidden="true"> / </span><a href="fx-lab.html">点击动效时间轴</a><span aria-hidden="true"> / </span><a href="variants-lab.html">组件变体验收</a></footer>
+  </div>
+</main>
+<dialog class="ba-theme ba-dialog" id="create-dialog" aria-labelledby="dialog-title">
+  <div class="ba-dialog__header"><h2 class="ba-heading" id="dialog-title">新建项目</h2><button class="ba-dialog__close" id="close-dialog" aria-label="关闭"><i class="ba-icon ba-icon--close" aria-hidden="true"></i></button></div>
+  <div class="ba-dialog__body"><form id="create-form" novalidate>
+    <label class="ba-field" for="project-name">项目名称<input class="ba-input" id="project-name" name="name" maxlength="80" aria-describedby="name-help name-error" autocomplete="off" autofocus></label>
+    <p class="ba-help" id="name-help">为新项目起一个容易辨认的名字。</p>
+    <p class="ba-error" id="name-error" role="alert" hidden>请填写项目名称。</p>
+    <label class="ba-field" for="project-note">项目备注<textarea class="ba-input" id="project-note" rows="2" placeholder="可选，写下这个项目的目标"></textarea></label>
+    <div class="ba-dialog__actions"><button type="button" class="ba-button ba-button--secondary" id="cancel">取消</button><button class="ba-button" type="submit">创建项目</button></div>
+  </form></div>
+</dialog>
+<dialog class="ba-theme ba-dialog ba-dialog--wide" id="settings-dialog" aria-labelledby="settings-title">
+  <header class="ba-dialog__header"><h2 class="ba-heading" id="settings-title">设置</h2><button class="ba-dialog__close" data-close="settings-dialog" aria-label="关闭设置"><i class="ba-icon ba-icon--close" aria-hidden="true"></i></button></header>
+  <div class="ba-dialog__body"><div class="ba-options"><div class="ba-options-nav" role="tablist" aria-label="设置分类" aria-orientation="vertical"><button class="ba-options-tab" id="options-general-tab" role="tab" aria-selected="true" aria-controls="options-general" tabindex="0">常规</button><button class="ba-options-tab" id="options-appearance-tab" role="tab" aria-selected="false" aria-controls="options-appearance" tabindex="-1">外观</button><button class="ba-options-tab" id="options-sound-tab" role="tab" aria-selected="false" aria-controls="options-sound" tabindex="-1">声音</button><button class="ba-options-tab" id="options-about-tab" role="tab" aria-selected="false" aria-controls="options-about" tabindex="-1">关于</button><svg class="ba-motifs" aria-hidden="true"><use href="../assets/navigation.svg#motifs"/></svg></div><div class="ba-options-pane"><section class="ba-options-panel" id="options-general" role="tabpanel" aria-labelledby="options-general-tab">
+  <div class="ba-option-group"><h3 class="ba-option-title">个人资料</h3><div class="demo-profile"><div><span class="ba-help">昵称</span><br><strong id="profile-name">Sensei</strong></div><button class="ba-button" id="edit-name">编辑</button></div><p class="ba-help">使用你习惯的称呼。</p></div>
+  <div class="ba-option-group"><h3 class="ba-option-title">操作反馈</h3>
+    <div class="ba-setting"><div class="ba-setting__title">点击音效 <output class="ba-setting__value" id="sound-state">OFF</output></div><p class="ba-setting__help">播放轻量提示音</p><button class="ba-button" role="switch" aria-checked="false" aria-label="点击音效" data-setting="sound">切换</button></div>
+    <div class="ba-setting"><div class="ba-setting__title">操作提示 <output class="ba-setting__value" id="messages-state">ON</output></div><p class="ba-setting__help">操作完成后显示短暂提示</p><button class="ba-button" role="switch" aria-checked="true" aria-label="操作提示" data-setting="messages">切换</button></div>
+  </div>
+</section><section class="ba-options-panel" id="options-appearance" role="tabpanel" aria-labelledby="options-appearance-tab" hidden><div class="ba-option-group"><h3 class="ba-option-title" id="effects-label">点击光效</h3><p class="ba-help">亮蓝圆盘、双层旋转断环与随机三角。</p><div class="ba-option-choices" role="radiogroup" aria-labelledby="effects-label"><label class="ba-radio"><input type="radio" name="effects" value="true" data-preference="effects">开启</label><label class="ba-radio"><input type="radio" name="effects" value="false" data-preference="effects">关闭</label></div></div><div class="ba-option-group"><h3 class="ba-option-title" id="breathing-label">背景呼吸</h3><p class="ba-help">几何纹理交替变亮，正文保持稳定。</p><div class="ba-option-choices" role="radiogroup" aria-labelledby="breathing-label"><label class="ba-radio"><input type="radio" name="breathing" value="true" data-preference="breathing">开启</label><label class="ba-radio"><input type="radio" name="breathing" value="false" data-preference="breathing">关闭</label></div></div><div class="ba-option-group"><h3 class="ba-option-title" id="compact-label">列表间距</h3><p class="ba-help">根据内容密度选择适合的浏览方式。</p><div class="ba-option-choices" role="radiogroup" aria-labelledby="compact-label"><label class="ba-radio"><input type="radio" name="compact" value="true" data-preference="compact">紧凑</label><label class="ba-radio"><input type="radio" name="compact" value="false" data-preference="compact">舒展</label></div></div><p class="ba-option-note">系统启用“减少动态效果”时，背景和点击动画自动停用。</p></section><section class="ba-options-panel" id="options-sound" role="tabpanel" aria-labelledby="options-sound-tab" hidden><div class="ba-option-group"><div class="ba-volume-row"><label class="ba-volume-label" for="master-volume">主音量</label><div class="ba-volume-control"><svg class="ba-volume-icon" aria-hidden="true"><use href="../assets/navigation.svg#quiet"/></svg><div class="ba-volume-track"><input class="ba-range ba-volume-range" id="master-volume" type="range" min="0" max="100" value="80"></div><svg class="ba-volume-icon" aria-hidden="true"><use href="../assets/navigation.svg#loud"/></svg></div><output for="master-volume">80%</output></div><div class="ba-volume-row"><label class="ba-volume-label" for="click-volume">提示音</label><div class="ba-volume-control"><svg class="ba-volume-icon" aria-hidden="true"><use href="../assets/navigation.svg#quiet"/></svg><div class="ba-volume-track"><input class="ba-range ba-volume-range" id="click-volume" type="range" min="0" max="100" value="70"></div><svg class="ba-volume-icon" aria-hidden="true"><use href="../assets/navigation.svg#loud"/></svg></div><output for="click-volume">70%</output></div></div><p class="ba-option-note">在“常规”中开启点击音效，即可试听；音量设置立即生效。</p></section><section class="ba-options-panel" id="options-about" role="tabpanel" aria-labelledby="options-about-tab" hidden><div class="ba-option-group"><div class="demo-settings-hero"><span class="demo-wordmark">BA Workspace</span><p>让工作台适合你的习惯</p></div><h3 class="ba-option-title">主题说明</h3><p class="ba-help">轻快的几何、清楚的层级，以及统一的操作反馈。</p><button class="ba-button" id="settings-info">打开说明</button></div></section></div></div></div>
+  <footer class="ba-dialog__footer"><span class="ba-help" id="preference-note">设置立即生效，本次打开期间保留。</span><div class="demo-actions"><button class="ba-button ba-button--secondary" id="reset-preferences">恢复默认</button><button class="ba-button" data-close="settings-dialog">完成</button></div></footer>
+</dialog>
+<dialog class="ba-theme ba-dialog ba-dialog--wide" id="content-filter-dialog" aria-labelledby="content-filter-title">
+  <header class="ba-dialog__header"><h2 class="ba-heading" id="content-filter-title">显示筛选</h2><button class="ba-dialog__close" data-close="content-filter-dialog" aria-label="关闭显示筛选"><i class="ba-icon ba-icon--close" aria-hidden="true"></i></button></header>
+  <div class="ba-dialog__body"><div class="ba-options ba-options--filter"><aside class="ba-filter-side">筛选<svg class="ba-motifs" aria-hidden="true"><use href="../assets/navigation.svg#motifs"/></svg></aside><div class="ba-options-pane"><div class="ba-filter-panel">
+    <div class="ba-filter-band"><h3>资料列表</h3><button class="ba-button ba-button--plain" id="reset-content-filter">↻ 全部重置</button></div>
+    <div class="ba-filter-group"><h3 class="ba-option-title" id="filter-category-title">资料类别</h3><div class="ba-filter-choices" role="group" aria-labelledby="filter-category-title"><label class="ba-check"><input type="checkbox" data-filter-category="note" checked>笔记</label><label class="ba-check"><input type="checkbox" data-filter-category="component" checked>组件</label></div></div>
+    <div class="ba-filter-group"><h3 class="ba-option-title" id="filter-state-title">准备状态</h3><div class="ba-filter-choices" role="group" aria-labelledby="filter-state-title"><label class="ba-check"><input type="checkbox" data-filter-state="ready" checked>可导出</label><label class="ba-check"><input type="checkbox" data-filter-state="review" checked>待确认</label><label class="ba-check"><input type="checkbox" data-filter-state="locked" checked>只读</label></div></div>
+    <p class="ba-option-note">可选择多个条件；取消不会修改已应用的筛选。隐藏的已选资料仍保留选择。</p>
+  </div></div></div></div>
+  <footer class="ba-dialog__footer ba-filter-footer"><button class="ba-button ba-button--secondary" data-close="content-filter-dialog">取消</button><button class="ba-button" id="apply-content-filter">确认筛选</button></footer>
+</dialog>
+<dialog class="ba-theme ba-dialog" id="name-dialog" aria-labelledby="name-title">
+  <header class="ba-dialog__header"><h2 class="ba-heading" id="name-title">编辑昵称</h2><button class="ba-dialog__close" data-close="name-dialog" aria-label="关闭昵称编辑"><i class="ba-icon ba-icon--close" aria-hidden="true"></i></button></header>
+  <div class="ba-dialog__body"><form id="name-form" novalidate><label class="ba-field" for="nickname">昵称<input class="ba-input" id="nickname" maxlength="30" autofocus aria-describedby="nickname-error"></label><p class="ba-error" id="nickname-error" role="alert" hidden>请填写昵称。</p><div class="ba-dialog__actions"><button type="button" class="ba-button ba-button--secondary" data-close="name-dialog">取消</button><button class="ba-button" type="submit">保存昵称</button></div></form></div>
+</dialog>
+<dialog class="ba-theme ba-dialog" id="info-dialog" aria-labelledby="info-title">
+  <header class="ba-dialog__header"><h2 class="ba-heading" id="info-title">主题说明</h2><button class="ba-dialog__close" data-close="info-dialog" aria-label="关闭主题说明"><i class="ba-icon ba-icon--close" aria-hidden="true"></i></button></header>
+  <div class="ba-dialog__body"><p>藏青与天蓝、圆体标题、黄色强调，以及轻快的斜面与几何装饰，组成这套工作台主题。</p><p>点击动效采用 ba-click-fx 原版实现和默认参数。你可以在设置里调整背景、光效与提示音；系统开启减少动态效果时，动画自动停用。</p><div class="ba-dialog__actions"><button class="ba-button" data-close="info-dialog">知道了</button></div></div>
+</dialog>
+<dialog class="ba-theme ba-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+  <header class="ba-dialog__header"><h2 class="ba-heading" id="confirm-title">完成检查</h2><button class="ba-dialog__close" data-close="confirm-dialog" aria-label="关闭确认"><i class="ba-icon ba-icon--close" aria-hidden="true"></i></button></header>
+  <div class="ba-dialog__body"><p>将本次界面检查标记为完成？</p><div class="ba-dialog__actions"><button class="ba-button ba-button--secondary" data-close="confirm-dialog">继续检查</button><button class="ba-button ba-button--accent" id="confirm-complete">确认完成</button></div></div>
+</dialog>
+<div class="ba-theme ba-menu" id="sort-menu" popover role="menu" aria-label="项目排序"><button class="ba-menu__item" role="menuitem" data-sort="default">按项目编号</button><button class="ba-menu__item" role="menuitem" data-sort="name">按名称排序</button><button class="ba-menu__item" role="menuitem" data-sort="reverse">最近添加优先</button></div>
+<div class="ba-theme ba-toast" id="toast" role="status" hidden></div>
+<script>
+  const $ = id => document.getElementById(id);
+  const dialog = $('create-dialog'), status = $('status'), list = $('project-list');
+  const defaults={sound:false,messages:true,breathing:true,effects:true,compact:false},preferences={...defaults};
+  let toastTimer=0;const sound=new Audio('../assets/audio/UI_Button_Touch.wav');
+  function notify(message){if(!preferences.messages)return;$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400);}
+  function showDialog(id){$(id).showModal();}
+  document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.close).close()));
+  document.querySelectorAll('.ba-bottom-nav a.ba-bottom-nav__item').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.ba-bottom-nav a.ba-bottom-nav__item').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','page')}));
+  $('open-settings').onclick=()=>showDialog('settings-dialog');$('gallery-settings').onclick=()=>showDialog('settings-dialog');$('dock-settings').onclick=()=>showDialog('settings-dialog');$('dock-create').onclick=()=>$('open-create').click();
+  function updateClock(){const time=new Date();$('dock-time').dateTime=time.toISOString();$('dock-time').textContent=time.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});}updateClock();setInterval(updateClock,60000);
+  $('open-info').onclick=()=>showDialog('info-dialog');$('settings-info').onclick=()=>showDialog('info-dialog');
+  $('open-confirm').onclick=()=>showDialog('confirm-dialog');
+  $('confirm-complete').onclick=()=>{$('confirm-dialog').close();status.textContent='本次界面检查已完成。';notify('检查完成，辛苦了。');};
+  $('focus-search').onclick=()=>{$('search').focus();$('search').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
+  $('show-message').onclick=()=>notify('今天的工作，也在稳步推进。');
+  $('replay-effect').onclick=()=>{if(!preferences.effects)return;const r=$('replay-effect').getBoundingClientRect();window.baEffects.emit(r.left+r.width/2,r.top-64);};
+  function applyPreferences(){
+    document.querySelector('.ba-shell').classList.toggle('ba-motion-paused',!preferences.breathing);
+    document.querySelector('.demo-main').classList.toggle('demo-compact',preferences.compact);
+    document.querySelectorAll('.ba-theme').forEach(e=>{if(preferences.effects)e.removeAttribute('data-ba-fx');else e.setAttribute('data-ba-fx','off');});
+    window.baEffects?.setEnabled?.(preferences.effects);if(!preferences.effects)window.baEffects?.clear();
+    document.querySelectorAll('[data-setting]').forEach(button=>{const key=button.dataset.setting;button.setAttribute('aria-checked',preferences[key]);$(key+'-state').textContent=preferences[key]?'ON':'OFF';});
+    document.querySelectorAll('[data-preference]').forEach(input=>input.checked=String(preferences[input.dataset.preference])===input.value);
+    if(!preferences.messages){clearTimeout(toastTimer);$('toast').hidden=true;}
+  }
+  document.querySelectorAll('[data-setting]').forEach(button=>button.onclick=()=>{preferences[button.dataset.setting]=!preferences[button.dataset.setting];applyPreferences();});
+  document.querySelectorAll('[data-preference]').forEach(input=>input.onchange=()=>{preferences[input.dataset.preference]=input.value==='true';applyPreferences();});
+  applyPreferences();
+  document.querySelectorAll('.ba-range').forEach(range=>{function update(){range.style.setProperty('--ba-range-fill',range.value+'%');document.querySelector('output[for="'+range.id+'"]').value=range.value+'%';}range.addEventListener('input',update);update();});
+  document.addEventListener('pointerdown',event=>{if(!preferences.sound||event.button!==0||!event.target.closest('button'))return;sound.volume=Number($('master-volume').value)/100*Number($('click-volume').value)/100;sound.currentTime=0;sound.play().catch(()=>{});},{passive:true});
+  $('reset-preferences').onclick=()=>{Object.assign(preferences,defaults);$('master-volume').value=80;$('click-volume').value=70;document.querySelectorAll('.ba-range').forEach(r=>r.dispatchEvent(new Event('input')));applyPreferences();notify('已恢复默认设置。');};
+  $('edit-name').onclick=()=>{$('nickname').value=$('profile-name').textContent;$('nickname-error').hidden=true;$('nickname').removeAttribute('aria-invalid');showDialog('name-dialog');};
+  $('name-form').onsubmit=event=>{event.preventDefault();const name=$('nickname').value.trim();if(!name){$('nickname-error').hidden=false;$('nickname').setAttribute('aria-invalid','true');$('nickname').focus();return;}$('profile-name').textContent=name;$('name-dialog').close();notify('昵称已更新。');};
+  $('nickname').oninput=()=>{$('nickname-error').hidden=true;$('nickname').removeAttribute('aria-invalid');};
+  const tabs=[...document.querySelectorAll('.demo-gallery [role=tab]')];
+  function selectTab(tab){tabs.forEach(t=>{const selected=t===tab;t.setAttribute('aria-selected',selected);t.tabIndex=selected?0:-1;$(t.getAttribute('aria-controls')).hidden=!selected;});}
+  tabs.forEach((tab,index)=>{tab.onclick=()=>selectTab(tab);tab.onkeydown=e=>{let next;if(e.key==='ArrowRight')next=tabs[(index+1)%tabs.length];if(e.key==='ArrowLeft')next=tabs[(index+tabs.length-1)%tabs.length];if(e.key==='Home')next=tabs[0];if(e.key==='End')next=tabs.at(-1);if(next){e.preventDefault();selectTab(next);next.focus();}};});
+  const optionsTabs=[...document.querySelectorAll('.ba-options-nav [role=tab]')];
+  function selectOption(tab){optionsTabs.forEach(t=>{const selected=t===tab;t.setAttribute('aria-selected',selected);t.tabIndex=selected?0:-1;$(t.getAttribute('aria-controls')).hidden=!selected;});}
+  optionsTabs.forEach((tab,index)=>{tab.onclick=()=>selectOption(tab);tab.onkeydown=e=>{let next;if(['ArrowDown','ArrowRight'].includes(e.key))next=optionsTabs[(index+1)%optionsTabs.length];if(['ArrowUp','ArrowLeft'].includes(e.key))next=optionsTabs[(index+optionsTabs.length-1)%optionsTabs.length];if(e.key==='Home')next=optionsTabs[0];if(e.key==='End')next=optionsTabs.at(-1);if(next){e.preventDefault();selectOption(next);next.focus();}};});
+  const optionsMedia=matchMedia('(max-width:520px)');function orientOptions(){document.querySelector('.ba-options-nav').setAttribute('aria-orientation',optionsMedia.matches?'horizontal':'vertical');}optionsMedia.addEventListener('change',orientOptions);orientOptions();
+  const menu=$('sort-menu');menu.addEventListener('toggle',()=>{if(!menu.matches(':popover-open'))return;const r=$('open-sort').getBoundingClientRect();menu.style.left=Math.max(8,Math.min(r.left,innerWidth-218))+'px';menu.style.top=Math.min(r.bottom+8,innerHeight-160)+'px';menu.querySelector('button').focus();});
+  menu.onkeydown=e=>{const items=[...menu.querySelectorAll('button')],index=items.indexOf(document.activeElement);if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?items.length-1:(index+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items[next].focus();}};
+  document.querySelectorAll('[data-sort]').forEach(button=>button.onclick=()=>{const items=[...list.children],mode=button.dataset.sort;items.sort((a,b)=>mode==='name'?a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent,'zh-CN'):(Number(a.querySelector('.ba-card__number').textContent)-Number(b.querySelector('.ba-card__number').textContent))*(mode==='reverse'?-1:1));items.forEach(e=>list.append(e));menu.hidePopover();$('open-sort').focus();notify('列表排序已更新。');});
+  $('preview-button').onclick=()=>{const button=$('preview-button');button.disabled=true;button.setAttribute('aria-busy','true');button.innerHTML='<span class="ba-spinner" aria-hidden="true"></span> 生成中';$('preview-note').textContent='正在整理你的工作台…';let value=0;const timer=setInterval(()=>{value+=20;$('preview-progress').value=value;$('progress-value').value=value+'%';$('progress-label').textContent=value<100?'正在生成':'预览完成';if(value>=100){clearInterval(timer);button.disabled=false;button.removeAttribute('aria-busy');button.textContent='重新生成';$('preview-note').textContent='预览已就绪，可以继续调整设置。';notify('预览生成完成。');}},180);};
+  const updateFilter = () => {
+    const query = $('search').value.trim().toLocaleLowerCase();
+    let visible = 0;
+    for (const item of list.children) { item.hidden = !item.querySelector('h3').textContent.toLocaleLowerCase().includes(query); if (!item.hidden) visible++; }
+    status.textContent = visible ? `找到 ${visible} 个项目。` : '没有匹配的项目，请尝试其他关键词。';
+  };
+  $('search').addEventListener('input', updateFilter);
+  $('reset').addEventListener('click', () => { $('search').value = ''; updateFilter(); $('search').focus(); });
+  $('open-create').addEventListener('click', () => { $('create-form').reset(); $('name-error').hidden = true; $('project-name').removeAttribute('aria-invalid'); dialog.showModal(); });
+  $('close-dialog').addEventListener('click', () => dialog.close());
+  $('cancel').addEventListener('click', () => dialog.close());
+  list.addEventListener('click', event => { const button = event.target.closest('[data-project]'); if (button) status.textContent = `已选择「${button.dataset.project}」。这是独立风格示例，不连接业务后端。`; });
+  $('project-name').addEventListener('input', () => { $('name-error').hidden = true; $('project-name').removeAttribute('aria-invalid'); });
+  $('create-form').addEventListener('submit', event => {
+    event.preventDefault(); const name = $('project-name').value.trim();
+    if (!name) { $('name-error').hidden = false; $('project-name').setAttribute('aria-invalid','true'); $('project-name').focus(); return; }
+    const item = list.firstElementChild.cloneNode(true); item.hidden = false;
+    item.querySelector('.ba-card__number').textContent = String(list.children.length + 1).padStart(2,'0');
+    item.querySelector('h3').textContent = name; item.querySelector('p').textContent = $('project-note').value.trim() || '刚刚创建 · 新项目';
+    item.querySelector('button').dataset.project = name; list.append(item);
+    $('count').textContent = String(list.querySelectorAll('button:not(:disabled)').length).padStart(2,'0');
+    $('search').value = ''; updateFilter(); dialog.close(); status.textContent = `已创建「${name}」。示例数据保存在本页内存中。`;notify('项目已创建。');
+  });
+</script>
+</body>
+</html>
+

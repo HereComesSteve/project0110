@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BA 组件变体 · 验收台</title>
+<link rel="stylesheet" href="../assets/ba.css">
+<link rel="stylesheet" href="../assets/ba-content.css">
+<link rel="stylesheet" href="../assets/ba-variants.css">
+<style>
+  body{margin:0}
+  .lab-topbar{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+  .lab-brand{width:min(420px,100%)}.lab-brand img{display:block;width:100%;height:auto}
+  .lab-main{max-width:1280px;margin:auto;padding:2.4rem clamp(1.2rem,4vw,4rem) 3rem}
+  .lab-intro{margin-bottom:1.8rem}
+  .lab-intro h2{margin:.35rem 0;font-size:clamp(1.5rem,3vw,2.2rem);letter-spacing:-.05em}
+  .lab-intro p{margin:.3rem 0;color:var(--ba-muted);max-width:70ch}
+  .lab-section{margin-top:2.2rem}
+  .lab-section>.ba-section-title{margin-bottom:.4rem}
+  .lab-section>p{margin:.2rem 0 1.2rem;color:var(--ba-muted);font-size:.88rem}
+  .lab-block{background:#fff;border:1px solid #dcebf3;border-radius:10px;padding:1.2rem;box-shadow:0 4px 12px #2d4c720b}
+  .lab-row{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+  .lab-row+.lab-row{margin-top:1rem}
+  .lab-label{flex-basis:100%;font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--ba-icon);margin-bottom:-.2rem}
+  .lab-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .lab-note{font-size:.76rem;color:var(--ba-muted);line-height:1.6;margin:.8rem 0 0}
+  .lab-settings-grid{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));align-items:start}
+  .lab-settings-grid>.ba-settings--split{grid-column:1/-1}
+  .lab-phone{border:1px solid #cfe3ee;border-radius:14px;background:#f3faff;overflow:hidden}
+  .lab-phone__screen{padding:1rem;min-height:120px;color:var(--ba-muted);font-size:.8rem}
+  .lab-phone .ba-bottom-nav{position:relative;left:auto;right:auto;bottom:auto;border-radius:0;box-shadow:none}
+  .lab-phone .ba-bottom-nav--floating{left:auto;right:auto;bottom:auto;margin:0 8px 8px;border-radius:14px;box-shadow:0 8px 20px #2d4c7220}
+  .lab-bar-tools{position:sticky;top:.5rem;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem;padding:.6rem;background:#ffffffd9;border:1px solid #d8e9f2;border-radius:9px;margin-bottom:1rem;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .lab-bar-tools .ba-button{--ba-button-angle:0deg;min-height:38px}
+  .lab-options-demo{max-width:720px}
+  .lab-kbd{font:inherit;font-size:.72rem;padding:.1rem .35rem;border:1px solid #c5d6e1;border-bottom-width:2px;border-radius:4px;background:#f7fbfe;color:var(--ba-ink)}
+  .lab-swatch{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:.3rem;border:1px solid #ffffff80}
+  @media (max-width:600px){.lab-main{padding:1.6rem 1rem 2.5rem}.lab-grid{grid-template-columns:1fr}.lab-settings-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="ba-theme ba-shell ba-app-shell">
+  <header class="ba-topbar lab-topbar">
+    <div>
+      <p class="ba-eyebrow">VARIANT LAB / 03</p>
+      <h1 class="lab-brand"><img src="../assets/brand-logo/app-title.png" alt="BA Workspace" width="420" height="152"></h1>
+    </div>
+    <div class="lab-row">
+      <span class="ba-tag">v3.3.2</span>
+      <a class="ba-button ba-button--secondary ba-button--pill" href="demo.html">完整主题 Demo →</a>
+    </div>
+  </header>
+
+  <div class="lab-main">
+    <section class="lab-intro">
+      <p class="ba-eyebrow">FLEXIBLE FORMS</p>
+      <h2>同一套主题，不必只有一种形状。</h2>
+      <p>按钮、选择框、设置界面和底部导航都给出多种可用形式。先按业务密度与语义选择，再套 BA 的颜色、圆体与轻快反馈；原生语义（checkbox / radio / switch / tab）保持不变。</p>
+    </section>
+
+    <section class="lab-section" aria-labelledby="buttons-title">
+      <h2 class="ba-section-title" id="buttons-title">操作按钮</h2>
+      <p>强调级别、形状、尺寸和状态各自独立组合；10° 斜角只是默认选项，平直、胶囊和分组按钮同样成立。</p>
+      <div class="lab-block">
+        <p class="lab-note" style="margin-top:0"><span class="lab-swatch" style="background:#72daff"></span>青蓝 #72DAFF　<span class="lab-swatch" style="background:#eaf4ff"></span>浅蓝 #EAF4FF　<span class="lab-swatch" style="background:#fff"></span>白 #FFFFFF　<span class="lab-swatch" style="background:#ffd340"></span>黄 #FFD340<br>按钮底色只用这四种；藏青只作文字、描边、背景与结构，不再作按钮底色。</p>
+        <div class="lab-row"><span class="lab-label">强调级别 · EMPHASIS</span>
+          <button class="ba-button">主操作</button>
+          <button class="ba-button ba-button--secondary">次操作</button>
+          <button class="ba-button ba-button--white">白底操作</button>
+          <button class="ba-button ba-button--accent">确认</button>
+          <button class="ba-button ba-button--outline">描边</button>
+          <button class="ba-button ba-button--ghost">文字按钮</button>
+        </div>
+        <div class="lab-row"><span class="lab-label">形状 · SHAPE</span>
+          <button class="ba-button">默认 10°</button>
+          <button class="ba-button ba-button--flat">平直</button>
+          <button class="ba-button ba-button--pill">胶囊</button>
+          <button class="ba-button ba-button--soft">无高光</button>
+          <button class="ba-button ba-button--card">入口卡 30°</button>
+        </div>
+        <div class="lab-row"><span class="lab-label">尺寸与内容 · SIZE</span>
+          <button class="ba-button ba-button--sm">小号</button>
+          <button class="ba-button">默认</button>
+          <button class="ba-button ba-button--lg">大号</button>
+          <button class="ba-button ba-button--icon" aria-label="搜索"><svg class="ba-toolbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 4.1 11.5l4.2 4.2 1.4-1.4-4.2-4.2A6.5 6.5 0 0 0 10.5 4zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg></button>
+          <button class="ba-button ba-button--icon ba-button--secondary" aria-label="更多">⋯</button>
+          <button class="ba-button ba-button--secondary ba-button--sm">＋ 添加</button>
+        </div>
+        <div class="lab-row"><span class="lab-label">状态 · STATE</span>
+          <button class="ba-button ba-button--toggle" aria-pressed="true">已选中</button>
+          <button class="ba-button ba-button--secondary ba-button--toggle" aria-pressed="false">未选中</button>
+          <button class="ba-button ba-button--loading" aria-busy="true" aria-label="处理中">处理中</button>
+          <button class="ba-button" disabled>禁用</button>
+          <button class="ba-button ba-button--outline" disabled>禁用描边</button>
+        </div>
+        <div class="lab-row"><span class="lab-label">组合 · GROUP</span>
+          <div class="ba-button-group" role="group" aria-label="视图切换">
+            <button class="ba-button ba-button--secondary" aria-pressed="true">列表</button>
+            <button class="ba-button ba-button--secondary" aria-pressed="false">网格</button>
+            <button class="ba-button ba-button--secondary" aria-pressed="false">时间线</button>
+          </div>
+          <button class="ba-button ba-button--block ba-button--outline" style="max-width:260px">整行按钮</button>
+        </div>
+        <p class="lab-note">黄色只用于真正的确认/进入；其余操作在青蓝、浅蓝、白、黄四种底色里选。危险操作不用红色按钮：用明确动词、白底或描边样式，并加二次确认。密集工具栏优先 <code>ghost</code>/<code>outline</code>/<code>flat</code>。加载态必须同时设置 <code>aria-busy</code> 或禁用交互，不能只换外观。</p>
+      </div>
+    </section>
+
+    <section class="lab-section" aria-labelledby="select-title">
+      <h2 class="ba-section-title" id="select-title">选择框</h2>
+      <p>方框、圆角、chip、卡片、开关和分段都是同一组语义的不同外观。批量列表适合方框；筛选适合 chip；带说明的模式选择适合卡片；即时开关用 switch。</p>
+      <div class="lab-block">
+        <div class="lab-grid">
+          <div>
+            <p class="lab-label">CHECKBOX · 多选</p>
+            <div class="lab-row" style="margin-top:.6rem">
+              <label class="ba-check"><input type="checkbox" checked>默认方框</label>
+              <label class="ba-check ba-check--rounded"><input type="checkbox" checked>圆角</label>
+              <label class="ba-check ba-check--sm"><input type="checkbox" checked>小号</label>
+              <label class="ba-check ba-check--lg"><input type="checkbox">大号</label>
+            </div>
+            <div class="lab-row">
+              <label class="ba-check ba-check--chip"><input type="checkbox" checked>笔记</label>
+              <label class="ba-check ba-check--chip"><input type="checkbox">组件</label>
+              <label class="ba-check ba-check--chip"><input type="checkbox" checked>可导出</label>
+            </div>
+            <div class="lab-row">
+              <label class="ba-check ba-check--card"><input type="checkbox" checked><span class="ba-check__text"><strong>包含附件</strong><small>同时导出关联的 SVG 与文档</small></span></label>
+            </div>
+          </div>
+          <div>
+            <p class="lab-label">状态 · STATE</p>
+            <div class="lab-row" style="margin-top:.6rem">
+              <label class="ba-check"><input type="checkbox" id="partial">部分选中</label>
+              <label class="ba-check"><input type="checkbox" disabled>禁用</label>
+              <label class="ba-check"><input type="checkbox" checked disabled>禁用已选</label>
+            </div>
+            <p class="lab-label" style="margin-top:1.2rem">SWITCH · 即时开关</p>
+            <div class="lab-row">
+              <label class="ba-switch"><input type="checkbox" role="switch" checked>点击光效</label>
+              <label class="ba-switch"><input type="checkbox" role="switch">背景呼吸</label>
+              <label class="ba-switch"><input type="checkbox" role="switch" disabled>禁用开关</label>
+            </div>
+          </div>
+        </div>
+        <div class="lab-row" style="margin-top:1.4rem"><span class="lab-label">RADIO · 单选</span>
+          <label class="ba-radio"><input type="radio" name="radio-demo" checked>圆环</label>
+          <label class="ba-radio ba-radio--sm"><input type="radio" name="radio-demo">小号</label>
+          <label class="ba-radio ba-radio--lg"><input type="radio" name="radio-demo">大号</label>
+          <label class="ba-radio ba-radio--pill"><input type="radio" name="radio-pill" checked>胶囊 A</label>
+          <label class="ba-radio ba-radio--pill"><input type="radio" name="radio-pill">胶囊 B</label>
+          <div class="ba-radio-group--segment" role="group" aria-label="密度">
+            <label class="ba-radio ba-radio--segment"><input type="radio" name="density" checked>紧凑</label>
+            <label class="ba-radio ba-radio--segment"><input type="radio" name="density">标准</label>
+            <label class="ba-radio ba-radio--segment"><input type="radio" name="density">舒展</label>
+          </div>
+        </div>
+        <div class="lab-row" style="margin-top:1rem">
+          <label class="ba-radio ba-radio--card"><input type="radio" name="mode" checked><span class="ba-check__text"><strong>跟随系统</strong><small>外观与动态效果使用系统偏好</small></span></label>
+          <label class="ba-radio ba-radio--card"><input type="radio" name="mode"><span class="ba-check__text"><strong>始终浅色</strong><small>固定浅蓝主题，不随系统切换</small></span></label>
+          <label class="ba-radio ba-radio--card"><input type="radio" name="mode"><span class="ba-check__text"><strong>自定义</strong><small>在下方选择强调色与密度</small></span></label>
+        </div>
+        <p class="lab-note">chip / card / pill 只是外观；内部仍是原生 checkbox / radio，键盘 Space、方向键与读屏语义不变。部分选中使用 <code>indeterminate</code>。</p>
+      </div>
+    </section>
+
+    <section class="lab-section" aria-labelledby="settings-title">
+      <h2 class="ba-section-title" id="settings-title">设置界面</h2>
+      <p>侧栏只是其中一种。分类少时可用横排页签；设置项长且独立时可用手风琴；概览型设置可用卡片网格；类别多时可用列表+详情。</p>
+      <div class="lab-settings-grid">
+        <section class="ba-settings lab-options-demo" aria-label="横排页签设置">
+          <div class="ba-settings__header"><h3 class="ba-settings__title">设置 · 页签</h3><span class="ba-tag">TABS</span></div>
+          <div class="ba-settings__tabs" role="tablist" aria-label="设置分类">
+            <button class="ba-settings__tab" role="tab" aria-selected="true" aria-controls="set-tab-general" id="set-tab-general-btn">常规</button>
+            <button class="ba-settings__tab" role="tab" aria-selected="false" aria-controls="set-tab-appearance" id="set-tab-appearance-btn" tabindex="-1">外观</button>
+            <button class="ba-settings__tab" role="tab" aria-selected="false" aria-controls="set-tab-sound" id="set-tab-sound-btn" tabindex="-1">声音</button>
+          </div>
+          <div class="ba-settings__body">
+            <div id="set-tab-general" role="tabpanel" aria-labelledby="set-tab-general-btn">
+              <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>显示欢迎页</strong><small>启动时先展示工作台概览</small></div><div class="ba-setting-row__control"><label class="ba-switch"><input type="checkbox" role="switch" checked><span>开启</span></label></div></div>
+              <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>默认打开</strong><small>进入程序后首先显示的页面</small></div><div class="ba-setting-row__control"><div class="ba-radio-group--segment"><label class="ba-radio ba-radio--segment"><input type="radio" name="start" checked>概览</label><label class="ba-radio ba-radio--segment"><input type="radio" name="start">上次</label></div></div></div>
+            </div>
+            <div id="set-tab-appearance" role="tabpanel" aria-labelledby="set-tab-appearance-btn" hidden>
+              <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>界面密度</strong><small>紧凑会减少列表行高</small></div><div class="ba-setting-row__control"><div class="ba-radio-group--segment"><label class="ba-radio ba-radio--segment"><input type="radio" name="density2" checked>标准</label><label class="ba-radio ba-radio--segment"><input type="radio" name="density2">紧凑</label></div></div></div>
+              <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>背景几何</strong><small>只影响装饰层，不改变正文</small></div><div class="ba-setting-row__control"><label class="ba-switch"><input type="checkbox" role="switch" checked><span>显示</span></label></div></div>
+            </div>
+            <div id="set-tab-sound" role="tabpanel" aria-labelledby="set-tab-sound-btn" hidden>
+              <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>点击音</strong><small>需要用户主动开启</small></div><div class="ba-setting-row__control"><label class="ba-switch"><input type="checkbox" role="switch"><span>开启</span></label></div></div>
+              <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>音量</strong><small>点击音与提示音共用</small></div><div class="ba-setting-row__control"><input class="ba-range" type="range" min="0" max="100" value="70" aria-label="音量"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ba-settings ba-settings--accordion" aria-label="手风琴设置">
+          <div class="ba-settings__header"><h3 class="ba-settings__title">设置 · 手风琴</h3><span class="ba-tag">ACCORDION</span></div>
+          <div class="ba-settings__body">
+            <details open>
+              <summary>常规</summary>
+              <div class="ba-setting-section">
+                <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>显示欢迎页</strong><small>启动时先展示工作台概览</small></div><div class="ba-setting-row__control"><label class="ba-switch"><input type="checkbox" role="switch" checked><span>开启</span></label></div></div>
+                <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>列表间距</strong><small>适合浏览长列表</small></div><div class="ba-setting-row__control"><div class="ba-radio-group--segment"><label class="ba-radio ba-radio--segment"><input type="radio" name="acc-density" checked>标准</label><label class="ba-radio ba-radio--segment"><input type="radio" name="acc-density">紧凑</label></div></div></div>
+              </div>
+            </details>
+            <details>
+              <summary>外观</summary>
+              <div class="ba-setting-section">
+                <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>背景几何</strong><small>只影响装饰层</small></div><div class="ba-setting-row__control"><label class="ba-switch"><input type="checkbox" role="switch" checked><span>显示</span></label></div></div>
+              </div>
+            </details>
+            <details>
+              <summary>声音</summary>
+              <div class="ba-setting-section">
+                <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>点击音</strong><small>默认关闭</small></div><div class="ba-setting-row__control"><label class="ba-switch"><input type="checkbox" role="switch"><span>开启</span></label></div></div>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="ba-settings ba-settings--cards" aria-label="卡片设置">
+          <div class="ba-settings__header"><h3 class="ba-settings__title">设置 · 卡片</h3><span class="ba-tag">CARDS</span></div>
+          <div class="ba-settings__body">
+            <div class="ba-setting-card"><h3>点击光效</h3><p>按下时的蓝盘、断环与三角。</p><label class="ba-switch"><input type="checkbox" role="switch" checked><span>开启</span></label></div>
+            <div class="ba-setting-card"><h3>界面密度</h3><p>影响列表与表单的留白。</p><div class="ba-radio-group--segment ba-radio-group--block"><label class="ba-radio ba-radio--segment"><input type="radio" name="card-density" checked>标准</label><label class="ba-radio ba-radio--segment"><input type="radio" name="card-density">紧凑</label></div></div>
+            <div class="ba-setting-card"><h3>启动动效</h3><p>缩短或跳过系统演出。</p><div class="ba-radio-group--segment ba-radio-group--block"><label class="ba-radio ba-radio--segment"><input type="radio" name="card-boot" checked>完整</label><label class="ba-radio ba-radio--segment"><input type="radio" name="card-boot">快速</label></div></div>
+          </div>
+        </section>
+
+        <section class="ba-settings ba-settings--split" aria-label="列表详情设置">
+          <div class="ba-settings__nav" role="tablist" aria-label="设置分类" aria-orientation="vertical">
+            <button class="ba-settings__nav-item" role="tab" aria-selected="true" aria-controls="split-general" id="split-general-btn">常规 <span aria-hidden="true">›</span></button>
+            <button class="ba-settings__nav-item" role="tab" aria-selected="false" aria-controls="split-appearance" id="split-appearance-btn" tabindex="-1">外观 <span aria-hidden="true">›</span></button>
+            <button class="ba-settings__nav-item" role="tab" aria-selected="false" aria-controls="split-sound" id="split-sound-btn" tabindex="-1">声音 <span aria-hidden="true">›</span></button>
+          </div>
+          <div class="ba-settings__body">
+            <div id="split-general" role="tabpanel" aria-labelledby="split-general-btn">
+              <h3 class="ba-settings__title" style="font-size:1rem;margin:0 0 .8rem">常规</h3>
+              <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>显示欢迎页</strong><small>启动时先展示概览</small></div><div class="ba-setting-row__control"><label class="ba-switch"><input type="checkbox" role="switch" checked><span>开启</span></label></div></div>
+              <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>启动页</strong><small>进入程序后首先显示</small></div><div class="ba-setting-row__control"><div class="ba-radio-group--segment"><label class="ba-radio ba-radio--segment"><input type="radio" name="split-start" checked>概览</label><label class="ba-radio ba-radio--segment"><input type="radio" name="split-start">上次</label></div></div></div>
+            </div>
+            <div id="split-appearance" role="tabpanel" aria-labelledby="split-appearance-btn" hidden>
+              <h3 class="ba-settings__title" style="font-size:1rem;margin:0 0 .8rem">外观</h3>
+              <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>背景几何</strong><small>只影响装饰层</small></div><div class="ba-setting-row__control"><label class="ba-switch"><input type="checkbox" role="switch" checked><span>显示</span></label></div></div>
+            </div>
+            <div id="split-sound" role="tabpanel" aria-labelledby="split-sound-btn" hidden>
+              <h3 class="ba-settings__title" style="font-size:1rem;margin:0 0 .8rem">声音</h3>
+              <div class="ba-setting-row"><div class="ba-setting-row__label"><strong>点击音</strong><small>默认关闭</small></div><div class="ba-setting-row__control"><label class="ba-switch"><input type="checkbox" role="switch"><span>开启</span></label></div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p class="lab-note">原有的 <code>.ba-options</code> 浅蓝侧栏仍是可用的“分类设置”样式，不必删除；把四种外壳当成同一套主题的备选，而不是唯一答案。窄屏下 split 自动转为横向分类。</p>
+    </section>
+
+    <section class="lab-section" aria-labelledby="nav-title">
+      <h2 class="ba-section-title" id="nav-title">底部功能选择条</h2>
+      <p>主功能导航默认使用底栏：小尺寸 BA 风格矢量图标、藏青标签、青色底板与黄色选中线。下面切换样式，页面底部的真实底栏会同步变化。</p>
+      <div class="lab-bar-tools" role="group" aria-label="底栏样式">
+        <button class="ba-button ba-button--secondary" data-bar="default" aria-pressed="true">默认</button>
+        <button class="ba-button ba-button--secondary" data-bar="floating" aria-pressed="false">悬浮</button>
+        <button class="ba-button ba-button--secondary" data-bar="solid" aria-pressed="false">纯白</button>
+        <button class="ba-button ba-button--secondary" data-bar="dark" aria-pressed="false">深色</button>
+        <button class="ba-button ba-button--secondary" data-bar="center" aria-pressed="false">中央操作</button>
+        <button class="ba-button ba-button--secondary" data-bar="compact" aria-pressed="false">仅图标</button>
+      </div>
+      <div class="lab-settings-grid">
+        <div class="lab-phone">
+          <div class="lab-phone__screen">4 项 · 默认底板<br>图标 30px，文字在下方。</div>
+          <nav class="ba-bottom-nav" aria-label="默认底栏示例">
+            <a class="ba-bottom-nav__item" href="#nav-title" aria-current="page"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-home"/></svg><span class="ba-bottom-nav__label">概览</span></a>
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-missions"/></svg><span class="ba-bottom-nav__label">任务</span></a>
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-resources"/></svg><span class="ba-bottom-nav__label">资源</span></a>
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-settings"/></svg><span class="ba-bottom-nav__label">设置</span></a>
+          </nav>
+        </div>
+        <div class="lab-phone">
+          <div class="lab-phone__screen">5 项 · 消息角标<br>只给真实未读显示。</div>
+          <nav class="ba-bottom-nav ba-bottom-nav--floating" aria-label="悬浮底栏示例">
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-home"/></svg><span class="ba-bottom-nav__label">概览</span></a>
+            <a class="ba-bottom-nav__item" href="#nav-title" aria-current="page"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-missions"/></svg><span class="ba-bottom-nav__label">任务</span></a>
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-resources"/></svg><span class="ba-bottom-nav__label">资源</span></a>
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-messages"/></svg><span class="ba-bottom-nav__label">消息</span><span class="ba-bottom-nav__badge">3</span></a>
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-settings"/></svg><span class="ba-bottom-nav__label">设置</span></a>
+          </nav>
+        </div>
+        <div class="lab-phone">
+          <div class="lab-phone__screen">中央操作 · 抬起圆钮<br>其余 4 项保持同级。</div>
+          <nav class="ba-bottom-nav ba-bottom-nav--center" aria-label="中央操作底栏示例">
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-home"/></svg><span class="ba-bottom-nav__label">概览</span></a>
+            <a class="ba-bottom-nav__item" href="#nav-title" aria-current="page"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-resources"/></svg><span class="ba-bottom-nav__label">资源</span></a>
+            <button class="ba-bottom-nav__item ba-bottom-nav__item--action" type="button" aria-label="新建"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-action"/></svg><span class="ba-bottom-nav__label">新建</span></button>
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-messages"/></svg><span class="ba-bottom-nav__label">消息</span></a>
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-settings"/></svg><span class="ba-bottom-nav__label">设置</span></a>
+          </nav>
+        </div>
+        <div class="lab-phone">
+          <div class="lab-phone__screen">深色底板 · 白色选中<br>适合内容区有深色遮罩时。</div>
+          <nav class="ba-bottom-nav ba-bottom-nav--dark" aria-label="深色底栏示例">
+            <a class="ba-bottom-nav__item" href="#nav-title" aria-current="page"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-home"/></svg><span class="ba-bottom-nav__label">概览</span></a>
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-missions"/></svg><span class="ba-bottom-nav__label">任务</span></a>
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-resources"/></svg><span class="ba-bottom-nav__label">资源</span></a>
+            <a class="ba-bottom-nav__item" href="#nav-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-settings"/></svg><span class="ba-bottom-nav__label">设置</span></a>
+          </nav>
+        </div>
+      </div>
+      <p class="lab-note">每项仍是链接或按钮，热区至少 44px；选中用 <code>aria-current="page"</code>，通知点只给真实未读。固定底栏要为正文预留 <code>--ba-bottom-nav-height</code> 与 safe-area；6 项以上改用仅图标或横向滚动。</p>
+    </section>
+
+    <footer class="ba-panel" style="margin-top:2rem">
+      <p class="ba-eyebrow">NOTES</p>
+      <p style="margin:.2rem 0;font-size:.88rem">变体只改变外观与密度，不改变语义：checkbox / radio / switch / tab / 导航仍有原生行为与键盘支持。状态色之外，禁用、错误、焦点和加载必须真实对应业务状态。</p>
+      <p style="margin:.6rem 0 0;font-size:.76rem;color:var(--ba-muted)">本页使用 <code>assets/ba-variants.css</code> 与 <code>assets/bottom-nav-icons.svg</code>；图标是原创矢量，不复制游戏图标。完整主题仍见 <a href="demo.html">demo.html</a>。</p>
+    </footer>
+  </div>
+
+  <nav class="ba-bottom-nav" id="live-nav" aria-label="主功能">
+    <a class="ba-bottom-nav__item" href="#buttons-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-home"/></svg><span class="ba-bottom-nav__label">组件</span></a>
+    <a class="ba-bottom-nav__item" href="#select-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-missions"/></svg><span class="ba-bottom-nav__label">选择</span></a>
+    <a class="ba-bottom-nav__item" href="#settings-title"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-resources"/></svg><span class="ba-bottom-nav__label">设置界面</span></a>
+    <button class="ba-bottom-nav__item ba-bottom-nav__item--action" type="button" id="to-top" aria-label="回到顶部"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-action"/></svg><span class="ba-bottom-nav__label">顶部</span></button>
+    <a class="ba-bottom-nav__item" href="#nav-title" aria-current="page"><svg class="ba-bottom-nav__icon" aria-hidden="true"><use href="../assets/bottom-nav-icons.svg#nav-settings"/></svg><span class="ba-bottom-nav__label">底栏</span></a>
+  </nav>
+</main>
+
+<script>
+(function(){
+  // indeterminate demo
+  var p=document.getElementById('partial'); if(p) p.indeterminate=true;
+
+  // generic tab sets inside .ba-settings and split nav
+  function wireTabs(root, selector, panelSelector){
+    var tabs=[].slice.call(root.querySelectorAll(selector));
+    function select(tab){
+      tabs.forEach(function(t){ t.setAttribute('aria-selected', String(t===tab)); t.tabIndex = t===tab?0:-1; });
+      tabs.forEach(function(t){
+        var panel=document.getElementById(t.getAttribute('aria-controls'));
+        if(panel) panel.hidden = t!==tab;
+      });
+    }
+    tabs.forEach(function(tab,i){
+      tab.addEventListener('click',function(){select(tab)});
+      tab.addEventListener('keydown',function(e){
+        var d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;
+        if(!d) return;
+        e.preventDefault(); var next=tabs[(i+d+tabs.length)%tabs.length]; next.focus(); select(next);
+      });
+    });
+  }
+  document.querySelectorAll('.ba-settings__tabs').forEach(function(tabs){
+    wireTabs(tabs.closest('.ba-settings'), '.ba-settings__tab');
+  });
+  document.querySelectorAll('.ba-settings--split').forEach(function(shell){
+    wireTabs(shell, '.ba-settings__nav-item');
+  });
+
+  document.querySelectorAll('#live-nav .ba-bottom-nav__item').forEach(function(item){
+    if(item.classList.contains('ba-bottom-nav__item--action')) return;
+    item.addEventListener('click',function(){
+      document.querySelectorAll('#live-nav .ba-bottom-nav__item').forEach(function(x){x.removeAttribute('aria-current')});
+      item.setAttribute('aria-current','page');
+    });
+  });
+  var toTop=document.getElementById('to-top'); if(toTop) toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+
+  // live bottom bar style switch
+  var nav=document.getElementById('live-nav');
+  var buttons=[].slice.call(document.querySelectorAll('[data-bar]'));
+  var classes=['ba-bottom-nav--floating','ba-bottom-nav--solid','ba-bottom-nav--dark','ba-bottom-nav--center','ba-bottom-nav--compact'];
+  buttons.forEach(function(b){
+    b.addEventListener('click',function(){
+      classes.forEach(function(c){ nav.classList.remove(c); });
+      var kind=b.dataset.bar;
+      if(kind!=='default') nav.classList.add('ba-bottom-nav--'+kind);
+      buttons.forEach(function(x){ x.setAttribute('aria-pressed', String(x===b)); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

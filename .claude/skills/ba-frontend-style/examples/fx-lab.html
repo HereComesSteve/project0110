@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>历史自研点击与背景 · 动态校验</title>
+<link rel="stylesheet" href="../assets/ba.css"><script src="../assets/ba-effects.js" defer></script>
+<style>
+body{margin:0}.lab{max-width:1050px;margin:auto;padding:32px 36px 50px}.lab h2{margin:0;font-size:24px}.lab p{margin:.6rem 0 1.4rem}
+.controls{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:22px 0}.controls label{flex:1;min-width:180px}.controls input{width:100%;accent-color:#2d4c72;min-height:30px}.controls output{font-variant-numeric:tabular-nums}
+#pad{height:290px;position:relative;border:1px solid #ffffff70;border-radius:6px;cursor:crosshair;touch-action:manipulation;display:grid;place-items:center}
+#pad::after{content:"＋";color:#2d4c7260;font-size:18px;pointer-events:none}#pad.white{background:#fff}
+.lab-note{font-size:13px;color:var(--ba-muted)}.lab .ba-card{min-height:118px;margin:24px 16px 12px}
+.lab .ba-card__content h3{font-size:27px}.lab .ba-card__content p{font-size:22px;margin:0}.lab .ba-button--card{min-width:140px;min-height:62px;font-size:24px}
+@media(max-width:600px){.lab{padding:25px 20px}.lab .ba-card__content h3{font-size:20px}.lab .ba-card__content p{font-size:17px}.lab .ba-button--card{min-width:100px;min-height:44px;font-size:18px}}
+</style>
+</head>
+<body><div class="ba-theme ba-shell" data-ba-fx="off">
+<header class="ba-topbar"><h1 class="ba-heading">点击、斜边与背景</h1><a href="demo.html">工作台示例 →</a></header>
+<main class="lab">
+<h2>旧Canvas适配，逐帧对照</h2><p><a href="upstream-fx-lab.html">v3.0真实引擎校验 →</a> · 本页时间轴只控制旧适配，保留用于比较。</p>
+<p>点击下方空白处播放；拖动时间轴查看同一组随机粒子的变化。</p>
+<div id="pad" role="button" tabindex="0" aria-label="点击播放特效，键盘回车在中央播放"></div>
+<div class="controls">
+  <button class="ba-button" id="replay">重播这一组</button><button class="ba-button ba-button--secondary" id="random">换一组随机粒子</button>
+  <label>时间轴 <output id="time">360 ms</output><input id="age" type="range" min="0" max="1100" value="360" aria-label="动画时间，毫秒"></label>
+  <button class="ba-button ba-button--secondary" id="surface" aria-pressed="false">白底对照</button>
+</div>
+<p class="lab-note">这是历史自研Canvas方案，当前v3.1采用上游原版。蓝盘在 500 ms 消失，双断环和三角最晚 1100 ms 收尾。明亮蓝盘先扩散，随后出现两道紧邻、旋转的白色断环；三角在不同距离和方向随机散开。拖动时间轴可仔细观察双环。</p>
+<section aria-label="斜边与底纹对照">
+  <div class="ba-card"><div class="ba-card__content"><h3>&lt;UNTITLED&gt;</h3><p>～ 002 ～</p></div><button class="ba-button ba-button--card" id="select">选择</button></div>
+  <p class="lab-note">一条连续青色斜边、左下浅蓝三角、右侧渐淡拼片。空白背景复用原始网格与两张交替变亮的几何纹理。</p>
+</section>
+<p class="lab-note" id="motion-notice" hidden>系统已启用减少动态效果：特效关闭，背景保持静态。</p>
+</main></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const fx=BAEffects.install(),pad=document.querySelector('#pad'),age=document.querySelector('#age');
+  let seed=2,point=null;
+  const center=()=>{const r=pad.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};};
+  function position(){return point||center();}
+  function preview(){const p=position();fx.preview(p.x,p.y,{seed,age:Number(age.value)});document.querySelector('#time').textContent=age.value+' ms';}
+  function play(){const p=position();fx.clear();fx.emit(p.x,p.y,{seed});}
+  pad.addEventListener('pointerdown',e=>{if(e.button!==0)return;seed=Math.floor(Math.random()*4294967296);point={x:e.clientX,y:e.clientY};play();});
+  pad.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();point=null;play();}});
+  document.querySelector('#replay').onclick=play;
+  document.querySelector('#random').onclick=()=>{seed=Math.floor(Math.random()*4294967296);play();};
+  document.querySelector('#surface').onclick=e=>{pad.classList.toggle('white');e.currentTarget.setAttribute('aria-pressed',pad.classList.contains('white'));preview();};
+  document.querySelector('#select').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();fx.emit(r.left+r.width/2,r.top+r.height/2);};
+  age.addEventListener('input',preview);
+  addEventListener('resize',()=>{point=null;fx.clear();});addEventListener('scroll',()=>{point=null;fx.clear();},{passive:true});
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');const notice=()=>{document.querySelector('#motion-notice').hidden=!reduced.matches;};reduced.addEventListener('change',notice);notice();
+});
+</script>
+</body></html>
