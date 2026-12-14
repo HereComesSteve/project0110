@@ -256,12 +256,13 @@ export default function AiQueryPanel({
   async function send(raw: string) {
     const question = raw.trim();
     if (!question || busy) return;
+    // 先记检索热度：即使 AI 未配置、只弹出设置，这次检索也算发生过。
+    recordFiberQuery(question);
     if (!usable) {
       openSettings('ai');
       return;
     }
 
-    recordFiberQuery(question);
     const id = Date.now();
     const history = turns.flatMap((turn) =>
       turn.result

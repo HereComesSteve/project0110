@@ -2,7 +2,15 @@ import 'server-only';
 
 import rawData from '@/data/standards.mock.json';
 
-import type { DonutSlice, FiberEdge, FiberPoint, FiberStats, MethodStat } from './types';
+import type {
+  DonutSlice,
+  FiberEdge,
+  FiberLink,
+  FiberNode,
+  FiberPoint,
+  FiberStats,
+  MethodStat
+} from './types';
 
 /** 纤检对照台数据的实时统计，供仪表盘所有卡片共用；只在服务端计算一次。 */
 type Row = {
@@ -14,6 +22,7 @@ type Row = {
 
 const rows = rawData as Row[];
 
+/** 16 种纤维成分的全名 → 短标签。关系网、折线、料子节点共用。 */
 const SHORT_LABEL: Record<string, string> = {
   棉: '棉',
   聚酯纤维: '聚酯',
@@ -25,8 +34,15 @@ const SHORT_LABEL: Record<string, string> = {
   山羊绒: '羊绒',
   桑蚕丝: '蚕丝',
   聚氨酯弹性纤维: '氨纶',
-  醋酯纤维: '醋酯'
+  醋酯纤维: '醋酯',
+  聚丙烯纤维: '丙纶',
+  莱赛尔: '莱赛尔',
+  聚乙烯醇缩甲醛纤维: '维纶',
+  莫代尔纤维: '莫代尔',
+  聚氯乙烯纤维: '氯纶'
 };
+
+const shortOf = (name: string) => SHORT_LABEL[name] ?? name;
 
 function tally(values: string[]) {
   const map = new Map<string, number>();
@@ -81,6 +97,93 @@ const cooccurrence: FiberEdge[] = [...edgeMap.values()].sort(
   (a, b) => b.weight - a.weight || a.source.localeCompare(b.source)
 );
 
+/**
+ * 关系网络：16 种成分 + 49 种收录料子。
+ * - 成分—成分：同一条目内共现，权重为共现条数；
+ * - 料子—成分：料子包含该成分（包含关系）。
+ * 料子以 fiber_combo 原文为节点，收录的 49 种写法各自成点，与看板「收录料子」口径一致。
+ */
+const comboBuckets = new Map<string, { components: string[]; count: number }>();
+const comboNameCount = new Map<string, Map<string, number>>();
+for (const row of rows) {
+  const bucket = comboBuckets.get(row.fiber_combo);
+  if (bucket) bucket.count += 1;
+  else comboBuckets.set(row.fiber_combo, { components: row.components, count: 1 });
+
+  const key = [...row.components].sort().join('|');
+  const names = comboNameCount.get(key) ?? new Map<string, number>();
+  names.set(row.fiber_combo, (names.get(row.fiber_combo) ?? 0) + 1);
+  comboNameCount.set(key, names);
+}
+
+/** 同一成分组合有多种写法时（涤/棉 与 棉/涤），统一用最高频写法作为对照台检索词。 */
+const canonicalComboName = new Map<string, string>();
+for (const names of comboNameCount.values()) {
+  const canonical = [...names.entries()].sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh')
+  )[0][0];
+  for (const name of names.keys()) canonicalComboName.set(name, canonical);
+}
+
+const networkNodes: FiberNode[] = [
+  ...[...components.entries()].map(([name, value]) => ({
+    id: `fiber:${shortOf(name)}`,
+    label: shortOf(name),
+    kind: 'fiber' as const,
+    value,
+    term: shortOf(name)
+  })),
+  ...[...comboBuckets.entries()].map(([name, bucket]) => ({
+    id: `combo:${name}`,
+    label: name,
+    kind: 'combo' as const,
+    value: bucket.count,
+    term: canonicalComboName.get(name) ?? name,
+    components: [...new Set(bucket.components.map(shortOf))]
+  }))
+];
+
+const fiberIdOf = (short: string) => `fiber:${short}`;
+
+/** 16 种成分的全量共现边（不受 TOP11 折线口径限制）。 */
+const allEdgeMap = new Map<string, FiberEdge>();
+for (const row of rows) {
+  const labels = [...new Set(row.components.map((name) => shortOf(name)))].sort();
+  for (let i = 0; i < labels.length; i++) {
+    for (let j = i + 1; j < labels.length; j++) {
+      const key = `${labels[i]}|${labels[j]}`;
+      const edge = allEdgeMap.get(key);
+      if (edge) edge.weight += 1;
+      else allEdgeMap.set(key, { source: labels[i], target: labels[j], weight: 1 });
+    }
+  }
+}
+
+const networkLinks: FiberLink[] = [
+  ...[...allEdgeMap.values()].map((edge) => ({
+    source: fiberIdOf(edge.source),
+    target: fiberIdOf(edge.target),
+    weight: edge.weight,
+    kind: 'cooccur' as const
+  })),
+  ...networkNodes
+    .filter((node) => node.kind === 'combo' && node.components)
+    .flatMap((node) =>
+      (node.components ?? []).map((component) => ({
+        source: node.id,
+        target: fiberIdOf(component),
+        weight: 1,
+        kind: 'contains' as const
+      }))
+    )
+];
+
+/** 关系网络：16 种成分 + 49 种收录料子，供首页关系图渲染。 */
+const network = {
+  nodes: networkNodes,
+  links: networkLinks
+};
+
 /** 纤维成分占比环形图数据。 */
 const donutRaw = [
   { key: 'cotton', name: '棉', value: components.get('棉') ?? 0, color: 'var(--chart-1)' },
@@ -109,5 +212,6 @@ export const fiberStats: FiberStats = {
   fiberSeries,
   cooccurrence,
   comboSeries: [...combos.values()].sort((a, b) => a - b),
-  donut
+  donut,
+  network
 };

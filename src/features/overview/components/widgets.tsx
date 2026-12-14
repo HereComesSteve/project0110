@@ -23,21 +23,19 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 
-import type { DonutSlice, FiberEdge, FiberPoint, FiberStats, MethodStat } from '../types';
+import type { DonutSlice, FiberNetwork, FiberStats, MethodStat } from '../types';
 
 import { RelationGraph } from './relation-graph';
 
 import { T } from '@/i18n/T';
 // ---------- data ----------
 // 所有指标均来自纤检对照台 standards.mock.json 的实时统计（服务端算好传入）。
-// 时间范围三档只改变折线展示的成分点数量，汇总数字固定为库内总量。
+// 时间范围三档只改变关系图里展示的成分点数量，汇总数字固定为库内总量。
 
 export type Range = '7d' | '30d' | '12m';
 
+/** 时间档位 → 关系图展示的成分数量；12 个月展示全部 16 种。 */
 const rangeCount: Record<Exclude<Range, '12m'>, number> = { '7d': 6, '30d': 9 };
-
-const rangeFiber = (range: Range, series: FiberPoint[]) =>
-  range === '12m' ? series : series.slice(-rangeCount[range]);
 
 // ---------- small pieces ----------
 
@@ -123,19 +121,23 @@ export function RangeToggle({
   );
 }
 
-/** 检测条目总量主图：纤维成分共现关系图，时间档位决定展示的 TOP 成分数量。 */
+/** 检测条目总量主图：成分 + 收录料子的关系网络，时间档位决定展示的成分数量。 */
 export function RevenueChart({
   range,
-  series,
-  edges,
+  network,
   className
 }: {
   range: Range;
   className?: string;
-  series: FiberPoint[];
-  edges: FiberEdge[];
+  network: FiberNetwork;
 }) {
-  return <RelationGraph series={rangeFiber(range, series)} edges={edges} className={className} />;
+  return (
+    <RelationGraph
+      network={network}
+      fiberLimit={range === '12m' ? null : rangeCount[range]}
+      className={className}
+    />
+  );
 }
 
 /** 指标标题 + 范围切换 + 关系图，共用同一个范围状态。 */
@@ -144,7 +146,7 @@ export function RevenuePanel({
   chartClassName,
   size = 'default'
 }: {
-  stats: Pick<FiberStats, 'total' | 'current' | 'fiberSeries' | 'cooccurrence'>;
+  stats: Pick<FiberStats, 'total' | 'current' | 'network'>;
   chartClassName?: string;
   size?: 'default' | 'hero';
 }) {
@@ -178,12 +180,7 @@ export function RevenuePanel({
         </div>
         <RangeToggle value={range} onChange={setRange} />
       </div>
-      <RevenueChart
-        range={range}
-        series={stats.fiberSeries}
-        edges={stats.cooccurrence}
-        className={chartClassName}
-      />
+      <RevenueChart range={range} network={stats.network} className={chartClassName} />
     </div>
   );
 }
