@@ -51,6 +51,25 @@ echo [2/2] Starting dev server at http://localhost:3000
 echo        Keep this window open. Press Ctrl+C to stop.
 echo.
 
+if not defined RVC_ROOT set "RVC_ROOT=D:\RVC\RVC1006Nvidia"
+set "RVC_PY=%RVC_ROOT%\runtime\python.exe"
+netstat -ano | findstr ":9881" | findstr "LISTENING" >nul 2>nul
+if not errorlevel 1 (
+  echo [INFO] Alice voice service already running on port 9881.
+) else if exist "%RVC_PY%" (
+  echo [INFO] Starting Alice voice service on port 9881...
+  start "k02-voice" /min "%RVC_PY%" scripts\rvc-tts-server.py
+) else (
+  echo [WARN] RVC runtime not found: %RVC_PY%
+  echo        Voice synthesis is off. Chat, standards and voice clips still work.
+  echo        To enable it:
+  echo          1. Install the RVC1006Nvidia package ^(NVIDIA GPU + CUDA^)
+  echo          2. Put AL1S.pth under assets\weights and the index under logs\AL1S
+  echo          3. Set RVC_ROOT to that folder, and EDGE_PROXY to your proxy
+  echo             ^(leave EDGE_PROXY empty to connect to Microsoft directly^)
+)
+echo.
+
 start "opening-browser" /min cmd /c "ping -n 7 127.0.0.1 >nul & start http://localhost:3000/dashboard/standards"
 
 call %PM% run dev

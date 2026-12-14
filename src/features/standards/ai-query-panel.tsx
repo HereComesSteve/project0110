@@ -221,6 +221,8 @@ export default function AiQueryPanel({
     mood: 'calm'
   });
   const { activeTheme } = useThemeConfig();
+  // 角色陪伴只属于基沃托斯主题，其他主题保持纯 AI 问答
+  const withCompanion = activeTheme === 'shittim';
   const config = useAiConfigStore((state) => state.config);
   const ready = useAiConfigStore((state) => state.ready);
   const hydrate = useAiConfigStore((state) => state.hydrate);
@@ -311,7 +313,7 @@ export default function AiQueryPanel({
     );
 
     setInput('');
-    setCompanion((prev) => ({ ...prev, mood: 'think' }));
+    if (withCompanion) setCompanion((prev) => ({ ...prev, mood: 'think' }));
     setTurns((prev) => [...prev, { id, question, result: null, status: 'loading' }]);
 
     try {
@@ -339,16 +341,18 @@ export default function AiQueryPanel({
       setTurns((prev) =>
         prev.map((turn) => (turn.id === id ? { ...turn, result, status: 'done' } : turn))
       );
-      if (result.needClarify) {
-        setCompanion({ line: ARIS.clarifyLine, mood: 'awkward' });
-      } else {
-        const mood: CharacterMood =
-          result.stage === '定量' ? 'serious' : result.combo ? 'happy' : 'smile';
-        setCompanion((prev) => ({ ...prev, mood }));
-        void loadLine(result, question);
+      if (withCompanion) {
+        if (result.needClarify) {
+          setCompanion({ line: ARIS.clarifyLine, mood: 'awkward' });
+        } else {
+          const mood: CharacterMood =
+            result.stage === '定量' ? 'serious' : result.combo ? 'happy' : 'smile';
+          setCompanion((prev) => ({ ...prev, mood }));
+          void loadLine(result, question);
+        }
       }
     } catch (error) {
-      setCompanion({ line: ARIS.errorLine, mood: 'surprised' });
+      if (withCompanion) setCompanion({ line: ARIS.errorLine, mood: 'surprised' });
       setTurns((prev) =>
         prev.map((turn) =>
           turn.id === id
@@ -534,7 +538,7 @@ export default function AiQueryPanel({
           </div>
         </div>
       </div>
-      <Companion line={companion.line} mood={companion.mood} />
+      {withCompanion && <Companion line={companion.line} mood={companion.mood} />}
     </div>
   );
 }
