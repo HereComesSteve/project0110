@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { useMemo, useState } from 'react';
-import { comboKeyOf, standardLabel, type ComboGroup } from './matcher';
+import { comboKeyOf, normalizeSearch, standardLabel, type ComboGroup } from './matcher';
 import { STAGES, STATUSES, STATUS_TONE, type StandardRow } from './types';
 
 import { T } from '@/i18n/T';
@@ -43,15 +43,22 @@ export default function AllEntries({
   const nameOf = (row: StandardRow) => nameByKey.get(comboKeyOf(row)) ?? row.fiber_combo;
 
   const filtered = useMemo(() => {
-    const keyword = query.trim().toLowerCase();
+    const keyword = normalizeSearch(query);
     const list = rows.filter((row) => {
       if (stage && row.stage !== stage) return false;
       if (status && row.status !== status) return false;
       if (!keyword) return true;
-      return [nameOf(row), row.method, row.standard_no, row.standard_title ?? '', ...row.components]
-        .join(' ')
-        .toLowerCase()
-        .includes(keyword);
+      // 原始数据是中文，界面按当前语言展示；中英文都要能搜到。
+      return [
+        nameOf(row),
+        row.method,
+        row.standard_no,
+        row.standard_title ?? '',
+        ...row.components
+      ].some(
+        (value) =>
+          normalizeSearch(value).includes(keyword) || normalizeSearch(t(value)).includes(keyword)
+      );
     });
     const factor = sort.desc ? -1 : 1;
     return [...list].sort((a, b) => {

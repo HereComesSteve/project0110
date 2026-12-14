@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { copyWithToast } from '@/lib/clipboard';
 import { cn } from '@/lib/utils';
-import { citationText, standardLabel, type ComboGroup } from './matcher';
+import { citationText, normalizeSearch, standardLabel, type ComboGroup } from './matcher';
 import { STATUS_TONE, type StandardRow } from './types';
 
 import { T } from '@/i18n/T';
@@ -56,15 +56,17 @@ export default function ByFiber({
   const [pickedRowId, setPickedRowId] = useState<string | null>(null);
 
   const visible = useMemo(() => {
-    const keyword = query.trim();
+    const keyword = normalizeSearch(query);
     if (!keyword) return groups;
-    return groups.filter(
-      (group) =>
-        group.name.includes(keyword) ||
-        group.components.some((name) => name.includes(keyword)) ||
-        group.aliases.some((alias) => alias.includes(keyword))
+    return groups.filter((group) =>
+      [group.name, ...group.components, ...group.aliases].some((text) => {
+        // 原始数据是中文，界面按当前语言展示；中英文都要能搜到。
+        return (
+          normalizeSearch(text).includes(keyword) || normalizeSearch(t(text)).includes(keyword)
+        );
+      })
     );
-  }, [groups, query]);
+  }, [groups, query, t]);
 
   const group = groups.find((item) => item.key === activeKey) ?? null;
   const activeRow = group
