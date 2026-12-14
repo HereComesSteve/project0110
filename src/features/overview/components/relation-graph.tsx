@@ -9,11 +9,13 @@ import {
   type PointerEvent as ReactPointerEvent
 } from 'react';
 import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/utils';
 import { T } from '@/i18n/T';
 
 import { FIBER_TERMS, readRecentFiberCounts } from '../../standards/fiber-query-stats';
+import { FIBER_FULL } from '../../standards/fiber-labels';
 import type { FiberNetwork, FiberNode } from '../types';
 
 // 定稿配色：高明度、低饱和的奶油色系，与仪表盘浅蓝白界面协调。
@@ -43,10 +45,25 @@ const DEFAULT_HEIGHT = 210;
 const DRAG_THRESHOLD = 3;
 const FIBER_FONT = 13;
 const COMBO_FONT = 11.5;
+/**
+ * 内圈标签准入：按「渲染后的文本宽度」和「收录条数」两道门。
+ * 只数中文字符是不够的——英文界面下「聚酯」会渲染成 Polyester，日文更长；
+ * 宽度超出内圈单条标签的预算就只留圆点，悬停仍能看到全名与条数。
+ */
+const LABEL_MAX_PX = 90;
+const LABEL_MIN_COUNT = 2;
+/** 标签之间的最小留白，太紧会视觉粘连。 */
+const LABEL_PAD = 3;
 
 const fiberRadius = (value: number) => 4.5 + Math.sqrt(Math.max(value, 1)) * 0.95;
 const comboRadius = (value: number) => 3 + Math.sqrt(Math.max(value, 1)) * 0.8;
-const labelWidth = (text: string, fontSize: number) => text.length * fontSize * 0.98 + 2;
+/** 估算文本宽度：中日韩字符按 1em，西文按 0.56em，否则英文标签会早于实际宽度被判超限。 */
+const labelWidth = (text: string, fontSize: number) => {
+  let width = 0;
+  for (const char of text) width += char.charCodeAt(0) > 0x2e80 ? fontSize : fontSize * 0.56;
+  return width + 2;
+};
+
 
 type Point = { x: number; y: number };
 type LabelAnchor = 'start' | 'middle' | 'end';
@@ -58,6 +75,8 @@ type GraphNode = FiberNode & {
   haloR: number;
   color: string;
   queryCount: number;
+  /** 当前语言下实际渲染的文字，用于测宽与上屏。 */
+  text: string;
   labelDx: number;
   labelDy: number;
   anchor: LabelAnchor;
@@ -102,6 +121,8 @@ export function RelationGraph({
   className?: string;
 }) {
   const router = useRouter();
+  const t = useTranslations();
+  const locale = useLocale();
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const dragRef = useRef<{ id: string; startX: number; startY: number; moved: boolean } | null>(
@@ -150,12 +171,33 @@ export function RelationGraph({
     const cx = width / 2;
     const cy = height / 2;
     const innerRx = Math.min(width * 0.22, 160);
-    const innerRy = Math.max(26, height * 0.18);
+    // 内圈略扁但别太扁：矮到一定程度上下两排名字会贴在一起。
+    const innerRy = Math.max(26, height * 0.22);
 
     const fibers = network.nodes
       .filter((node) => node.kind === 'fiber')
       .sort((a, b) => b.value - a.value)
       .slice(0, fiberLimit ?? undefined);
+
+    const textOf = (node: FiberNode) => (t.has(node.label) ? t(node.label) : node.label);
+    const wantsLabel = (node: FiberNode) =>
+      node.value >= LABEL_MIN_COUNT && labelWidth(textOf(node), FIBER_FONT) <= LABEL_MAX_PX;
+
+    // 有标签的成分均匀铺满整圈：若按条数紧挨着排，前十几个全聚在同一侧，标签也只能堆成一坨。
+    const labeledFibers = fibers.filter(wantsLabel);
+    const tailFibers = fibers.filter((node) => !wantsLabel(node));
+    const ringOrder: FiberNode[] = [];
+    let tick = 0;
+    let nextLabeled = 0;
+    for (let i = 0; i < fibers.length; i++) {
+      tick += labeledFibers.length;
+      if (tick >= fibers.length && nextLabeled < labeledFibers.length) {
+        tick -= fibers.length;
+        ringOrder.push(labeledFibers[nextLabeled++]);
+      } else {
+        ringOrder.push(tailFibers.shift() ?? labeledFibers[nextLabeled++]);
+      }
+    }
 
     const allowed = new Set(fibers.map((node) => node.label));
     const combos = network.nodes.filter(
@@ -168,8 +210,8 @@ export function RelationGraph({
     const outerRy = Math.max(34, (height / 2 - 14) * Math.max(0.82, density));
 
     const fiberAngles = new Map<string, number>();
-    fibers.forEach((node, index) => {
-      fiberAngles.set(node.label, -90 + (index * 360) / Math.max(fibers.length, 1));
+    ringOrder.forEach((node, index) => {
+      fiberAngles.set(node.label, -90 + (index * 360) / Math.max(ringOrder.length, 1));
     });
 
     const toPoint = (angleDeg: number, rx: number, ry: number): Point => {
@@ -177,7 +219,7 @@ export function RelationGraph({
       return { x: cx + rx * Math.cos(rad), y: cy + ry * Math.sin(rad) };
     };
 
-    const fiberBase = fibers.map((node) => {
+    const fiberBase = ringOrder.map((node) => {
       const angle = fiberAngles.get(node.label)!;
       return { node, angle, point: toPoint(angle, innerRx, innerRy), r: fiberRadius(node.value) };
     });
@@ -207,10 +249,11 @@ export function RelationGraph({
         haloR: r,
         color: FIBER_COLOR[node.label] ?? PALETTE[hashIndex(node.label)],
         queryCount: 0,
+        text: textOf(node),
         labelDx: dirX * (r + 7),
         labelDy: dirY * (r + 7),
         anchor: (dirX > 0.3 ? 'start' : dirX < -0.3 ? 'end' : 'middle') as LabelAnchor,
-        showLabel: true
+        showLabel: false
       };
     });
 
@@ -226,6 +269,7 @@ export function RelationGraph({
         haloR: r,
         color: FIBER_COLOR[node.components?.[0] ?? ''] ?? FALLBACK_COLOR,
         queryCount: 0,
+        text: textOf(node),
         labelDx: dirX * (r + 4),
         labelDy: dirY * (r + 4),
         anchor: (dirX > 0.3 ? 'start' : dirX < -0.3 ? 'end' : 'middle') as LabelAnchor,
@@ -241,40 +285,43 @@ export function RelationGraph({
       box.x + box.w <= width - 2 &&
       box.y >= 1 &&
       box.y + box.h <= height - 1 &&
-      !placed.some((item) => overlaps(item, box)) &&
+      !placed.some((item) => overlaps(item, box, LABEL_PAD)) &&
       !obstacles.some((node) => hitsCircle(box, node.x, node.y, node.r + 1));
 
     for (const node of fiberNodes) {
+      // 长名 / 只收 1 条的成分不上标签，圆点保留、连线和点击照旧。
+      if (!wantsLabel(node)) continue;
       const length = Math.hypot(node.labelDx, node.labelDy) || 1;
       const ux = node.labelDx / length;
       const uy = node.labelDy / length;
-      const anchor: LabelAnchor = ux > 0.3 ? 'start' : ux < -0.3 ? 'end' : 'middle';
-      const width0 = labelWidth(node.label, FIBER_FONT);
-      let chosen: Box | null = null;
-      // 成分名优先贴近圆点，挤不下就往外推，保证 16 个名字都在。
-      for (const gap of [6, 14, 22, 30]) {
+      const preferred: LabelAnchor = ux > 0.3 ? 'start' : ux < -0.3 ? 'end' : 'middle';
+      const width0 = labelWidth(node.text, FIBER_FONT);
+      // 只沿径向外推一小段：放不下就说明这一圈真的挤了，宁可少一个名字也不叠字。
+      for (const gap of [6, 12, 18, 24]) {
         const dx = ux * (node.r + gap);
         const dy = uy * (node.r + gap);
-        const box = boxOf(node.x + dx, node.y + dy, width0, 11, anchor);
+        const box = boxOf(node.x + dx, node.y + dy, width0, 12, preferred);
         const inside =
           box.x >= 2 && box.x + box.w <= width - 2 && box.y >= 1 && box.y + box.h <= height - 1;
-        if (inside && !placed.some((item) => overlaps(item, box))) {
-          node.labelDx = dx;
-          node.labelDy = dy;
-          node.anchor = anchor;
-          chosen = box;
-          break;
-        }
+        if (!inside || placed.some((item) => overlaps(item, box, LABEL_PAD))) continue;
+        node.labelDx = dx;
+        node.labelDy = dy;
+        node.anchor = preferred;
+        node.showLabel = true;
+        placed.push(box);
+        break;
       }
-      placed.push(chosen ?? boxOf(node.x, node.y + node.r + 9, width0, 11, 'middle'));
     }
 
     const comboSorted = [...comboNodes].sort((a, b) => b.value - a.value);
+    // 料子名是「棉/聚酯」这类中文组合名，另两种语言没有对应词条，硬标会中英混排。
+    const comboLabels = locale.startsWith('zh');
     for (const node of comboSorted) {
+      if (!comboLabels) break;
       const box = boxOf(
         node.x + node.labelDx,
         node.y + node.labelDy,
-        labelWidth(node.label, COMBO_FONT),
+        labelWidth(node.text, COMBO_FONT),
         9.5,
         node.anchor
       );
@@ -289,7 +336,7 @@ export function RelationGraph({
       (link) => visible.has(link.source) && visible.has(link.target)
     );
     return { nodes: [...fiberNodes, ...comboNodes], links };
-  }, [network, fiberLimit, size.w, size.h]);
+  }, [network, fiberLimit, size.w, size.h, t, locale]);
 
   // 拖动位置按布局签名保存：网络 / 档位 / 容器尺寸变化后自动回到初始排布，无需在 effect 里同步 state。
   const layoutKey = useMemo(
@@ -337,12 +384,13 @@ export function RelationGraph({
   );
 
   const hoveredNode = hovered ? nodeById.get(hovered) : null;
+  /** 悬停文案与内圈标签用同一份渲染文本，避免英文界面里混进中文全名。 */
   const tooltipText = hoveredNode
     ? hoveredNode.kind === 'fiber'
-      ? `${hoveredNode.label} · ${hoveredNode.value} 条 · 近30天查询 ${hoveredNode.queryCount} 次`
-      : `${hoveredNode.label} · ${hoveredNode.value} 条 · 含 ${(hoveredNode.components ?? []).join(' / ')}`
+      ? `${hoveredNode.text} · ${hoveredNode.value} 条 · 近30天查询 ${hoveredNode.queryCount} 次`
+      : `${hoveredNode.text} · ${hoveredNode.value} 条 · 含 ${(hoveredNode.components ?? []).join(' / ')}`
     : '';
-  const tooltipWidth = Math.min(260, tooltipText.length * 11.5 + 26);
+  const tooltipWidth = Math.min(320, tooltipText.length * 11.5 + 26);
   const tooltipBelow = hoveredNode ? hoveredNode.y - hoveredNode.r < 30 : false;
   const tooltipY = hoveredNode
     ? tooltipBelow
@@ -396,7 +444,7 @@ export function RelationGraph({
 
   const openInStandards = (node: GraphNode) => {
     if (node.kind === 'fiber') {
-      const term = FIBER_TERMS[node.label]?.[0] ?? node.label;
+      const term = FIBER_TERMS[node.label]?.[0] ?? FIBER_FULL[node.label] ?? node.label;
       router.push(`/dashboard/standards?view=fiber&fiber=${encodeURIComponent(term)}`);
       return;
     }
@@ -470,8 +518,8 @@ export function RelationGraph({
                 tabIndex={0}
                 aria-label={
                   node.kind === 'fiber'
-                    ? `${node.label}，${node.value} 条，近 30 天查询 ${node.queryCount} 次，点击在对照台匹配`
-                    : `料子 ${node.label}，${node.value} 条，含 ${(node.components ?? []).join('、')}，点击查看检测路线`
+                    ? `${node.text}，${node.value} 条，近 30 天查询 ${node.queryCount} 次，点击在对照台匹配`
+                    : `料子 ${node.text}，${node.value} 条，含 ${(node.components ?? []).join('、')}，点击查看检测路线`
                 }
                 className='cursor-grab outline-none active:cursor-grabbing'
                 onPointerDown={(event) => handlePointerDown(event, node)}
@@ -519,9 +567,15 @@ export function RelationGraph({
                   dominantBaseline='middle'
                   fontWeight={node.kind === 'fiber' ? 600 : 400}
                   fontSize={node.kind === 'fiber' ? FIBER_FONT : COMBO_FONT}
-                  className={node.kind === 'fiber' ? 'fill-foreground' : 'fill-muted-foreground'}
+                  paintOrder='stroke'
+                  strokeWidth={node.kind === 'fiber' ? 3 : 2.6}
+                  strokeLinejoin='round'
+                  className={cn(
+                    node.kind === 'fiber' ? 'fill-foreground' : 'fill-muted-foreground',
+                    'stroke-background'
+                  )}
                 >
-                  <T>{node.label}</T>
+                  {node.text}
                 </text>
               ) : null
             )}
@@ -547,12 +601,12 @@ export function RelationGraph({
               >
                 {hoveredNode.kind === 'fiber' ? (
                   <>
-                    {hoveredNode.label} · {hoveredNode.value} <T>条</T> · <T>近30天查询</T>{' '}
+                    {hoveredNode.text} · {hoveredNode.value} <T>条</T> · <T>近30天查询</T>{' '}
                     {hoveredNode.queryCount} <T>次</T>
                   </>
                 ) : (
                   <>
-                    {hoveredNode.label} · {hoveredNode.value} <T>条</T> · <T>含</T>{' '}
+                    {hoveredNode.text} · {hoveredNode.value} <T>条</T> · <T>含</T>{' '}
                     {(hoveredNode.components ?? []).join(' / ')}
                   </>
                 )}
@@ -563,7 +617,7 @@ export function RelationGraph({
       </div>
       <div className='text-muted-foreground mt-1 shrink-0 text-[11px]'>
         <T>
-          内圈 = 成分（大小按条数）· 外圈 = 收录料子 · 光晕 = 近30天查询 · 拖动调位置，点击去匹配
+          内圈 = 成分（大小按条数，只标常用成分，悬停看条数）· 外圈 = 收录料子 · 光晕 = 近30天查询 · 拖动调位置，点击去匹配
         </T>
       </div>
     </div>

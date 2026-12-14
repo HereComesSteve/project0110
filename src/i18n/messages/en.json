@@ -989,5 +989,6 @@
   "张工": "Mr. Zhang",
   "地址": "Address",
   "省 / 市 / 区 / 详细地址": "Province / City / District / Street address",
-  "创建检测机构": "Create institution"
+  "创建检测机构": "Create institution",
+  "内圈 = 成分（大小按条数，只标常用成分，悬停看条数）· 外圈 = 收录料子 · 光晕 = 近30天查询 · 拖动调位置，点击去匹配": "Inner ring = fibres (sized by count; only common ones are labelled, hover for counts) · Outer ring = collected blends · Glow = searches in the last 30 days · Drag to reposition, click to match"
 }
