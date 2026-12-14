@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 
+import { T } from '@/i18n/T';
 // global-error replaces the root layout when it errors, so globals.css is not
 // loaded here — styles must be inline and self-contained.
 export default function GlobalError({
@@ -28,9 +29,11 @@ export default function GlobalError({
         }}
       >
         <div style={{ textAlign: 'center', padding: '1rem' }}>
-          <h1 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>出错了</h1>
+          <h1 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>
+            <T>出错了</T>
+          </h1>
           <p style={{ color: '#6b7280', marginBottom: '1.25rem' }}>
-            发生了意外错误，请重试。
+            <T>发生了意外错误，请重试。</T>
           </p>
           <button
             onClick={() => reset()}
@@ -43,7 +46,7 @@ export default function GlobalError({
               cursor: 'pointer'
             }}
           >
-            重试
+            <T>重试</T>
           </button>
         </div>
       </body>

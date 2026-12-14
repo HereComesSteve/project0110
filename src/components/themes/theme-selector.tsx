@@ -16,16 +16,19 @@ import { Icons } from '../icons';
 import { Kbd } from '@/components/ui/kbd';
 import { THEMES } from './theme.config';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 export function ThemeSelector() {
+  const t = useTranslations();
   const { activeTheme, setActiveTheme } = useThemeConfig();
 
   return (
     <div className='flex items-center gap-2'>
       <Label htmlFor='theme-selector' className='sr-only'>
-        主题
+        <T>主题</T>
       </Label>
       <Select
-        items={THEMES.map((theme) => ({ value: theme.value, label: theme.name }))}
+        items={THEMES.map((theme) => ({ value: theme.value, label: t(theme.name) }))}
         value={activeTheme}
         onValueChange={(value) => {
           if (value !== null) setActiveTheme(value);
@@ -38,8 +41,10 @@ export function ThemeSelector() {
           <span className='text-muted-foreground hidden sm:block'>
             <Icons.palette />
           </span>
-          <span className='text-muted-foreground block sm:hidden'>主题</span>
-          <SelectValue placeholder='选择主题' />
+          <span className='text-muted-foreground block sm:hidden'>
+            <T>主题</T>
+          </span>
+          <SelectValue placeholder={t('选择主题')} />
           <Kbd>T T</Kbd>
         </SelectTrigger>
         {/* Always a plain dropdown below the trigger. Aligning the selected item over the
@@ -50,10 +55,12 @@ export function ThemeSelector() {
           {THEMES.length > 0 && (
             <>
               <SelectGroup>
-                <SelectLabel>主题</SelectLabel>
+                <SelectLabel>
+                  <T>主题</T>
+                </SelectLabel>
                 {THEMES.map((theme) => (
                   <SelectItem key={theme.name} value={theme.value}>
-                    {theme.name}
+                    {t(theme.name)}
                   </SelectItem>
                 ))}
               </SelectGroup>

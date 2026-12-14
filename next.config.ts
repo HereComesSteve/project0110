@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 const nextConfig: NextConfig = {
   // 局域网 IP 打开时 dev 资源（HMR、字体等）会被 403，页面不 hydrate；只对 `next dev` 生效。
@@ -19,4 +20,6 @@ const nextConfig: NextConfig = {
   }
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+
+export default withNextIntl(nextConfig);

@@ -1,9 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useMemo, useState } from 'react';
 import { comboKeyOf, standardLabel, type ComboGroup } from './matcher';
 import { STAGES, STATUSES, STATUS_TONE, type StandardRow } from './types';
 
+import { T } from '@/i18n/T';
 type SortKey = 'fiber_combo' | 'stage' | 'method' | 'standard_no' | 'status';
 
 const COLUMNS: { key: SortKey | 'year'; label: string; sortable: boolean }[] = [
@@ -22,6 +25,7 @@ export default function AllEntries({
   rows: StandardRow[];
   groups: ComboGroup[];
 }) {
+  const t = useTranslations();
   const [query, setQuery] = useState('');
   const [stage, setStage] = useState('');
   const [status, setStatus] = useState('');
@@ -65,7 +69,7 @@ export default function AllEntries({
       <div className='flex flex-wrap items-center gap-2'>
         <input
           className='skin-input min-w-[200px] flex-1 px-3 py-1.5 text-sm outline-none'
-          placeholder='搜料子 / 方法 / 编号'
+          placeholder={t('搜料子 / 方法 / 编号')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -165,7 +169,9 @@ export default function AllEntries({
                       row.id === selectedId ? 'bg-primary/5' : 'hover:bg-muted/50'
                     }`}
                   >
-                    <td className='px-3 py-1.5 font-medium'>{nameOf(row)}</td>
+                    <td className='px-3 py-1.5 font-medium'>
+                      <T>{nameOf(row)}</T>
+                    </td>
                     <td className='text-muted-foreground px-3 py-1.5'>{row.stage}</td>
                     <td className='px-3 py-1.5'>{row.method}</td>
                     <td className='px-3 py-1.5 font-mono text-xs'>{row.standard_no}</td>
@@ -194,7 +200,9 @@ export default function AllEntries({
         </div>
 
         <div className='skin-card text-card-foreground h-fit p-4'>
-          <div className='mb-3 text-sm font-medium'>条目详情</div>
+          <div className='mb-3 text-sm font-medium'>
+            <T>条目详情</T>
+          </div>
           {selected ? (
             <dl className='flex flex-col gap-2 text-xs'>
               {[
@@ -216,7 +224,9 @@ export default function AllEntries({
               ))}
             </dl>
           ) : (
-            <p className='text-muted-foreground text-xs'>点一行看详情</p>
+            <p className='text-muted-foreground text-xs'>
+              <T>点一行看详情</T>
+            </p>
           )}
         </div>
       </div>

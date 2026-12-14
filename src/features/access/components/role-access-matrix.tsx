@@ -18,7 +18,10 @@ import { CONFIGURABLE_ROLES, ROLE_LABELS } from '@/lib/auth/constants';
 import { accessMutations, accessQueries } from '../api/queries';
 import type { ConfigurableRole, RouteAccess } from '../api/types';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 export default function RoleAccessMatrix() {
+  const t = useTranslations();
   const { data } = useSuspenseQuery(accessQueries.detail());
   const [draft, setDraft] = useState<RouteAccess>(data.routeAccess);
   const queryClient = useQueryClient();
@@ -47,19 +50,23 @@ export default function RoleAccessMatrix() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>角色可见页面</CardTitle>
+        <CardTitle>
+          <T>角色可见页面</T>
+        </CardTitle>
         <CardDescription>
-          勾选后该角色可以在侧边栏进入对应页面；未勾选的页面直接访问会被拦下。
+          <T>勾选后该角色可以在侧边栏进入对应页面；未勾选的页面直接访问会被拦下。</T>
         </CardDescription>
       </CardHeader>
       <CardContent className='space-y-4'>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>页面</TableHead>
+              <TableHead>
+                <T>页面</T>
+              </TableHead>
               {CONFIGURABLE_ROLES.map((role) => (
                 <TableHead key={role} className='w-28 text-center'>
-                  {ROLE_LABELS[role]}
+                  {t(ROLE_LABELS[role])}
                 </TableHead>
               ))}
             </TableRow>
@@ -69,7 +76,9 @@ export default function RoleAccessMatrix() {
               <TableRow key={route.url}>
                 <TableCell>
                   <div className='flex flex-col'>
-                    <span className='font-medium'>{route.title}</span>
+                    <span className='font-medium'>
+                      <T>{route.title}</T>
+                    </span>
                     <span className='text-muted-foreground text-xs'>{route.url}</span>
                   </div>
                 </TableCell>
@@ -79,7 +88,7 @@ export default function RoleAccessMatrix() {
                       <Checkbox
                         checked={draft[role].includes(route.url)}
                         onCheckedChange={() => toggle(role, route.url)}
-                        aria-label={`${ROLE_LABELS[role]} 可见 ${route.title}`}
+                        aria-label={`${t(ROLE_LABELS[role])} · ${t(route.title)}`}
                       />
                     </div>
                   </TableCell>
@@ -95,10 +104,10 @@ export default function RoleAccessMatrix() {
             onClick={() => setDraft(data.routeAccess)}
             disabled={!dirty || mutation.isPending}
           >
-            重置
+            <T>重置</T>
           </Button>
           <Button onClick={() => mutation.mutate(draft)} disabled={!dirty || mutation.isPending}>
-            {mutation.isPending ? '保存中…' : '保存'}
+            {mutation.isPending ? t('保存中…') : t('保存')}
           </Button>
         </div>
       </CardContent>

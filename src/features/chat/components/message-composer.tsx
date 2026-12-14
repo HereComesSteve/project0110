@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { FilePreview } from '@/components/ui/file-preview';
 import type { Attachment } from '../utils/types';
 
+import { T } from '@/i18n/T';
 interface MessageComposerProps {
   draft: string;
   onDraftChange: (text: string) => void;
@@ -33,7 +34,7 @@ export function MessageComposer({
   return (
     <form onSubmit={onSubmit} className='space-y-2 sm:space-y-3' aria-label='回复框'>
       <label htmlFor='messenger-editor' className='sr-only'>
-        输入消息
+        <T>输入消息</T>
       </label>
       <div className='border-border/40 bg-background/80 flex items-end gap-2 rounded-2xl border p-3 backdrop-blur sm:gap-3 sm:rounded-3xl sm:p-4'>
         <div className='min-w-0 flex-1'>

@@ -12,6 +12,7 @@ import { getAllowedRoutes } from '@/lib/auth/access';
 import { isRouteAllowed } from '@/lib/auth/constants';
 import { getSession } from '@/lib/auth/session';
 
+import { T } from '@/i18n/T';
 export const metadata: Metadata = {
   title: '数据概览',
   description: '纤维成分与检测标准查询助手的后台界面',
@@ -24,7 +25,9 @@ export const metadata: Metadata = {
 function NoAccess({ pathname }: { pathname: string }) {
   return (
     <div className='flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center'>
-      <p className='text-lg font-medium'>此页面未对你的角色开放</p>
+      <p className='text-lg font-medium'>
+        <T>此页面未对你的角色开放</T>
+      </p>
       <p className='text-muted-foreground text-sm'>
         {pathname} 需要超级管理员在「用户与权限」中重新分配。
       </p>
@@ -60,7 +63,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           href='#main-content'
           className='bg-background ring-ring sr-only rounded-md px-3 py-2 text-sm font-medium shadow focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 focus:ring-2'
         >
-          跳到主要内容
+          <T>跳到主要内容</T>
         </a>
         <AppSidebar />
         <SidebarInset

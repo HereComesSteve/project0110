@@ -21,6 +21,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { IconLayoutSidebar } from '@tabler/icons-react';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const SIDEBAR_WIDTH = '16rem';
@@ -189,8 +191,12 @@ function Sidebar({
           side={side}
         >
           <SheetHeader className='sr-only'>
-            <SheetTitle>侧边栏</SheetTitle>
-            <SheetDescription>移动端侧边栏。</SheetDescription>
+            <SheetTitle>
+              <T>侧边栏</T>
+            </SheetTitle>
+            <SheetDescription>
+              <T>移动端侧边栏。</T>
+            </SheetDescription>
           </SheetHeader>
           <div className='flex h-full w-full flex-col'>{children}</div>
         </SheetContent>
@@ -245,6 +251,7 @@ function Sidebar({
 }
 
 function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
+  const t = useTranslations();
   const { toggleSidebar } = useSidebar();
 
   return (
@@ -261,22 +268,25 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       {...props}
     >
       <IconLayoutSidebar />
-      <span className='sr-only'>切换侧边栏</span>
+      <span className='sr-only'>
+        <T>切换侧边栏</T>
+      </span>
     </Button>
   );
 }
 
 function SidebarRail({ className, ...props }: React.ComponentProps<'button'>) {
+  const t = useTranslations();
   const { toggleSidebar } = useSidebar();
 
   return (
     <button
       data-sidebar='rail'
       data-slot='sidebar-rail'
-      aria-label='切换侧边栏'
+      aria-label={t('切换侧边栏')}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title='切换侧边栏'
+      title={t('切换侧边栏')}
       className={cn(
         'absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2',
         'in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize',

@@ -1,11 +1,14 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useMemo, useState } from 'react';
 import { copyWithToast } from '@/lib/clipboard';
 import { cn } from '@/lib/utils';
 import { citationText, standardLabel, type ComboGroup } from './matcher';
 import { STATUS_TONE, type StandardRow } from './types';
 
+import { T } from '@/i18n/T';
 function StepDots({ steps }: { steps: ComboGroup['steps'] }) {
   return (
     <span className='flex items-center gap-1'>
@@ -48,6 +51,7 @@ export default function ByFiber({
   activeKey: string | null;
   onSelect: (key: string) => void;
 }) {
+  const t = useTranslations();
   const [query, setQuery] = useState('');
   const [pickedRowId, setPickedRowId] = useState<string | null>(null);
 
@@ -72,14 +76,16 @@ export default function ByFiber({
       <div className='skin-card text-card-foreground flex h-fit min-w-0 flex-col gap-3 p-3 lg:sticky lg:top-4'>
         <input
           className='skin-input w-full px-3 py-1.5 text-sm outline-none'
-          placeholder='搜料子，如 涤棉 / 羊绒'
+          placeholder={t('搜料子，如 涤棉 / 羊绒')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
         <div className='flex items-center justify-between px-1 text-[11px] text-muted-foreground'>
-          <span>{visible.length} 种料子</span>
+          <span>
+            {visible.length} {t('种料子')}
+          </span>
           <span className='flex items-center gap-1'>
-            <span className='bg-success/60 size-1.5 rounded-full' /> 已收录
+            <span className='bg-success/60 size-1.5 rounded-full' /> <T>已收录</T>
           </span>
         </div>
         <div className='flex max-h-[62vh] flex-col gap-0.5 overflow-auto pr-1'>
@@ -99,7 +105,7 @@ export default function ByFiber({
               >
                 <span className='flex min-w-0 items-center justify-between gap-2'>
                   <span className={`truncate text-sm ${active ? 'font-medium' : ''}`}>
-                    {item.name}
+                    <T>{item.name}</T>
                   </span>
                   <StepDots steps={item.steps} />
                 </span>
@@ -111,7 +117,9 @@ export default function ByFiber({
             );
           })}
           {visible.length === 0 && (
-            <p className='text-muted-foreground px-1 py-6 text-center text-xs'>没有匹配的料子</p>
+            <p className='text-muted-foreground px-1 py-6 text-center text-xs'>
+              <T>没有匹配的料子</T>
+            </p>
           )}
         </div>
       </div>
@@ -119,7 +127,7 @@ export default function ByFiber({
       {!group ? (
         <div className='skin-card flex min-h-[320px] flex-col items-center justify-center gap-3 p-6 text-center'>
           <p className='text-muted-foreground text-sm'>
-            从左边选一种料子，右边会列出它的三步检测路线
+            <T>从左边选一种料子，右边会列出它的三步检测路线</T>
           </p>
           <div className='flex flex-wrap justify-center gap-2'>
             {groups
@@ -132,7 +140,7 @@ export default function ByFiber({
                   onClick={() => onSelect(item.key)}
                   className='skin-chip hover:brightness-105'
                 >
-                  {item.name}
+                  <T>{item.name}</T>
                 </button>
               ))}
           </div>
@@ -142,7 +150,9 @@ export default function ByFiber({
           <div className='flex flex-wrap items-start justify-between gap-3'>
             <div className='flex flex-col gap-1'>
               <div className='flex items-center gap-2'>
-                <h2 className='text-lg font-medium'>{group.name}</h2>
+                <h2 className='text-lg font-medium'>
+                  <T>{group.name}</T>
+                </h2>
                 {group.complete ? (
                   <span className='bg-success/10 text-success px-2 py-0.5 text-[11px]'>
                     三步齐全
@@ -189,7 +199,9 @@ export default function ByFiber({
                 </div>
 
                 {step.missing ? (
-                  <p className='text-muted-foreground py-1 text-xs'>未收录</p>
+                  <p className='text-muted-foreground py-1 text-xs'>
+                    <T>未收录</T>
+                  </p>
                 ) : (
                   <div className='flex flex-col gap-1.5'>
                     {step.rows.map((row) => {

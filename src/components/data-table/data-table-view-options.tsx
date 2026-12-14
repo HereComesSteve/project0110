@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/faceted';
 import { IconSettings } from '@tabler/icons-react';
 
+import { T } from '@/i18n/T';
 interface DataTableViewOptionsProps<TData extends RowData> extends React.ComponentProps<
   typeof FacetedContent
 > {
@@ -55,7 +56,7 @@ export function DataTableViewOptions<TData extends RowData>({
           <FacetedTrigger
             render={
               <Button
-                aria-label='选择要显示的列'
+                aria-label={'选择要显示的列'}
                 variant='outline'
                 className='ms-auto hidden lg:flex'
                 disabled={disabled}
@@ -63,18 +64,20 @@ export function DataTableViewOptions<TData extends RowData>({
             }
           >
             <IconSettings className='text-muted-foreground' />
-            列设置
+            <T>列设置</T>
           </FacetedTrigger>
           <FacetedContent
-            aria-label='显示列'
+            aria-label={'显示列'}
             dir={dir}
             align='center'
             className={cn('w-44', className)}
             {...props}
           >
-            <FacetedInput placeholder='搜索列…' />
+            <FacetedInput placeholder={'搜索列…'} />
             <FacetedList>
-              <FacetedEmpty>没有可显示的列</FacetedEmpty>
+              <FacetedEmpty>
+                <T>没有可显示的列</T>
+              </FacetedEmpty>
               <FacetedGroup>
                 {columns.map((column) => (
                   <FacetedItem

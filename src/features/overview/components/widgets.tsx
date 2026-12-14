@@ -27,6 +27,7 @@ import { cn } from '@/lib/utils';
 
 import type { DonutSlice, FiberPoint, FiberStats, MethodStat } from '../types';
 
+import { T } from '@/i18n/T';
 // ---------- data ----------
 // 所有指标均来自纤检对照台 standards.mock.json 的实时统计（服务端算好传入）。
 // 时间范围三档只改变折线展示的成分点数量，汇总数字固定为库内总量。
@@ -113,9 +114,15 @@ export function RangeToggle({
       onValueChange={(next) => next[0] && onChange(next[0] as Range)}
       className={className}
     >
-      <ToggleGroupItem value='7d'>7 天</ToggleGroupItem>
-      <ToggleGroupItem value='30d'>30 天</ToggleGroupItem>
-      <ToggleGroupItem value='12m'>12 个月</ToggleGroupItem>
+      <ToggleGroupItem value='7d'>
+        <T>7 天</T>
+      </ToggleGroupItem>
+      <ToggleGroupItem value='30d'>
+        <T>30 天</T>
+      </ToggleGroupItem>
+      <ToggleGroupItem value='12m'>
+        <T>12 个月</T>
+      </ToggleGroupItem>
     </ToggleGroup>
   );
 }
@@ -194,7 +201,9 @@ export function RevenuePanel({
     <div className='flex flex-1 flex-col gap-4'>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div className='flex flex-col gap-1'>
-          <span className='text-muted-foreground text-sm'>检测条目总量</span>
+          <span className='text-muted-foreground text-sm'>
+            <T>检测条目总量</T>
+          </span>
           <div className='flex flex-wrap items-center gap-2'>
             <span
               className={cn(
@@ -204,7 +213,9 @@ export function RevenuePanel({
             >
               {stats.total}
             </span>
-            <span className='text-muted-foreground text-lg font-normal'>条</span>
+            <span className='text-muted-foreground text-lg font-normal'>
+              <T>条</T>
+            </span>
             <Badge
               variant='outline'
               className='border-transparent bg-success/10 text-success tabular-nums'
@@ -245,7 +256,9 @@ export function GoalRing({ value, className }: { value: number; className?: stri
       </ChartContainer>
       <div className='absolute inset-0 flex flex-col items-center justify-center leading-tight'>
         <span className='text-lg font-semibold tabular-nums'>{value}%</span>
-        <span className='text-muted-foreground text-[9px] whitespace-nowrap'>现行占比</span>
+        <span className='text-muted-foreground text-[9px] whitespace-nowrap'>
+          <T>现行占比</T>
+        </span>
       </div>
     </div>
   );

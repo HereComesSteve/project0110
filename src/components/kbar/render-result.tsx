@@ -1,13 +1,14 @@
 import { KBarResults, useMatches } from 'kbar';
 import ResultItem from './result-item';
 
+import { T } from '@/i18n/T';
 export default function RenderResults() {
   const { results, rootActionId } = useMatches();
 
   if (!results.length) {
     return (
       <div className='text-muted-foreground flex h-full items-center justify-center px-4 text-center text-sm'>
-        没有找到匹配项
+        <T>没有找到匹配项</T>
       </div>
     );
   }

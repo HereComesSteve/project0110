@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { useInfobar, type InfobarContent } from '@/components/ui/infobar';
 import { cn } from '@/lib/utils';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 interface InfoButtonProps extends Omit<React.ComponentProps<typeof Button>, 'content'> {
   content: InfobarContent;
   variant?: 'default' | 'ghost' | 'outline' | 'secondary' | 'destructive' | 'link';
@@ -19,6 +21,7 @@ export function InfoButton({
   size = 'icon',
   ...props
 }: InfoButtonProps) {
+  const t = useTranslations();
   const { setContent, setOpen } = useInfobar();
 
   // Set content on mount so the infobar has it ready, but don't force it open
@@ -40,11 +43,13 @@ export function InfoButton({
       size={size}
       className={cn('shrink-0', className)}
       onClick={handleClick}
-      aria-label='查看说明'
+      aria-label={t('查看说明')}
       {...props}
     >
       <Icons.info className='h-4 w-4' />
-      <span className='sr-only'>查看说明</span>
+      <span className='sr-only'>
+        <T>查看说明</T>
+      </span>
     </Button>
   );
 }

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { Conversation } from '../utils/types';
 
+import { useTranslations } from 'next-intl';
 const statusDotColor = {
   online: 'bg-green-500',
   offline: 'bg-red-500'
@@ -16,6 +17,7 @@ interface ChatHeaderProps {
 }
 
 export function ChatHeader({ conversation }: ChatHeaderProps) {
+  const t = useTranslations();
   return (
     <header className='flex flex-wrap items-center justify-between gap-3 sm:gap-4'>
       <div className='flex items-center gap-2 sm:gap-3'>
@@ -30,7 +32,7 @@ export function ChatHeader({ conversation }: ChatHeaderProps) {
               'border-background absolute right-0 bottom-0 inline-flex h-3 w-3 rounded-full border-2 sm:h-3.5 sm:w-3.5',
               statusDotColor[conversation.status]
             )}
-            aria-label={conversation.status === 'online' ? '在线' : '离线'}
+            aria-label={conversation.status === 'online' ? t('在线') : t('离线')}
           />
         </div>
         <div>

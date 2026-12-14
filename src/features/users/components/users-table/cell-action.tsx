@@ -17,6 +17,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { UserFormSheet } from '../user-form-sheet';
 
+import { T } from '@/i18n/T';
 interface CellActionProps {
   data: User;
 }
@@ -49,19 +50,23 @@ export function CellAction({ data }: CellActionProps) {
       <UserFormSheet user={data} open={editOpen} onOpenChange={setEditOpen} />
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger render={<Button variant='ghost' className='h-8 w-8 p-0' />}>
-          <span className='sr-only'>打开菜单</span>
+          <span className='sr-only'>
+            <T>打开菜单</T>
+          </span>
           <Icons.ellipsis className='h-4 w-4' />
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end'>
           <DropdownMenuGroup>
-            <DropdownMenuLabel>操作</DropdownMenuLabel>
+            <DropdownMenuLabel>
+              <T>操作</T>
+            </DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuGroup>
             <DropdownMenuItem onClick={() => setEditOpen(true)}>
-              <Icons.edit className='mr-2 h-4 w-4' /> 编辑
+              <Icons.edit className='mr-2 h-4 w-4' /> <T>编辑</T>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
-              <Icons.trash className='mr-2 h-4 w-4' /> 删除
+              <Icons.trash className='mr-2 h-4 w-4' /> <T>删除</T>
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>

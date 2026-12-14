@@ -30,7 +30,7 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
   {
     id: 'name',
     accessorKey: 'name',
-    header: ({ column }) => <DataTableColumnHeader column={column} label='商品名称' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label={'商品名称'} />,
     cell: ({ cell }) => <div>{cell.getValue<Product['name']>()}</div>,
     meta: {
       label: '商品名称',
@@ -44,7 +44,7 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
     id: 'category',
     accessorKey: 'category',
     enableSorting: false,
-    header: ({ column }) => <DataTableColumnHeader column={column} label='分类' />,
+    header: ({ column }) => <DataTableColumnHeader column={column} label={'分类'} />,
     cell: ({ cell }) => {
       const status = cell.getValue<Product['category']>();
       const Icon = status === 'active' ? Icons.circleCheck : Icons.xCircle;

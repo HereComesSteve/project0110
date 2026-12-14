@@ -13,6 +13,8 @@ import { ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { DateRange } from 'react-day-picker';
 import { Icons } from '@/components/icons';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 // Schema — validated on submit, errors display next to each field
 const demoFormSchema = z.object({
   name: z.string().min(2, '姓名至少 2 个字符'),
@@ -74,6 +76,7 @@ const genderOptions = [
 ];
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
+  const t = useTranslations();
   return (
     <div className='space-y-1'>
       <Separator />
@@ -112,6 +115,7 @@ type DemoFormValues = {
 };
 
 export default function DemoForm() {
+  const t = useTranslations();
   const form = useAppForm({
     defaultValues: {
       name: '',
@@ -152,9 +156,11 @@ export default function DemoForm() {
     <div className='grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]'>
       <Card>
         <CardHeader>
-          <CardTitle className='text-2xl font-bold'>表单控件总览</CardTitle>
+          <CardTitle className='text-2xl font-bold'>
+            <T>表单控件总览</T>
+          </CardTitle>
           <p className='text-muted-foreground'>
-            覆盖常见表单控件 —— 基于 TanStack Form + shadcn/ui
+            <T>覆盖常见表单控件 —— 基于 TanStack Form + shadcn/ui</T>
           </p>
         </CardHeader>
         <CardContent>
@@ -168,13 +174,15 @@ export default function DemoForm() {
             }}
           >
             {/* ─── TEXT INPUTS ─── */}
-            <SectionTitle>文本输入</SectionTitle>
+            <SectionTitle>
+              <T>文本输入</T>
+            </SectionTitle>
 
             <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <form.AppField
                 name='name'
                 children={(field) => (
-                  <field.TextField label='姓名' required placeholder='张三' />
+                  <field.TextField label={t('姓名')} required placeholder='张三' />
                 )}
               />
 
@@ -187,14 +195,14 @@ export default function DemoForm() {
                     if (!value || value.length < 3) return undefined;
                     await new Promise((r) => setTimeout(r, 500));
                     if (value === 'taken@example.com') {
-                      return { message: '该邮箱已被注册' };
+                      return { message: t('该邮箱已被注册') };
                     }
                     return undefined;
                   }
                 }}
                 children={(field) => (
                   <field.TextField
-                    label='邮箱'
+                    label={t('邮箱')}
                     required
                     type='email'
                     placeholder='zhangsan@example.com'
@@ -206,10 +214,10 @@ export default function DemoForm() {
                 name='password'
                 children={(field) => (
                   <field.TextField
-                    label='密码'
+                    label={t('密码')}
                     required
                     type='password'
-                    placeholder='至少 8 个字符'
+                    placeholder={t('至少 8 个字符')}
                   />
                 )}
               />
@@ -218,7 +226,7 @@ export default function DemoForm() {
                 name='age'
                 children={(field) => (
                   <field.TextField
-                    label='年龄'
+                    label={t('年龄')}
                     required
                     type='number'
                     min={18}
@@ -232,7 +240,7 @@ export default function DemoForm() {
                 name='phone'
                 children={(field) => (
                   <field.TextField
-                    label='手机号'
+                    label={t('手机号')}
                     required
                     type='tel'
                     placeholder='138 0000 0000'
@@ -243,7 +251,11 @@ export default function DemoForm() {
               <form.AppField
                 name='website'
                 children={(field) => (
-                  <field.TextField label='个人网站' type='url' placeholder='https://example.com' />
+                  <field.TextField
+                    label={t('个人网站')}
+                    type='url'
+                    placeholder='https://example.com'
+                  />
                 )}
               />
             </FieldGroup>
@@ -253,9 +265,9 @@ export default function DemoForm() {
               name='bio'
               children={(field) => (
                 <field.TextareaField
-                  label='个人简介'
+                  label={t('个人简介')}
                   required
-                  placeholder='简单介绍一下自己…'
+                  placeholder={t('简单介绍一下自己…')}
                   maxLength={500}
                   rows={4}
                   showCount
@@ -264,7 +276,9 @@ export default function DemoForm() {
             />
 
             {/* ─── SELECT & COMBOBOX ─── */}
-            <SectionTitle>下拉选择与组合框</SectionTitle>
+            <SectionTitle>
+              <T>下拉选择与组合框</T>
+            </SectionTitle>
 
             <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <form.AppField
@@ -274,7 +288,7 @@ export default function DemoForm() {
                     label='国家/地区'
                     required
                     options={countryOptions}
-                    placeholder='请选择国家/地区'
+                    placeholder={t('请选择国家/地区')}
                   />
                 )}
               />
@@ -283,27 +297,29 @@ export default function DemoForm() {
                 name='framework'
                 children={(field) => (
                   <field.ComboboxField
-                    label='技术框架'
+                    label={t('技术框架')}
                     required
-                    description='支持搜索的下拉框'
+                    description={t('支持搜索的下拉框')}
                     options={frameworkOptions}
-                    placeholder='搜索框架…'
+                    placeholder={t('搜索框架…')}
                   />
                 )}
               />
             </FieldGroup>
 
             {/* ─── CHECKBOX & RADIO ─── */}
-            <SectionTitle>复选框与单选框</SectionTitle>
+            <SectionTitle>
+              <T>复选框与单选框</T>
+            </SectionTitle>
 
             <form.AppField
               name='interests'
               mode='array'
               children={(field) => (
                 <field.CheckboxGroupField
-                  label='兴趣'
+                  label={t('兴趣')}
                   required
-                  description='可多选'
+                  description={t('可多选')}
                   options={interestOptions}
                   className='grid grid-cols-2 gap-3 md:grid-cols-3'
                 />
@@ -322,19 +338,21 @@ export default function DemoForm() {
             <form.AppField
               name='gender'
               children={(field) => (
-                <field.RadioGroupField label='性别' required options={genderOptions} />
+                <field.RadioGroupField label={t('性别')} required options={genderOptions} />
               )}
             />
 
             {/* ─── TOGGLE & SWITCH ─── */}
-            <SectionTitle>开关与切换</SectionTitle>
+            <SectionTitle>
+              <T>开关与切换</T>
+            </SectionTitle>
 
             <form.AppField
               name='newsletter'
               children={(field) => (
                 <field.SwitchField
-                  label='订阅邮件通知'
-                  description='接收新功能与产品更新'
+                  label={t('订阅邮件通知')}
+                  description={t('接收新功能与产品更新')}
                 />
               )}
             />
@@ -343,17 +361,14 @@ export default function DemoForm() {
               name='formatting'
               mode='array'
               children={(field) => (
-                <field.ToggleGroupField
-                  label='文本格式'
-                  description='可多选的切换组'
-                >
-                  <ToggleGroupItem value='bold' aria-label='加粗'>
+                <field.ToggleGroupField label={t('文本格式')} description={t('可多选的切换组')}>
+                  <ToggleGroupItem value='bold' aria-label={t('加粗')}>
                     <Icons.bold className='h-4 w-4' />
                   </ToggleGroupItem>
-                  <ToggleGroupItem value='italic' aria-label='斜体'>
+                  <ToggleGroupItem value='italic' aria-label={t('斜体')}>
                     <Icons.italic className='h-4 w-4' />
                   </ToggleGroupItem>
-                  <ToggleGroupItem value='underline' aria-label='下划线'>
+                  <ToggleGroupItem value='underline' aria-label={t('下划线')}>
                     <Icons.underline className='h-4 w-4' />
                   </ToggleGroupItem>
                 </field.ToggleGroupField>
@@ -363,18 +378,20 @@ export default function DemoForm() {
             <form.AppField
               name='terms'
               children={(field) => (
-                <field.CheckboxField label='我已阅读并同意服务条款' required />
+                <field.CheckboxField label={t('我已阅读并同意服务条款')} required />
               )}
             />
 
             {/* ─── SLIDER ─── */}
-            <SectionTitle>滑块</SectionTitle>
+            <SectionTitle>
+              <T>滑块</T>
+            </SectionTitle>
 
             <form.AppField
               name='rating'
               children={(field) => (
                 <field.SliderField
-                  label='总体评分'
+                  label={t('总体评分')}
                   description='给你的体验打个分（0-10）'
                   min={0}
                   max={10}
@@ -384,14 +401,16 @@ export default function DemoForm() {
             />
 
             {/* ─── DATE & TIME ─── */}
-            <SectionTitle>日期与时间</SectionTitle>
+            <SectionTitle>
+              <T>日期与时间</T>
+            </SectionTitle>
 
             <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <form.AppField
                 name='birthDate'
                 children={(field) => (
                   <field.DatePickerField
-                    label='出生日期'
+                    label={t('出生日期')}
                     disabledDates={(date) => date > new Date()}
                   />
                 )}
@@ -399,27 +418,25 @@ export default function DemoForm() {
 
               <form.AppField
                 name='eventTime'
-                children={(field) => <field.TextField label='事件时间' type='time' />}
+                children={(field) => <field.TextField label={t('事件时间')} type='time' />}
               />
             </FieldGroup>
 
             <form.AppField
               name='dateRange'
-              children={(field) => <field.DateRangeField label='日期范围' />}
+              children={(field) => <field.DateRangeField label={t('日期范围')} />}
             />
 
             {/* ─── SPECIAL INPUTS ─── */}
-            <SectionTitle>特殊输入</SectionTitle>
+            <SectionTitle>
+              <T>特殊输入</T>
+            </SectionTitle>
 
             <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <form.AppField
                 name='otp'
                 children={(field) => (
-                  <field.OtpField
-                    label='验证码'
-                    required
-                    description='6 位数字验证码'
-                  />
+                  <field.OtpField label={t('验证码')} required description={t('6 位数字验证码')} />
                 )}
               />
 
@@ -427,8 +444,8 @@ export default function DemoForm() {
                 name='favoriteColor'
                 children={(field) => (
                   <field.ColorField
-                    label='喜欢的颜色'
-                    description='系统取色器，支持十六进制色值'
+                    label={t('喜欢的颜色')}
+                    description={t('系统取色器，支持十六进制色值')}
                   />
                 )}
               />
@@ -439,22 +456,24 @@ export default function DemoForm() {
               mode='array'
               children={(field) => (
                 <field.TagsField
-                  label='标签'
+                  label={t('标签')}
                   required
-                  description='按回车或点“添加”创建标签'
+                  description={t('按回车或点“添加”创建标签')}
                 />
               )}
             />
 
             {/* ─── FILE UPLOAD ─── */}
-            <SectionTitle>文件上传</SectionTitle>
+            <SectionTitle>
+              <T>文件上传</T>
+            </SectionTitle>
 
             <form.AppField
               name='avatar'
               children={(field) => (
                 <field.FileUploadField
-                  label='头像'
-                  description='拖拽或点击上传（不超过 5MB）'
+                  label={t('头像')}
+                  description={t('拖拽或点击上传（不超过 5MB）')}
                   maxSize={5000000}
                   maxFiles={1}
                 />
@@ -470,10 +489,12 @@ export default function DemoForm() {
                 onClick={() => form.reset()}
                 className='flex-1'
               >
-                重置
+                <T>重置</T>
               </Button>
               <form.AppForm>
-                <form.SubmitButton className='flex-1'>提交表单</form.SubmitButton>
+                <form.SubmitButton className='flex-1'>
+                  <T>提交表单</T>
+                </form.SubmitButton>
               </form.AppForm>
             </div>
           </form>
@@ -484,7 +505,9 @@ export default function DemoForm() {
       <div className='xl:sticky xl:top-0 xl:self-start'>
         <Card>
           <CardHeader>
-            <CardTitle>表单数据预览</CardTitle>
+            <CardTitle>
+              <T>表单数据预览</T>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <pre className='bg-muted max-h-[70vh] overflow-auto rounded-lg p-4 text-xs'>

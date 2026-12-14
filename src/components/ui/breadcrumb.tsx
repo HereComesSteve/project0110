@@ -5,6 +5,7 @@ import { useRender } from '@base-ui/react/use-render';
 import { cn } from '@/lib/utils';
 import { IconChevronRight, IconDots } from '@tabler/icons-react';
 
+import { T } from '@/i18n/T';
 function Breadcrumb({ className, ...props }: React.ComponentProps<'nav'>) {
   return (
     <nav aria-label='breadcrumb' data-slot='breadcrumb' className={cn(className)} {...props} />
@@ -87,7 +88,9 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<'span'
       {...props}
     >
       <IconDots />
-      <span className='sr-only'>更多</span>
+      <span className='sr-only'>
+        <T>更多</T>
+      </span>
     </span>
   );
 }

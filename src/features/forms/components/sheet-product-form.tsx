@@ -16,6 +16,8 @@ import {
 import { Icons } from '@/components/icons';
 import { useState } from 'react';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 const productSchema = z.object({
   name: z.string().min(2, '商品名称至少 2 个字符'),
   category: z.string().min(1, '请选择分类'),
@@ -31,6 +33,7 @@ const categoryOptions = [
 ];
 
 export default function SheetProductForm() {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
 
   const form = useAppForm({
@@ -54,12 +57,16 @@ export default function SheetProductForm() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button />}>
         <Icons.add className='mr-2 h-4 w-4' />
-        新增商品
+        <T>新增商品</T>
       </SheetTrigger>
       <SheetContent className='flex flex-col'>
         <SheetHeader>
-          <SheetTitle>新增商品</SheetTitle>
-          <SheetDescription>填写下面的信息以创建商品。</SheetDescription>
+          <SheetTitle>
+            <T>新增商品</T>
+          </SheetTitle>
+          <SheetDescription>
+            <T>填写下面的信息以创建商品。</T>
+          </SheetDescription>
         </SheetHeader>
 
         <div className='flex-1 overflow-auto'>
@@ -75,7 +82,11 @@ export default function SheetProductForm() {
               <form.AppField
                 name='name'
                 children={(field) => (
-                  <field.TextField label='商品名称' required placeholder='请输入商品名称' />
+                  <field.TextField
+                    label={t('商品名称')}
+                    required
+                    placeholder={t('请输入商品名称')}
+                  />
                 )}
               />
 
@@ -83,10 +94,10 @@ export default function SheetProductForm() {
                 name='category'
                 children={(field) => (
                   <field.SelectField
-                    label='分类'
+                    label={t('分类')}
                     required
                     options={categoryOptions}
-                    placeholder='请选择分类'
+                    placeholder={t('请选择分类')}
                   />
                 )}
               />
@@ -95,7 +106,7 @@ export default function SheetProductForm() {
                 name='price'
                 children={(field) => (
                   <field.TextField
-                    label='价格'
+                    label={t('价格')}
                     required
                     type='number'
                     min={0}
@@ -109,9 +120,9 @@ export default function SheetProductForm() {
                 name='description'
                 children={(field) => (
                   <field.TextareaField
-                    label='商品描述'
+                    label={t('商品描述')}
                     required
-                    placeholder='请输入商品描述'
+                    placeholder={t('请输入商品描述')}
                     maxLength={500}
                     rows={4}
                     showCount
@@ -124,10 +135,10 @@ export default function SheetProductForm() {
 
         <SheetFooter>
           <Button type='button' variant='outline' onClick={() => setOpen(false)}>
-            取消
+            <T>取消</T>
           </Button>
           <Button type='submit' form='sheet-product-form'>
-            创建商品
+            <T>创建商品</T>
           </Button>
         </SheetFooter>
       </SheetContent>

@@ -27,6 +27,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { IconCircleX, IconCirclePlus } from '@tabler/icons-react';
 
+import { T } from '@/i18n/T';
 interface DataTableFacetedFilterProps<TData extends RowData, TValue> {
   column?: Column<DataTableFeatures, TData, TValue>;
   title?: string;
@@ -128,7 +129,9 @@ function DataTableFacetedFilterContent<TData extends RowData, TValue>({
       <FacetedContent aria-label={`${title}筛选`} dir={dir} className='w-50'>
         <FacetedInput placeholder={title} />
         <FacetedList className='max-h-full'>
-          <FacetedEmpty>没有匹配项</FacetedEmpty>
+          <FacetedEmpty>
+            <T>没有匹配项</T>
+          </FacetedEmpty>
           <FacetedGroup className='max-h-75 scroll-py-1 overflow-x-hidden overflow-y-auto'>
             {options.map((option) => (
               <FacetedItem key={option.value} value={option.value}>
@@ -138,7 +141,9 @@ function DataTableFacetedFilterContent<TData extends RowData, TValue>({
               </FacetedItem>
             ))}
           </FacetedGroup>
-          <FacetedClear>清除筛选</FacetedClear>
+          <FacetedClear>
+            <T>清除筛选</T>
+          </FacetedClear>
         </FacetedList>
       </FacetedContent>
     </Faceted>

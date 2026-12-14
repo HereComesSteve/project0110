@@ -12,6 +12,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useControllableState } from '@/hooks/use-controllable-state';
 import { cn, formatBytes } from '@/lib/utils';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 export interface FileUploaderProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
    * Value of the uploader.
@@ -90,6 +92,7 @@ export interface FileUploaderProps extends React.HTMLAttributes<HTMLDivElement> 
 }
 
 export function FileUploader(props: FileUploaderProps) {
+  const t = useTranslations();
   const {
     value: valueProp,
     onValueChange,
@@ -112,7 +115,7 @@ export function FileUploader(props: FileUploaderProps) {
   const onDrop = React.useCallback(
     (acceptedFiles: File[], rejectedFiles: FileRejection[]) => {
       if (!multiple && maxFiles === 1 && acceptedFiles.length > 1) {
-        toast.error('一次只能上传 1 个文件');
+        toast.error(t('一次只能上传 1 个文件'));
         return;
       }
 
@@ -198,13 +201,15 @@ export function FileUploader(props: FileUploaderProps) {
             )}
             {...dropzoneProps}
           >
-            <input {...getInputProps()} aria-label='上传文件' />
+            <input {...getInputProps()} aria-label={t('上传文件')} />
             {isDragActive ? (
               <div className='flex flex-col items-center justify-center gap-4 sm:px-5'>
                 <div className='rounded-full border border-dashed p-3'>
                   <Icons.upload className='text-muted-foreground size-7' aria-hidden='true' />
                 </div>
-                <p className='text-muted-foreground font-medium'>把文件放到这里</p>
+                <p className='text-muted-foreground font-medium'>
+                  <T>把文件放到这里</T>
+                </p>
               </div>
             ) : (
               <div className='flex flex-col items-center justify-center gap-4 sm:px-5'>
@@ -213,12 +218,12 @@ export function FileUploader(props: FileUploaderProps) {
                 </div>
                 <div className='space-y-px'>
                   <p className='text-muted-foreground font-medium'>
-                    把文件拖到这里，或点击选择文件
+                    <T>把文件拖到这里，或点击选择文件</T>
                   </p>
                   <p className='text-muted-foreground/70 text-sm'>
                     可上传
                     {maxFiles > 1
-                      ? ` ${maxFiles === Infinity ? '多个' : maxFiles}
+                      ? ` ${maxFiles === Infinity ? t('多个') : maxFiles}
                       个文件（每个不超过 ${formatBytes(maxSize)}）`
                       : ` 1 个文件（不超过 ${formatBytes(maxSize)}）`}
                   </p>
@@ -284,7 +289,9 @@ function FileCard({ file, progress, onRemove }: FileCardProps) {
           className='size-8 rounded-full'
         >
           <Icons.close className='text-muted-foreground' />
-          <span className='sr-only'>移除文件</span>
+          <span className='sr-only'>
+            <T>移除文件</T>
+          </span>
         </Button>
       </div>
     </div>

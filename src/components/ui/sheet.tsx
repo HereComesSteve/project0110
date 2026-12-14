@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { IconX } from '@tabler/icons-react';
 
+import { T } from '@/i18n/T';
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot='sheet' {...props} />;
 }
@@ -65,7 +66,9 @@ function SheetContent({
             render={<Button variant='ghost' className='absolute top-3 right-3' size='icon-sm' />}
           >
             <IconX />
-            <span className='sr-only'>关闭</span>
+            <span className='sr-only'>
+              <T>关闭</T>
+            </span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>
