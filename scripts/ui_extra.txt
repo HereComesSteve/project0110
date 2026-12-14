@@ -562,3 +562,16 @@ usersServerHydration|服务端组件通过 searchParamsCache 读取查询参数�
 小林给你发来消息|Xiao Lin sent you a message|小林からメッセージが届きました
 小林：我们同步一下首页概览的数据口径？|Xiao Lin: can we align on how the overview numbers are defined?|小林：ホーム概要の数値定義をすり合わせましょうか？
 打开消息|Open messages|メッセージを開く
+标准档案|Standard record|標準レコード
+英文名称|English title|英語名称
+发布日期|Published on|発行日
+实施日期|Effective from|施行日
+ICS 分类号|ICS classification|ICS分類番号
+提出单位|Proposed by|提出機関
+归口单位|Technical committee|所管委員会
+起草单位|Drafting units|起草機関
+主要起草人|Principal drafters|主な起草者
+原文文件|Source file|原文ファイル
+字段由名称推断，待核|Fields inferred from the title, pending review|項目は規格名から推定、要確認
+适用配对|Applicable fibre pairs|適用ペア
+工艺流程|Procedure|工程フロー

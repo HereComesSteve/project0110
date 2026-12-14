@@ -953,5 +953,18 @@
   "打开看板": "Open board",
   "小林给你发来消息": "Xiao Lin sent you a message",
   "小林：我们同步一下首页概览的数据口径？": "Xiao Lin: can we align on how the overview numbers are defined?",
-  "打开消息": "Open messages"
+  "打开消息": "Open messages",
+  "标准档案": "Standard record",
+  "英文名称": "English title",
+  "发布日期": "Published on",
+  "实施日期": "Effective from",
+  "ICS 分类号": "ICS classification",
+  "提出单位": "Proposed by",
+  "归口单位": "Technical committee",
+  "起草单位": "Drafting units",
+  "主要起草人": "Principal drafters",
+  "原文文件": "Source file",
+  "字段由名称推断，待核": "Fields inferred from the title, pending review",
+  "适用配对": "Applicable fibre pairs",
+  "工艺流程": "Procedure"
 }

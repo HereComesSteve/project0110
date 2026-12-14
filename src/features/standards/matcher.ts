@@ -40,6 +40,7 @@ export function matches(
       row.method,
       row.standard_no,
       row.standard_title ?? '',
+      row.applicable_partners ?? '',
       ...row.components
     ]
       .join(' ')
@@ -61,7 +62,10 @@ export type PathStep = {
 };
 
 export function buildDetectionPath(rows: StandardRow[]): PathStep[] {
-  const pure = rows.length > 0 && rows[0].components.length === 1;
+  // 单成分为纯纺，第 2 步无需定量；但「某纤维与某些其他纤维的混合物」这类标准
+  // 只落了主体纤维一个成分却自带定量步骤，不能当纯纺跳过。
+  const pure =
+    rows.length > 0 && rows[0].components.length === 1 && !rows.some((row) => row.path_step === 2);
   return [1, 2, 3].map((step) => {
     const hits = rows.filter((row) => row.path_step === step);
     const methods = new Set(hits.map((row) => row.method));

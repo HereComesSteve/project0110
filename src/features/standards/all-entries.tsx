@@ -58,6 +58,8 @@ export default function AllEntries({
         row.method,
         row.standard_no,
         row.standard_title ?? '',
+        // 适用配对里往往写着可搭配的纤维，搜「聚丙烯」也应命中
+        row.applicable_partners ?? '',
         ...row.components
       ].some(
         (value) =>
@@ -74,6 +76,25 @@ export default function AllEntries({
 
   const selected = rows.find((row) => row.id === selectedId) ?? null;
   const dirty = query || stage || status;
+
+  // 标准档案：只有来自「标准元数据.csv」的条目才有这些列，空的整项不展示
+  const archive = (
+    selected
+      ? ([
+          ['适用配对', selected.applicable_partners],
+          ['工艺流程', selected.procedure],
+          ['英文名称', selected.title_en],
+          ['发布日期', selected.published_on],
+          ['实施日期', selected.effective_on],
+          ['ICS 分类号', selected.ics],
+          ['提出单位', selected.proposed_by],
+          ['归口单位', selected.technical_committee],
+          ['起草单位', selected.drafting_units?.join('、')],
+          ['主要起草人', selected.drafters?.join('、')],
+          ['原文文件', selected.pdf_file]
+        ] as [string, string | undefined][])
+      : []
+  ).filter((item): item is [string, string] => Boolean(item[1]));
 
   return (
     <div className='flex flex-col gap-3'>
@@ -184,7 +205,11 @@ export default function AllEntries({
                       <T>{nameOf(row)}</T>
                     </td>
                     <td className='text-muted-foreground px-3 py-1.5'>{row.stage}</td>
-                    <td className='px-3 py-1.5'>{row.method}</td>
+                    <td className='px-3 py-1.5'>
+                      <span className='line-clamp-2 block max-w-[260px]' title={row.method}>
+                        {row.method}
+                      </span>
+                    </td>
                     <td className='px-3 py-1.5 font-mono text-xs'>{row.standard_no}</td>
                     <td className='text-muted-foreground px-3 py-1.5 text-xs'>
                       {row.standard_year || '—'}
@@ -238,6 +263,34 @@ export default function AllEntries({
             <p className='text-muted-foreground text-xs'>
               <T>点一行看详情</T>
             </p>
+          )}
+
+          {selected && archive.length > 0 && (
+            <div className='border-border mt-3 border-t pt-3'>
+              <div className='mb-2 flex flex-wrap items-center gap-2 text-xs font-medium'>
+                <T>标准档案</T>
+                {selected.inferred_fields && selected.inferred_fields.length > 0 && (
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-normal ${
+                      STATUS_TONE['待核'] ?? 'bg-muted text-muted-foreground'
+                    }`}
+                    title={selected.inferred_fields.join(', ')}
+                  >
+                    <T>字段由名称推断，待核</T>
+                  </span>
+                )}
+              </div>
+              <dl className='flex flex-col gap-2 text-xs'>
+                {archive.map(([label, value]) => (
+                  <div key={label} className='flex flex-col gap-0.5'>
+                    <dt className='text-muted-foreground'>
+                      <T>{label}</T>
+                    </dt>
+                    <dd className='break-words'>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           )}
         </div>
       </div>
