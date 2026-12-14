@@ -57,7 +57,7 @@ export default function ProductForm({
       name: initialData?.name ?? '',
       category: initialData?.category ?? '',
       price: initialData?.price,
-      description: initialData?.description ?? ''
+      description: initialData ? t(initialData.description) : ''
     } as ProductFormValues,
     validators: {
       onSubmit: productSchema

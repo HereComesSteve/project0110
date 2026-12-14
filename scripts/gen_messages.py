@@ -438,17 +438,20 @@ if os.path.exists(_extra):
     with open(_extra, encoding='utf-8') as f:
         RAW = RAW + [ln.rstrip('\n') for ln in f if ln.strip()]
 
-
 def parse():
     zh, en, ja = {}, {}, {}
     for line in RAW:
         if not line.strip():
             continue
-        parts = line.split('|')
-        if len(parts) != 3:
+        parts = [p.strip() for p in line.split('|')]
+        if len(parts) == 3:
+            k, e, j = parts
+            zh[k] = k
+        elif len(parts) == 4:
+            k, zh_text, e, j = parts
+            zh[k] = zh_text
+        else:
             raise SystemExit(f'bad line: {line}')
-        k, e, j = [p.strip() for p in parts]
-        zh[k] = k
         en[k] = e
         ja[k] = j
     return zh, en, ja
@@ -458,7 +461,7 @@ if __name__ == '__main__':
     out = os.path.join(os.path.dirname(__file__), '..', 'src', 'i18n', 'messages')
     os.makedirs(out, exist_ok=True)
     for name, data in [('zh', zh), ('en', en), ('ja', ja)]:
-        with open(os.path.join(out, f'{name}.json'), 'w', encoding='utf-8') as f:
+        with open(os.path.join(out, f'{name}.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
             f.write('\n')
     print(f'zh={len(zh)} en={len(en)} ja={len(ja)}')

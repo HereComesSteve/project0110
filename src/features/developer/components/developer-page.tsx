@@ -26,7 +26,7 @@ export default function DeveloperPage() {
 
   return (
     <PageContainer
-      pageTitle={t('开发者选项')}
+      pageTitle='开发者选项'
       pageDescription='内部调试入口，仅在解锁后可见。'
       pageHeaderAction={
         developerMode ? (

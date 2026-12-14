@@ -1,7 +1,6 @@
 import PageContainer from '@/components/layout/page-container';
 import DemoForm from '@/components/forms/demo-form';
 
-import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
@@ -18,12 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const t = await getTranslations();
   return (
-    <PageContainer
-      pageTitle={t('基础表单')}
-      pageDescription={t('覆盖各种字段类型的完整表单示例。')}
-    >
+    <PageContainer pageTitle='基础表单' pageDescription='覆盖各种字段类型的完整表单示例。'>
       <DemoForm />
     </PageContainer>
   );

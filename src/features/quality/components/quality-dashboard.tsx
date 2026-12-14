@@ -244,7 +244,7 @@ function StatusFlags({ report }: { report: QualityReport }) {
               href={statusHref(status)}
               className='text-primary text-xs hover:underline'
             >
-              <T>在对照台查看全部</T> {status}（{report.statusCounts[status] ?? 0}）→
+              <T>在对照台查看全部</T> <T>{status}</T>（{report.statusCounts[status] ?? 0}）→
             </Link>
           ))}
         </div>

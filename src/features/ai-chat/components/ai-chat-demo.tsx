@@ -146,7 +146,7 @@ export function AiChatDemo() {
                                     align={isUser ? 'end' : 'start'}
                                   >
                                     <BubbleContent className='whitespace-pre-wrap'>
-                                      {part.text}
+                                      <T>{part.text}</T>
                                     </BubbleContent>
                                   </Bubble>
                                 );

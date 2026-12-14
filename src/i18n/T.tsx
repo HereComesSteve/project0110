@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
  */
 export function T({ children }: { children: string }) {
   const t = useTranslations();
-  return <>{t(children)}</>;
+  return <>{t.has(children) ? t(children) : children}</>;
 }
 
 /** 供客户端组件内的字符串属性（placeholder / title / aria-label 等）使用。 */

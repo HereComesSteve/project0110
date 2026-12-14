@@ -3,7 +3,8 @@
 import * as React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { FieldError } from './field-error';
 import { Input } from '@/components/ui/input';
 import { Icons } from '@/components/icons';
 import { useFieldContext, useFieldInvalid, type BaseFieldProps } from '@/lib/form-context';

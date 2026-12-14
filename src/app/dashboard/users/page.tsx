@@ -5,7 +5,6 @@ import type { SearchParams } from 'nuqs/server';
 import { usersInfoContent } from '@/features/users/info-content';
 import { UserFormSheetTrigger } from '@/features/users/components/user-form-sheet';
 
-import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
@@ -26,14 +25,13 @@ type PageProps = {
 };
 
 export default async function UsersPage(props: PageProps) {
-  const t = await getTranslations();
   const searchParams = await props.searchParams;
   searchParamsCache.parse(searchParams);
 
   return (
     <PageContainer
-      pageTitle={t('用户管理')}
-      pageDescription={t('维护用户列表（React Query + nuqs 表格示例）。')}
+      pageTitle='用户管理'
+      pageDescription='维护用户列表（React Query + nuqs 表格示例）。'
       infoContent={usersInfoContent}
       pageHeaderAction={<UserFormSheetTrigger />}
     >

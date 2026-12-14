@@ -1,7 +1,6 @@
 import PageContainer from '@/components/layout/page-container';
 import FormsShowcasePage from '@/features/forms/components/forms-showcase-page';
 
-import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
@@ -18,9 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const t = await getTranslations();
   return (
-    <PageContainer pageTitle={t('分步表单')} pageDescription={t('多步骤向导式表单示例。')}>
+    <PageContainer pageTitle='分步表单' pageDescription='多步骤向导式表单示例。'>
       <FormsShowcasePage />
     </PageContainer>
   );

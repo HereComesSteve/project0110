@@ -1,7 +1,6 @@
 import PageContainer from '@/components/layout/page-container';
 import SheetFormDemo from '@/features/forms/components/sheet-form-demo';
 
-import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
@@ -18,11 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const t = await getTranslations();
   return (
     <PageContainer
-      pageTitle={t('抽屉与弹窗表单')}
-      pageDescription={t('把表单放进抽屉和弹窗，提交按钮放在面板外面。')}
+      pageTitle='抽屉与弹窗表单'
+      pageDescription='把表单放进抽屉和弹窗，提交按钮放在面板外面。'
     >
       <SheetFormDemo />
     </PageContainer>

@@ -2,7 +2,6 @@ import PageContainer from '@/components/layout/page-container';
 import QualityDashboard from '@/features/quality/components/quality-dashboard';
 import { qualityReport } from '@/features/quality/quality-data';
 
-import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
@@ -19,13 +18,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const t = await getTranslations();
   return (
     <PageContainer
-      pageTitle={t('数据质量看板')}
-      pageDescription={t(
-        '字段填充率、检测路线缺口与待核换版条目一屏可见，帮助判断演练数据的完整度。'
-      )}
+      pageTitle='数据质量看板'
+      pageDescription='字段填充率、检测路线缺口与待核换版条目一屏可见，帮助判断演练数据的完整度。'
     >
       <QualityDashboard report={qualityReport} />
     </PageContainer>

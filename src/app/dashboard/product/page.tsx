@@ -9,7 +9,6 @@ import { SearchParams } from 'nuqs/server';
 import { productInfoContent } from '@/config/infoconfig';
 
 import { T } from '@/i18n/T';
-import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
@@ -30,14 +29,13 @@ type pageProps = {
 };
 
 export default async function Page(props: pageProps) {
-  const t = await getTranslations();
   const searchParams = await props.searchParams;
   searchParamsCache.parse(searchParams);
 
   return (
     <PageContainer
-      pageTitle={t('商品管理')}
-      pageDescription={t('维护商品台账（React Query + nuqs 表格示例）。')}
+      pageTitle='商品管理'
+      pageDescription='维护商品台账（React Query + nuqs 表格示例）。'
       infoContent={productInfoContent}
       pageHeaderAction={
         <Link href='/dashboard/product/new' className={cn(buttonVariants(), 'text-xs md:text-sm')}>

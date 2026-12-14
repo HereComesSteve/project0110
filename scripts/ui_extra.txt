@@ -8,7 +8,7 @@ nuqs 文档|nuqs docs|nuqs ドキュメント
 queryOptions 接口|queryOptions API|queryOptions API
 yyyy年M月d日|yyyy/MM/dd|yyyy年M月d日
 · 路线不完整|· Incomplete route|・ルート未完成
-上个月营收 ¥1,250，环比增长 12.5%，上升趋势明确。|Last month's revenue was ¥1,250, up 12.5% month over month — a clear upward trend.|先月の売上は ¥1,250、前月比 12.5% 増で、上昇傾向は明確です。
+aiChatRevenueSummary|上个月营收 ¥1,250，环比增长 12.5%，上升趋势明确。|Last month's revenue was ¥1,250, up 12.5% month over month — a clear upward trend.|先月の売上は ¥1,250、前月比 12.5% 増で、上昇傾向は明確です。
 上个月营收怎么样？接下来我该抓哪一块？|How was last month's revenue? What should I focus on next?|先月の売上はどうでしたか？次は何に注力すべきですか？
 上传一张商品图片|Upload a product image|商品画像をアップロード
 上海|Shanghai|上海
@@ -18,7 +18,7 @@ yyyy年M月d日|yyyy/MM/dd|yyyy年M月d日
 中国|China|中国
 乐观更新|Optimistic updates|楽観的更新
 乐观更新指南|Optimistic update guide|楽観的更新ガイド
-仅支持 .jpg、.jpeg、.png、.webp 格式。|Only .jpg, .jpeg, .png and .webp are supported.|.jpg、.jpeg、.png、.webp 形式のみ対応しています。
+productImageType|仅支持 .jpg、.jpeg、.png、.webp 格式。|Only .jpg, .jpeg, .png and .webp are supported.|.jpg、.jpeg、.png、.webp 形式のみ対応しています。
 今天想推进哪件事？|What do you want to move forward today?|今日は何を進めたいですか？
 任务标题|Task title|タスク名
 任务标题…|Task title…|タスク名…
@@ -360,7 +360,7 @@ Tabler 图标|Tabler icons|Tabler アイコン
 身高|Height|身長
 + 新建任务|+ New task|＋新規タスク
 1 个文件（不超过 5 MB）|1 file (up to 5 MB)|1ファイル（5MBまで）
-1.9 英寸屏幕，支持心率与睡眠监测，续航 14 天。|1.9-inch display with heart-rate and sleep tracking, 14-day battery.|1.9インチ画面、心拍と睡眠モニタリング対応、14日間バッテリー。
+productWatchSpec|1.9 英寸屏幕，支持心率与睡眠监测，续航 14 天。|1.9-inch display with heart-rate and sleep tracking, 14-day battery.|1.9インチ画面、心拍と睡眠モニタリング対応、14日間バッテリー。
 380 克重纯棉面料，落肩版型，四色可选。|380 gsm pure cotton with a drop shoulder, four colours.|380gのコットン素材、ドロップショルダー、4色展開。
 USB-C 十一合一扩展坞|USB-C 11-in-1 docking station|USB-C 11-in-1 ドッキングステーション
 一般 3 到 5 个工作日，具体看开户行。24 小时内你应该就能看到一笔待入账的金额。还有其他需要帮忙的吗？|Usually 3 to 5 business days, depending on the bank. You should see a pending credit within 24 hours. Anything else I can help with?|通常3〜5営業日、銀行によります。24時間以内に入金予定の金額が表示されるはずです。他にご質問はありますか？
@@ -464,3 +464,64 @@ USB-C 十一合一扩展坞|USB-C 11-in-1 docking station|USB-C 11-in-1 ドッ�
 
 纯纺无需定量|No quantification needed for pure-spun fabric|純紡は定量不要
 选一种料子开始|Pick a fiber to begin|繊維を選んで始める
+
+丙纶|Polypropylene|ポリプロピレン
+毛|Wool|ウール
+氨纶|Spandex|ポリウレタン
+氯纶|Polyvinyl chloride|ポリ塩化ビニル
+涤|Polyester|ポリエステル
+粘胶|Viscose|ビスコース
+维纶|Vinylon|ビニロン
+羊绒|Cashmere|カシミヤ
+腈|Acrylic|アクリル
+莫代尔|Modal|モーダル
+莱赛尔|Lyocell|リヨセル
+蚕丝|Silk|シルク
+醋酯|Acetate|アセテート
+锦纶|Nylon|ナイロン
+麻|Hemp|麻
+标准号|Standard number|規格番号
+名字最多 20 个字符|First name must be at most 20 characters|名は20文字以内で入力してください
+姓氏最多 20 个字符|Last name must be at most 20 characters|姓は20文字以内で入力してください
+请填写名字|Enter a first name|名を入力してください
+请填写姓氏|Enter a last name|姓を入力してください
+分页、搜索、角色筛选都通过 nuqs 同步到地址栏。useDataTable 负责表格状态，并在更新地址栏前对筛选做防抖。地址变了，查询键里的筛选条件也随之变化，React Query 会自动重新取数。|Pagination, search, and role filters all sync to the URL through nuqs. useDataTable owns the table state and debounces filter changes before updating the URL. When the URL changes, the filters in the query key change too, so React Query refetches automatically.|ページネーション、検索、役割フィルターはすべて nuqs で URL に同期されます。useDataTable がテーブル状態を管理し、URL を更新する前にフィルターをデバウンスします。URL が変わるとクエリキーのフィルターも変わり、React Query が自動的に再取得します。
+商品页：查询参数 → 服务端取数 → 作为 props 传给客户端表格。用户页：查询参数 → 服务端预取 → HydrationBoundary → 客户端 useSuspenseQuery。用户页这套写法可以做后台刷新、跨组件共享缓存和乐观更新。|Products page: search params → server fetch → passed as props to the client table. Users page: search params → server prefetch → HydrationBoundary → client useSuspenseQuery. The users-page pattern supports background refetching, cache sharing across components, and optimistic updates.|商品ページ：検索パラメータ → サーバー取得 → props としてクライアントテーブルへ。ユーザーページ：検索パラメータ → サーバープリフェッチ → HydrationBoundary → クライアントの useSuspenseQuery。ユーザーページの方式はバックグラウンド再取得、コンポーネント間のキャッシュ共有、楽観的更新に対応できます。
+usersServerHydration|服务端组件通过 searchParamsCache 读取查询参数，拼出筛选条件后调用 queryClient.query()；脱水状态交给 HydrationBoundary，客户端一开始就有缓存。客户端用同一套参数调用 useSuspenseQuery。|The server component reads search params through searchParamsCache, builds the filters, and calls queryClient.query(); the dehydrated state goes to HydrationBoundary, so the client starts with a warm cache. The client calls useSuspenseQuery with the same params.|サーバーコンポーネントは searchParamsCache で検索パラメータを読み取り、フィルターを組み立てて queryClient.query() を呼びます。脱水された状態は HydrationBoundary に渡され、クライアントは最初からキャッシュを持ちます。クライアントは同じパラメータで useSuspenseQuery を呼びます。
+本页演示 React Query 的客户端取数，配合 nuqs 把筛选条件写进地址栏，和商品页的服务端取数是两种写法。两页共用同一套 DataTable、useDataTable 和 nuqs 状态。|This page demonstrates client-side fetching with React Query, using nuqs to keep filters in the URL — a different approach from the products page's server-side fetching. Both pages share the same DataTable, useDataTable, and nuqs state.|このページは React Query によるクライアント取得を紹介し、nuqs でフィルターを URL に保持します。商品ページのサーバー取得とは異なる方式です。両ページは同じ DataTable、useDataTable、nuqs 状態を共有します。
+数据质量看板|Data quality dashboard|データ品質ダッシュボード
+字段填充率、检测路线缺口与待核换版条目一屏可见，帮助判断演练数据的完整度。|Field fill rates, testing-route gaps, and items pending re-version review in one view, to judge how complete the drill data is.|フィールド充填率、検査ルートの不足、改版待ちの項目を一画面で確認し、演習データの完全性を判断します。
+字段填充率|Field fill rate|フィールド充填率
+各字段在全部条目中有值的比例；可选字段留空不等于漏填|Share of all entries where each field has a value; leaving an optional field blank is not a gap.|全項目のうち各フィールドに値がある割合。任意フィールドの空欄は漏れではありません。
+待核与已换版条目|Items pending review and re-versioned|確認待ちと改版済みの項目
+已有|Present|あり
+缺|Missing|欠落
+条依据|sources|件の根拠
+点击组合可直接打开对照台查看该料子|Click a combination to open the inspection console for that fiber.|組み合わせをクリックすると、その繊維の検査コンソールが開きます。
+在对照台查看全部|View all in the inspection console|検査コンソールですべて表示
+引用前须人工复核，避免用作正式判定依据|Review manually before citing; not for formal determinations.|引用前に人の確認が必要です。正式な判定の根拠には使用しないでください。
+本页统计全部基于演练数据（MOCK），非真实标准。数据缺口反映演练集完整度，不代表标准本身缺失。|These figures are based on drill (MOCK) data, not real standards. Gaps reflect the drill set's completeness, not missing standards.|このページの統計はすべて演習データ（MOCK）に基づくもので、実際の規格ではありません。データの欠落は演習セットの完全性を示すもので、規格自体の欠落ではありません。
+条目总数|Total entries|総エントリ数
+标准依据条目|Entries with standard basis|規格根拠のあるエントリ
+三步齐全组合|Full three-step combos|三工程そろった組み合わせ
+定性 / 定量 / 标识判定|Qualitative / quantitative / identification call|定性 / 定量 / 識別判定
+真实缺口组合|Combos with real gaps|実際に欠落のある組み合わせ
+混纺缺少必经环节|Blends missing required steps|混紡に必須工程の欠落
+待核 / 已换版|Pending review / re-versioned|確認待ち / 改版済み
+引用前须人工复核|Review manually before citing|引用前に人の確認が必要
+纯纺无需定量|Pure spun needs no quantitative|純紡は定量不要
+当前演练数据无真实缺口组合|No real gaps in the current drill data|現在の演習データに実際の欠落はありません
+当前演练数据无纯纺组合|No pure-spun combos in the current drill data|現在の演習データに純紡の組み合わせはありません
+待核|Pending review|確認待ち
+已换版|Re-versioned|改版済み
+纤维组合|Fiber combo|繊維組み合わせ
+成分明细|Component details|成分内訳
+检测环节|Testing stages|検査工程
+检测方法|Test method|試験方法
+试剂/溶剂|Reagents/solvents|試薬/溶剤
+标准编号|Standard number|規格番号
+标准年份|Standard year|規格年
+标准名称|Standard title|規格名称
+状态|Status|状態
+不适用范围|Exclusions|適用除外
+备注|Notes|備考

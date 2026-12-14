@@ -16,8 +16,7 @@ export const usersInfoContent: InfobarContent = {
     },
     {
       title: '服务端预取 + 客户端水合',
-      description:
-        '服务端组件通过 searchParamsCache 读取查询参数，拼出筛选条件后调用 queryClient.query()；脱水状态交给 HydrationBoundary，客户端一开始就有缓存。客户端用同一套参数调用 useSuspenseQuery。',
+      description: 'usersServerHydration',
       links: []
     },
     {

@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { FieldError } from './field-error';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { useFieldContext, useFieldInvalid, type BaseFieldProps } from '@/lib/form-context';

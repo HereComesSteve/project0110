@@ -9,7 +9,6 @@ import { useRouter } from 'next/navigation';
 import { useNotificationStore } from '../utils/store';
 
 import { T } from '@/i18n/T';
-import { useTranslations } from 'next-intl';
 const actionRoutes: Record<string, string> = {
   view: '/dashboard/overview',
   'view-product': '/dashboard/product',
@@ -19,7 +18,6 @@ const actionRoutes: Record<string, string> = {
 };
 
 export default function NotificationsPage() {
-  const t = useTranslations();
   const { notifications, markAsRead, markAllAsRead, unreadCount } = useNotificationStore();
   const router = useRouter();
   const count = unreadCount();
@@ -66,7 +64,7 @@ export default function NotificationsPage() {
 
   return (
     <PageContainer
-      pageTitle={t('通知中心')}
+      pageTitle='通知中心'
       pageDescription='查看并管理你的全部通知。'
       pageHeaderAction={
         count > 0 ? (

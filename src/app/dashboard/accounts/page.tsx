@@ -13,7 +13,6 @@ import { accountQueries } from '@/features/accounts/api/queries';
 import AccountsManager from '@/features/accounts/components/accounts-manager';
 
 import { T } from '@/i18n/T';
-import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
@@ -30,14 +29,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AccountsPage() {
-  const t = await getTranslations();
   const user = await getSession();
 
   // proxy 之外再做一次服务端权限校验，防止直接请求页面绕过守卫
   if (!user || !hasPermission(user.role, 'manageUsers')) {
     return (
       <PageContainer
-        pageTitle={t('用户与权限')}
+        pageTitle='用户与权限'
         access={false}
         children={null}
         accessFallback={
@@ -61,10 +59,8 @@ export default async function AccountsPage() {
 
   return (
     <PageContainer
-      pageTitle={t('用户与权限')}
-      pageDescription={t(
-        '添加用户、设置角色与每个角色能看到的页面。变更后，对应用户下一次请求即刻生效。'
-      )}
+      pageTitle='用户与权限'
+      pageDescription='添加用户、设置角色与每个角色能看到的页面。变更后，对应用户下一次请求即刻生效。'
     >
       <HydrationBoundary state={dehydrate(queryClient)}>
         <div className='space-y-4'>

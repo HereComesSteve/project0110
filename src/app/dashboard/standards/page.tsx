@@ -3,7 +3,6 @@ import StandardsWorkbench from '@/features/standards/standards-workbench';
 import { STATUSES, type StandardRow, type View } from '@/features/standards/types';
 import rawData from '@/data/standards.mock.json';
 
-import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
@@ -29,7 +28,6 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const t = await getTranslations();
   const params = await searchParams;
   const rawView = pick(params.view) as View;
   const rawStatus = pick(params.status);
@@ -41,7 +39,7 @@ export default async function Page({
   };
 
   return (
-    <PageContainer pageTitle={t('纤检对照台')}>
+    <PageContainer pageTitle='纤检对照台'>
       <StandardsWorkbench rows={rawData as unknown as StandardRow[]} initial={initial} />
     </PageContainer>
   );

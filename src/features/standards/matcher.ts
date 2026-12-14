@@ -8,7 +8,7 @@ export function normalizeSearch(text: string): string {
   return text
     .trim()
     .toLowerCase()
-    .replace(/[\s\/\\、,，·〜~\-—_()（）]+/g, '');
+    .replace(/[\s/\\、,，·〜~\-—_()（）]+/g, '');
 }
 
 export const STAGE_OF_STEP: Record<number, string> = {

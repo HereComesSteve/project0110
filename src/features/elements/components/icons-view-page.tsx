@@ -7,12 +7,10 @@ import { Input } from '@/components/ui/input';
 import { buttonVariants } from '@/components/ui/button';
 import Link from 'next/link';
 
-import { useTranslations } from 'next-intl';
 import { T } from '@/i18n/T';
 const TABLER_ICONS_URL = 'https://tabler.io/icons';
 
 export default function IconsViewPage() {
-  const t = useTranslations();
   const [search, setSearch] = useState('');
 
   const iconEntries = Object.entries(Icons).filter(([name]) =>
@@ -21,7 +19,7 @@ export default function IconsViewPage() {
 
   return (
     <PageContainer
-      pageTitle={t('图标')}
+      pageTitle='图标'
       pageHeaderAction={
         <Link
           href={TABLER_ICONS_URL}

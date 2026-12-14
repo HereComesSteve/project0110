@@ -28,7 +28,7 @@ const productCatalog: Omit<Product, 'id' | 'photo_url' | 'created_at' | 'updated
   },
   {
     name: '智能手表 S2',
-    description: '1.9 英寸屏幕，支持心率与睡眠监测，续航 14 天。',
+    description: 'productWatchSpec',
     price: 899,
     category: '电子数码'
   },
@@ -153,7 +153,6 @@ function buildSampleProduct(id: number): Product {
     updated_at: new Date(Date.UTC(2024, 0, ((id - 1) % 27) + 1)).toISOString()
   };
 }
-
 
 // Mock product data store
 const fakeProductsStore = {

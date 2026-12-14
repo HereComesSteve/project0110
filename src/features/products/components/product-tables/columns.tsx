@@ -8,6 +8,7 @@ import { Icons } from '@/components/icons';
 import Image from 'next/image';
 import { CellAction } from './cell-action';
 import { CATEGORY_OPTIONS } from './options';
+import { T } from '@/i18n/T';
 
 export const columns: ColumnDef<DataTableFeatures, Product>[] = [
   {
@@ -72,7 +73,8 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
   },
   {
     accessorKey: 'description',
-    header: '描述'
+    header: '描述',
+    cell: ({ cell }) => <T>{cell.getValue<Product['description']>()}</T>
   },
 
   {
