@@ -12,6 +12,7 @@ import {
   type ComboGroup
 } from './matcher';
 import { useAiConfigStore } from './ai-config-store';
+import { recordFiberQuery } from './fiber-query-stats';
 import type { InterpretResult } from './interpret';
 import { STATUS_TONE, type StandardRow } from './types';
 
@@ -260,6 +261,7 @@ export default function AiQueryPanel({
       return;
     }
 
+    recordFiberQuery(question);
     const id = Date.now();
     const history = turns.flatMap((turn) =>
       turn.result
