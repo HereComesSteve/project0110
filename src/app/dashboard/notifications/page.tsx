@@ -1,4 +1,7 @@
-import NotificationsPage from '@/features/notifications/components/notifications-page';
+import PageContainer from '@/components/layout/page-container';
+import NotificationsPage, {
+  NotificationsMarkAllAction
+} from '@/features/notifications/components/notifications-page';
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
@@ -16,5 +19,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  return <NotificationsPage />;
+  return (
+    <PageContainer
+      pageTitle='通知中心'
+      pageDescription='查看并管理你的全部通知。'
+      pageHeaderAction={<NotificationsMarkAllAction />}
+    >
+      <NotificationsPage />
+    </PageContainer>
+  );
 }

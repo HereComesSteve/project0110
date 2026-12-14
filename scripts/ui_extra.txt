@@ -544,3 +544,21 @@ usersServerHydration|服务端组件通过 searchParamsCache 读取查询参数�
 主圆 = 条数 · 光晕 = 近30天查询 · 连线 = 共现 · 拖动调位置，点击去匹配|Circle = entries · Halo = queries in the last 30 days · Line = co-occurrence · Drag to reposition, click to match|円 = 件数 · ハロー = 過去30日間のクエリ · 線 = 共起 · ドラッグで移動、クリックで照合
 腈纶|Acrylic|アクリル
 亚麻|Linen|亜麻
+全部恢复显示|Restore all|すべて表示
+没有找到匹配的图标|No icons match|一致するアイコンがありません
+控制左侧边栏的显示项，默认全部显示。隐藏只影响侧边栏，页面仍可通过搜索或链接访问。|Control which sidebar items are visible; all are shown by default. Hiding affects only the sidebar — pages stay reachable by search or direct link.|左サイドバーの表示項目を制御します。既定ではすべて表示されます。非表示はサイドバーにのみ影響し、ページは検索やリンクから引き続き開けます。
+在“关于”中连续点击版本信息 5 次即可解锁。|Click the version info 5 times in “About” to unlock.|「概要」でバージョン情報を5回クリックすると解除できます。
+新成员加入|New member joined|新しいメンバーが参加しました
+陈晓已经加入研发空间。|Chen Xiao joined the R&D workspace.|陳晓が研究開発ワークスペースに参加しました。
+查看空间|View workspace|ワークスペースを表示
+「专业版仪表盘」已加入商品目录。|“Pro Dashboard” was added to the catalog.|「プロダッシュボード」がカタログに追加されました。
+账单周期已更新|Billing cycle updated|請求サイクルが更新されました
+专业版已续订，下次出账时间为 2026 年 4 月 24 日。|Pro plan renewed; next billing date is April 24, 2026.|プロプランを更新しました。次回請求日は2026年4月24日です。
+查看商品|View product|商品を表示
+查看账单|View billing|請求を表示
+有新任务分配给你|A new task is assigned to you|新しいタスクが割り当てられました
+看板上「首页数据图表」已指派给你。|“Homepage chart” on the board is assigned to you.|ボードの「ホーム画面のグラフ」があなたに割り当てられました。
+打开看板|Open board|ボードを開く
+小林给你发来消息|Xiao Lin sent you a message|小林からメッセージが届きました
+小林：我们同步一下首页概览的数据口径？|Xiao Lin: can we align on how the overview numbers are defined?|小林：ホーム概要の数値定義をすり合わせましょうか？
+打开消息|Open messages|メッセージを開く

@@ -1,4 +1,7 @@
-import DeveloperPage from '@/features/developer/components/developer-page';
+import PageContainer from '@/components/layout/page-container';
+import DeveloperPage, {
+  DeveloperResetAction
+} from '@/features/developer/components/developer-page';
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
@@ -16,5 +19,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  return <DeveloperPage />;
+  return (
+    <PageContainer
+      pageTitle='开发者选项'
+      pageDescription='内部调试入口，仅在解锁后可见。'
+      pageHeaderAction={<DeveloperResetAction />}
+    >
+      <DeveloperPage />
+    </PageContainer>
+  );
 }

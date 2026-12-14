@@ -1,14 +1,15 @@
 'use client';
 
 import { Icons } from '@/components/icons';
-import PageContainer from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { NotificationCard } from '@/components/ui/notification-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useNotificationStore } from '../utils/store';
 
 import { T } from '@/i18n/T';
+
 const actionRoutes: Record<string, string> = {
   view: '/dashboard/overview',
   'view-product': '/dashboard/product',
@@ -17,10 +18,24 @@ const actionRoutes: Record<string, string> = {
   'open-chat': '/dashboard/chat'
 };
 
+/** 页头操作：全部标为已读。 */
+export function NotificationsMarkAllAction() {
+  const markAllAsRead = useNotificationStore((state) => state.markAllAsRead);
+  const count = useNotificationStore((state) => state.unreadCount());
+  if (count === 0) return null;
+
+  return (
+    <Button variant='outline' size='sm' onClick={markAllAsRead}>
+      <T>全部标为已读</T>
+    </Button>
+  );
+}
+
 export default function NotificationsPage() {
-  const { notifications, markAsRead, markAllAsRead, unreadCount } = useNotificationStore();
+  const { notifications, markAsRead, unreadCount } = useNotificationStore();
   const router = useRouter();
-  const count = unreadCount();
+  const t = useTranslations();
+  const tr = (text: string) => (t.has(text) ? t(text) : text);
 
   const unreadNotifications = notifications.filter((n) => n.status === 'unread');
   const readNotifications = notifications.filter((n) => n.status === 'read');
@@ -43,11 +58,14 @@ export default function NotificationsPage() {
           <NotificationCard
             key={notification.id}
             id={notification.id}
-            title={notification.title}
-            body={notification.body}
+            title={tr(notification.title)}
+            body={tr(notification.body)}
             status={notification.status}
             createdAt={notification.createdAt}
-            actions={notification.actions}
+            actions={notification.actions?.map((action) => ({
+              ...action,
+              label: tr(action.label)
+            }))}
             onMarkAsRead={markAsRead}
             onAction={(notifId, actionId) => {
               const route = actionRoutes[actionId];
@@ -63,33 +81,27 @@ export default function NotificationsPage() {
   };
 
   return (
-    <PageContainer
-      pageTitle='通知中心'
-      pageDescription='查看并管理你的全部通知。'
-      pageHeaderAction={
-        count > 0 ? (
-          <Button variant='outline' size='sm' onClick={markAllAsRead}>
-            <T>全部标为已读</T>
-          </Button>
-        ) : undefined
-      }
-    >
-      <Tabs defaultValue='all'>
-        <TabsList>
-          <TabsTrigger value='all'>全部 ({notifications.length})</TabsTrigger>
-          <TabsTrigger value='unread'>未读 ({unreadNotifications.length})</TabsTrigger>
-          <TabsTrigger value='read'>已读 ({readNotifications.length})</TabsTrigger>
-        </TabsList>
-        <TabsContent value='all' className='mt-4'>
-          {renderList(notifications)}
-        </TabsContent>
-        <TabsContent value='unread' className='mt-4'>
-          {renderList(unreadNotifications)}
-        </TabsContent>
-        <TabsContent value='read' className='mt-4'>
-          {renderList(readNotifications)}
-        </TabsContent>
-      </Tabs>
-    </PageContainer>
+    <Tabs defaultValue='all'>
+      <TabsList>
+        <TabsTrigger value='all'>
+          <T>全部</T> ({notifications.length})
+        </TabsTrigger>
+        <TabsTrigger value='unread'>
+          <T>未读</T> ({unreadNotifications.length})
+        </TabsTrigger>
+        <TabsTrigger value='read'>
+          <T>已读</T> ({readNotifications.length})
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value='all' className='mt-4'>
+        {renderList(notifications)}
+      </TabsContent>
+      <TabsContent value='unread' className='mt-4'>
+        {renderList(unreadNotifications)}
+      </TabsContent>
+      <TabsContent value='read' className='mt-4'>
+        {renderList(readNotifications)}
+      </TabsContent>
+    </Tabs>
   );
 }
