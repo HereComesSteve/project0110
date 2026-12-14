@@ -88,6 +88,7 @@ import {
   IconUserX,
   IconUsers,
   IconVideo,
+  IconWorld,
   IconCrown,
   IconX
 } from '@tabler/icons-react';
@@ -96,6 +97,7 @@ export type Icon = React.ComponentType<IconProps>;
 
 export const Icons = {
   // General
+  language: IconWorld,
   alertCircle: IconAlertCircle,
   warning: IconAlertTriangle,
   arrowRight: IconArrowRight,

@@ -15,6 +15,8 @@ import { useAiConfigStore } from './ai-config-store';
 import type { InterpretResult } from './interpret';
 import { STATUS_TONE, type StandardRow } from './types';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 type Turn = {
   id: number;
   question: string;
@@ -49,9 +51,13 @@ function StepCard({ step, highlight }: { step: ComboGroup['steps'][number]; high
         </span>
       </div>
       {step.notApplicable ? (
-        <span className='text-muted-foreground text-xs'>纯纺无需定量</span>
+        <span className='text-muted-foreground text-xs'>
+          <T>纯纺无需定量</T>
+        </span>
       ) : step.missing ? (
-        <span className='text-muted-foreground text-xs'>未收录</span>
+        <span className='text-muted-foreground text-xs'>
+          <T>未收录</T>
+        </span>
       ) : (
         <div className='flex flex-col gap-2'>
           {step.rows.map((row) => (
@@ -202,6 +208,7 @@ export default function AiQueryPanel({
   rows: StandardRow[];
   hasServerKey: boolean;
 }) {
+  const t = useTranslations();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState('');
   const config = useAiConfigStore((state) => state.config);
@@ -282,9 +289,9 @@ export default function AiQueryPanel({
       const data = await response.json().catch(() => null);
       if (!response.ok) {
         if (response.status === 401) openSettings('ai');
-        throw new Error(data?.error ?? '没连上，再试一次');
+        throw new Error(data?.error ?? t('没连上，再试一次'));
       }
-      if (!data) throw new Error('没连上，再试一次');
+      if (!data) throw new Error(t('没连上，再试一次'));
       setTurns((prev) =>
         prev.map((turn) =>
           turn.id === id ? { ...turn, result: data as InterpretResult, status: 'done' } : turn
@@ -297,7 +304,7 @@ export default function AiQueryPanel({
             ? {
                 ...turn,
                 status: 'error',
-                error: error instanceof Error ? error.message : '没连上，再试一次'
+                error: error instanceof Error ? error.message : t('没连上，再试一次')
               }
             : turn
         )
@@ -309,7 +316,9 @@ export default function AiQueryPanel({
     <div className='chat-frame-wrap mx-auto flex w-full max-w-4xl flex-1 flex-col'>
       <div className='chat-frame'>
         <div className='chat-frame-header'>
-          <span className='chat-frame-title'>AI 问答</span>
+          <span className='chat-frame-title'>
+            <T>AI 问答</T>
+          </span>
           <div className='chat-frame-tools'>
             <span className='chat-frame-status text-muted-foreground text-xs'>
               {!ready
@@ -338,7 +347,9 @@ export default function AiQueryPanel({
           <div className='flex flex-col gap-5'>
             {turns.length === 0 && (
               <div className='flex flex-col gap-3 py-6'>
-                <p className='text-muted-foreground text-sm'>用一句话问：料子 + 想问哪一步</p>
+                <p className='text-muted-foreground text-sm'>
+                  <T>用一句话问：料子 + 想问哪一步</T>
+                </p>
                 <div className='grid gap-2 sm:grid-cols-2'>
                   {EXAMPLES.map((example) => (
                     <button
@@ -364,7 +375,7 @@ export default function AiQueryPanel({
 
                 <div className='chat-answer skin-card text-card-foreground max-w-[95%] p-3'>
                   {turn.status === 'loading' && (
-                    <span className='chat-typing' aria-label='正在理解'>
+                    <span className='chat-typing' aria-label={t('正在理解…')}>
                       <i />
                       <i />
                       <i />
@@ -373,7 +384,7 @@ export default function AiQueryPanel({
 
                   {turn.status === 'error' && (
                     <div className='flex items-center gap-2 text-xs'>
-                      <span>{turn.error ?? '没连上，再试一次'}</span>
+                      <span>{turn.error ?? t('没连上，再试一次')}</span>
                       <button
                         type='button'
                         onClick={() => {
@@ -382,7 +393,7 @@ export default function AiQueryPanel({
                         }}
                         className='underline'
                       >
-                        重试
+                        <T>重试</T>
                       </button>
                     </div>
                   )}
@@ -422,7 +433,9 @@ export default function AiQueryPanel({
 
             {canFollowUp && lastCombo && (
               <div className='flex flex-col gap-1.5'>
-                <span className='text-muted-foreground text-[11px]'>接着问</span>
+                <span className='text-muted-foreground text-[11px]'>
+                  <T>接着问</T>
+                </span>
                 <div className='flex flex-wrap gap-1.5'>
                   {[
                     { label: '看完整路线', question: `${lastCombo} 怎么测` },

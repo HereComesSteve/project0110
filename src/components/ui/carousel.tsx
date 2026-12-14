@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 
+import { T } from '@/i18n/T';
 type CarouselApi = UseEmblaCarouselType[1];
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>;
 type CarouselOptions = UseCarouselParameters[0];
@@ -189,7 +190,9 @@ function CarouselPrevious({
       {...props}
     >
       <IconChevronLeft />
-      <span className='sr-only'>上一张</span>
+      <span className='sr-only'>
+        <T>上一张</T>
+      </span>
     </Button>
   );
 }
@@ -219,7 +222,9 @@ function CarouselNext({
       {...props}
     >
       <IconChevronRight />
-      <span className='sr-only'>下一张</span>
+      <span className='sr-only'>
+        <T>下一张</T>
+      </span>
     </Button>
   );
 }

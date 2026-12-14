@@ -7,9 +7,12 @@ import { Input } from '@/components/ui/input';
 import { buttonVariants } from '@/components/ui/button';
 import Link from 'next/link';
 
+import { useTranslations } from 'next-intl';
+import { T } from '@/i18n/T';
 const TABLER_ICONS_URL = 'https://tabler.io/icons';
 
 export default function IconsViewPage() {
+  const t = useTranslations();
   const [search, setSearch] = useState('');
 
   const iconEntries = Object.entries(Icons).filter(([name]) =>
@@ -18,7 +21,7 @@ export default function IconsViewPage() {
 
   return (
     <PageContainer
-      pageTitle='图标'
+      pageTitle={t('图标')}
       pageHeaderAction={
         <Link
           href={TABLER_ICONS_URL}
@@ -27,7 +30,10 @@ export default function IconsViewPage() {
           className={buttonVariants({ variant: 'outline' })}
         >
           <Icons.externalLink className='mr-2 h-4 w-4' />
-          <span className='hidden sm:inline'>浏览</span> Tabler 图标
+          <span className='hidden sm:inline'>
+            <T>浏览</T>
+          </span>{' '}
+          <T>Tabler 图标</T>
         </Link>
       }
     >

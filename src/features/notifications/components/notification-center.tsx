@@ -9,6 +9,7 @@ import { NotificationCard } from '@/components/ui/notification-card';
 import { useNotificationStore } from '../utils/store';
 import { useRouter } from 'next/navigation';
 
+import { T } from '@/i18n/T';
 const MAX_VISIBLE = 5;
 
 const actionRoutes: Record<string, string> = {
@@ -42,12 +43,16 @@ export function NotificationCenter() {
             {count > 9 ? '9+' : count}
           </span>
         )}
-        <span className='sr-only'>通知中心</span>
+        <span className='sr-only'>
+          <T>通知中心</T>
+        </span>
       </PopoverTrigger>
       <PopoverContent align='end' className='w-[calc(100vw-2rem)] p-0 sm:w-[380px]' sideOffset={8}>
         <div className='flex h-11 items-center justify-between border-b px-3'>
           <Link href='/dashboard/notifications' className='group flex items-center gap-1'>
-            <h4 className='text-sm font-semibold group-hover:underline'>通知中心</h4>
+            <h4 className='text-sm font-semibold group-hover:underline'>
+              <T>通知中心</T>
+            </h4>
             <Icons.chevronRight className='text-muted-foreground h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5' />
           </Link>
           <div className='flex items-center gap-2'>
@@ -63,7 +68,7 @@ export function NotificationCenter() {
                 className='text-muted-foreground h-auto px-2 py-1 text-xs'
                 onClick={markAllAsRead}
               >
-                全部标为已读
+                <T>全部标为已读</T>
               </Button>
             )}
           </div>
@@ -74,7 +79,9 @@ export function NotificationCenter() {
               <div className='bg-muted flex size-10 items-center justify-center rounded-full'>
                 <Icons.notification className='text-muted-foreground size-5' />
               </div>
-              <p className='text-muted-foreground text-sm'>暂无通知</p>
+              <p className='text-muted-foreground text-sm'>
+                <T>暂无通知</T>
+              </p>
             </div>
           ) : (
             <div className='flex flex-col gap-0.5 p-1'>

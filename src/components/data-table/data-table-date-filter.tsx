@@ -16,6 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Separator } from '@/components/ui/separator';
 import { IconCircleX, IconCalendar } from '@tabler/icons-react';
 
+import { T } from '@/i18n/T';
 type DateSelection = Date[] | DateRange;
 
 function getIsDateRange(value: DateSelection): value is DateRange {
@@ -228,7 +229,7 @@ function DataTableDateFilterContent<TData extends RowData>({
               className='w-full'
               onClick={onReset}
             >
-              清除
+              <T>清除</T>
             </Button>
           </div>
         )}

@@ -4,7 +4,10 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { IconChevronLeft, IconChevronRight, IconDots } from '@tabler/icons-react';
 
-function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
+import { getTranslations } from 'next-intl/server';
+import { T } from '@/i18n/T';
+async function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
+  const t = await getTranslations();
   return (
     <nav
       aria-label='分页'
@@ -15,7 +18,8 @@ function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
   );
 }
 
-function PaginationContent({ className, ...props }: React.ComponentProps<'ul'>) {
+async function PaginationContent({ className, ...props }: React.ComponentProps<'ul'>) {
+  const t = await getTranslations();
   return (
     <ul
       data-slot='pagination-content'
@@ -25,7 +29,8 @@ function PaginationContent({ className, ...props }: React.ComponentProps<'ul'>) 
   );
 }
 
-function PaginationItem({ ...props }: React.ComponentProps<'li'>) {
+async function PaginationItem({ ...props }: React.ComponentProps<'li'>) {
+  const t = await getTranslations();
   return <li data-slot='pagination-item' {...props} />;
 }
 
@@ -34,7 +39,13 @@ type PaginationLinkProps = {
 } & Pick<React.ComponentProps<typeof Button>, 'size'> &
   React.ComponentProps<'a'>;
 
-function PaginationLink({ className, isActive, size = 'icon', ...props }: PaginationLinkProps) {
+async function PaginationLink({
+  className,
+  isActive,
+  size = 'icon',
+  ...props
+}: PaginationLinkProps) {
+  const t = await getTranslations();
   return (
     <Button
       variant={isActive ? 'outline' : 'ghost'}
@@ -54,14 +65,15 @@ function PaginationLink({ className, isActive, size = 'icon', ...props }: Pagina
   );
 }
 
-function PaginationPrevious({
+async function PaginationPrevious({
   className,
   text = '上一页',
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const t = await getTranslations();
   return (
     <PaginationLink
-      aria-label='跳到上一页'
+      aria-label={t('跳到上一页')}
       size='default'
       className={cn('pl-1.5!', className)}
       {...props}
@@ -72,14 +84,15 @@ function PaginationPrevious({
   );
 }
 
-function PaginationNext({
+async function PaginationNext({
   className,
   text = '下一页',
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const t = await getTranslations();
   return (
     <PaginationLink
-      aria-label='跳到下一页'
+      aria-label={t('跳到下一页')}
       size='default'
       className={cn('pr-1.5!', className)}
       {...props}
@@ -90,7 +103,7 @@ function PaginationNext({
   );
 }
 
-function PaginationEllipsis({ className, ...props }: React.ComponentProps<'span'>) {
+async function PaginationEllipsis({ className, ...props }: React.ComponentProps<'span'>) {
   return (
     <span
       aria-hidden
@@ -102,7 +115,9 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<'span'
       {...props}
     >
       <IconDots />
-      <span className='sr-only'>更多页</span>
+      <span className='sr-only'>
+        <T>更多页</T>
+      </span>
     </span>
   );
 }

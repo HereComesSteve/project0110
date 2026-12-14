@@ -8,6 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRouter } from 'next/navigation';
 import { useNotificationStore } from '../utils/store';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 const actionRoutes: Record<string, string> = {
   view: '/dashboard/overview',
   'view-product': '/dashboard/product',
@@ -17,6 +19,7 @@ const actionRoutes: Record<string, string> = {
 };
 
 export default function NotificationsPage() {
+  const t = useTranslations();
   const { notifications, markAsRead, markAllAsRead, unreadCount } = useNotificationStore();
   const router = useRouter();
   const count = unreadCount();
@@ -29,7 +32,9 @@ export default function NotificationsPage() {
       return (
         <div className='flex flex-col items-center justify-center py-16'>
           <Icons.notification className='text-muted-foreground/40 mb-3 h-10 w-10' />
-          <p className='text-muted-foreground text-sm'>暂无通知</p>
+          <p className='text-muted-foreground text-sm'>
+            <T>暂无通知</T>
+          </p>
         </div>
       );
     }
@@ -61,12 +66,12 @@ export default function NotificationsPage() {
 
   return (
     <PageContainer
-      pageTitle='通知中心'
+      pageTitle={t('通知中心')}
       pageDescription='查看并管理你的全部通知。'
       pageHeaderAction={
         count > 0 ? (
           <Button variant='outline' size='sm' onClick={markAllAsRead}>
-            全部标为已读
+            <T>全部标为已读</T>
           </Button>
         ) : undefined
       }

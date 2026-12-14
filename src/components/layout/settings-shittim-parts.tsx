@@ -4,8 +4,10 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { useTranslations } from 'next-intl';
 /** 区块标题：· 系统相关 */
 export function StgSectionTitle({ children }: { children: ReactNode }) {
+  const t = useTranslations();
   return <h3 className='stg-section-title'>{children}</h3>;
 }
 
@@ -25,6 +27,7 @@ export function StgCard({
   watermark?: ReactNode;
   className?: string;
 }) {
+  const t = useTranslations();
   return (
     <section className={cn('stg-card', className)}>
       {watermark && (
@@ -57,6 +60,7 @@ export function StgYesNo({
   onChange: (value: boolean) => void;
   disabled?: boolean;
 }) {
+  const t = useTranslations();
   return (
     <div className='stg-radio-group' role='radiogroup' aria-label={label}>
       {[true, false].map((option) => (
@@ -71,7 +75,7 @@ export function StgYesNo({
           onClick={() => onChange(option)}
         >
           <span className='stg-radio-dot' aria-hidden />
-          {option ? '是' : '否'}
+          {option ? t('是') : t('否')}
         </button>
       ))}
     </div>

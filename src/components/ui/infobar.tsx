@@ -21,6 +21,7 @@ import { Icons } from '@/components/icons';
 import { usePathname } from 'next/navigation';
 import * as React from 'react';
 
+import { T } from '@/i18n/T';
 const INFOBAR_WIDTH = '22rem';
 const INFOBAR_WIDTH_MOBILE = '22rem';
 const INFOBAR_WIDTH_ICON = '3rem';
@@ -269,8 +270,12 @@ function Infobar({
           side={side}
         >
           <SheetHeader className='sr-only'>
-            <SheetTitle>信息栏</SheetTitle>
-            <SheetDescription>移动端信息栏。</SheetDescription>
+            <SheetTitle>
+              <T>信息栏</T>
+            </SheetTitle>
+            <SheetDescription>
+              <T>移动端信息栏。</T>
+            </SheetDescription>
           </SheetHeader>
           <div className='flex h-full w-full flex-col'>{children}</div>
         </SheetContent>

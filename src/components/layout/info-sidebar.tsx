@@ -4,6 +4,8 @@ import * as React from 'react';
 import { Icons } from '@/components/icons';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 import {
   Infobar,
   InfobarContent,
@@ -33,6 +35,7 @@ const defaultData = {
 };
 
 export function InfoSidebar({ className, ...props }: React.ComponentProps<typeof Infobar>) {
+  const t = useTranslations();
   const { content } = useInfobar();
   const data = content || defaultData;
 
@@ -41,7 +44,7 @@ export function InfoSidebar({ className, ...props }: React.ComponentProps<typeof
     <Infobar {...props} className={cn('h-full rounded-none border-t-0', className)}>
       <InfobarHeader className='bg-sidebar sticky top-0 z-10 flex flex-row items-center justify-between gap-2 border-b px-4 py-3'>
         <div className='min-w-0 flex-1'>
-          <h2 className='text-lg font-semibold wrap-break-word'>{data.title}</h2>
+          <h2 className='text-lg font-semibold wrap-break-word'>{t(data.title)}</h2>
         </div>
         <div className='shrink-0'>
           <InfobarTrigger />
@@ -55,17 +58,17 @@ export function InfoSidebar({ className, ...props }: React.ComponentProps<typeof
                 data.sections.map((section) => (
                   <div key={section.title} className='flex flex-col gap-3'>
                     {section.title && (
-                      <h3 className='text-foreground text-sm font-semibold'>{section.title}</h3>
+                      <h3 className='text-foreground text-sm font-semibold'>{t(section.title)}</h3>
                     )}
                     {section.description && (
                       <p className='text-muted-foreground text-sm leading-relaxed'>
-                        {section.description}
+                        {t(section.description)}
                       </p>
                     )}
                     {section.links && section.links.length > 0 && (
                       <div className='flex flex-col gap-2'>
                         <h4 className='text-muted-foreground text-xs font-medium tracking-wide uppercase'>
-                          了解更多
+                          <T>了解更多</T>
                         </h4>
                         <ul className='flex flex-col gap-1.5'>
                           {section.links.map((link) => (
@@ -76,7 +79,7 @@ export function InfoSidebar({ className, ...props }: React.ComponentProps<typeof
                                 target='_blank'
                                 rel='noopener noreferrer'
                               >
-                                <span>{link.title}</span>
+                                <span>{t(link.title)}</span>
                                 <Icons.chevronRight className='h-3 w-3' />
                               </Link>
                             </li>
@@ -88,7 +91,7 @@ export function InfoSidebar({ className, ...props }: React.ComponentProps<typeof
                 ))
               ) : (
                 <div className='text-muted-foreground px-2 py-4 text-center text-sm'>
-                  暂无内容
+                  <T>暂无内容</T>
                 </div>
               )}
             </div>

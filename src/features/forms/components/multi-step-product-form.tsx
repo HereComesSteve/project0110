@@ -13,6 +13,8 @@ import { useFormStepper } from '@/hooks/use-stepper';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 // --- Schema ---
 
 const productFormSchema = z.object({
@@ -50,24 +52,33 @@ function ReviewSummary({
     description: string;
   };
 }) {
+  const t = useTranslations();
   return (
     <div className='space-y-3'>
       <Separator />
       <div className='grid gap-3'>
         <div>
-          <p className='text-muted-foreground text-xs font-medium uppercase'>商品名称</p>
+          <p className='text-muted-foreground text-xs font-medium uppercase'>
+            <T>商品名称</T>
+          </p>
           <p className='text-sm'>{values.name || '—'}</p>
         </div>
         <div>
-          <p className='text-muted-foreground text-xs font-medium uppercase'>分类</p>
+          <p className='text-muted-foreground text-xs font-medium uppercase'>
+            <T>分类</T>
+          </p>
           <p className='text-sm'>{values.category || '—'}</p>
         </div>
         <div>
-          <p className='text-muted-foreground text-xs font-medium uppercase'>价格</p>
+          <p className='text-muted-foreground text-xs font-medium uppercase'>
+            <T>价格</T>
+          </p>
           <p className='text-sm'>{values.price != null ? `¥${values.price}` : '—'}</p>
         </div>
         <div>
-          <p className='text-muted-foreground text-xs font-medium uppercase'>商品描述</p>
+          <p className='text-muted-foreground text-xs font-medium uppercase'>
+            <T>商品描述</T>
+          </p>
           <p className='text-sm'>{values.description || '—'}</p>
         </div>
       </div>
@@ -85,6 +96,7 @@ type ProductFormValues = {
 };
 
 export default function MultiStepProductForm() {
+  const t = useTranslations();
   const {
     currentValidator,
     step,
@@ -107,7 +119,7 @@ export default function MultiStepProductForm() {
       onDynamicAsyncDebounceMs: 500
     },
     onSubmit: () => {
-      toast.success('商品创建成功！');
+      toast.success(t('商品创建成功！'));
     }
   });
 
@@ -152,16 +164,20 @@ export default function MultiStepProductForm() {
           >
             {currentStep === 1 && (
               <FieldGroup className='space-y-4'>
-                <h3 className='text-lg font-semibold'>基本信息</h3>
-                <FieldDescription>填写商品名称、分类和价格。</FieldDescription>
+                <h3 className='text-lg font-semibold'>
+                  <T>基本信息</T>
+                </h3>
+                <FieldDescription>
+                  <T>填写商品名称、分类和价格。</T>
+                </FieldDescription>
 
                 <form.AppField
                   name='name'
                   children={(field) => (
                     <field.TextField
-                      label='商品名称'
+                      label={t('商品名称')}
                       required
-                      placeholder='请输入商品名称'
+                      placeholder={t('请输入商品名称')}
                     />
                   )}
                 />
@@ -170,10 +186,10 @@ export default function MultiStepProductForm() {
                   name='category'
                   children={(field) => (
                     <field.SelectField
-                      label='分类'
+                      label={t('分类')}
                       required
                       options={categoryOptions}
-                      placeholder='请选择分类'
+                      placeholder={t('请选择分类')}
                     />
                   )}
                 />
@@ -182,7 +198,7 @@ export default function MultiStepProductForm() {
                   name='price'
                   children={(field) => (
                     <field.TextField
-                      label='价格'
+                      label={t('价格')}
                       required
                       type='number'
                       min={0}
@@ -196,16 +212,20 @@ export default function MultiStepProductForm() {
 
             {currentStep === 2 && (
               <FieldGroup className='space-y-4'>
-                <h3 className='text-lg font-semibold'>详细描述</h3>
-                <FieldDescription>补充商品的具体描述。</FieldDescription>
+                <h3 className='text-lg font-semibold'>
+                  <T>详细描述</T>
+                </h3>
+                <FieldDescription>
+                  <T>补充商品的具体描述。</T>
+                </FieldDescription>
 
                 <form.AppField
                   name='description'
                   children={(field) => (
                     <field.TextareaField
-                      label='商品描述'
+                      label={t('商品描述')}
                       required
-                      placeholder='请输入商品描述'
+                      placeholder={t('请输入商品描述')}
                       maxLength={500}
                       rows={5}
                     />
@@ -216,8 +236,12 @@ export default function MultiStepProductForm() {
 
             {currentStep === 3 && (
               <div className='space-y-4'>
-                <h3 className='text-lg font-semibold'>核对并提交</h3>
-                <FieldDescription>提交前请核对下面的信息。</FieldDescription>
+                <h3 className='text-lg font-semibold'>
+                  <T>核对并提交</T>
+                </h3>
+                <FieldDescription>
+                  <T>提交前请核对下面的信息。</T>
+                </FieldDescription>
                 <ReviewSummary values={formValues} />
               </div>
             )}
@@ -232,7 +256,7 @@ export default function MultiStepProductForm() {
             disabled={isFirstStep}
             onClick={() => handleCancelOrBack({ onBack: () => {} })}
           >
-            <Icons.chevronLeft /> 上一步
+            <Icons.chevronLeft /> <T>上一步</T>
           </Button>
           <div className='flex w-full items-center justify-end gap-3 pt-3'>
             {!isDefault && (
@@ -243,14 +267,16 @@ export default function MultiStepProductForm() {
                 variant='outline'
                 size='sm'
               >
-                重置
+                <T>重置</T>
               </Button>
             )}
             {step.isCompleted ? (
-              <Button type='submit'>提交</Button>
+              <Button type='submit'>
+                <T>提交</T>
+              </Button>
             ) : (
               <Button size='sm' variant='ghost' type='button' onClick={() => void handleNext()}>
-                下一步 <Icons.chevronRight />
+                <T>下一步</T> <Icons.chevronRight />
               </Button>
             )}
           </div>

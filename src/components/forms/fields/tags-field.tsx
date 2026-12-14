@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Icons } from '@/components/icons';
 import { useFieldContext, useFieldInvalid, type BaseFieldProps } from '@/lib/form-context';
 
+import { T } from '@/i18n/T';
 /**
  * Free-text tag list over a `string[]` value. Use with `mode='array'` on the
  * `<form.AppField>` — Enter or the Add button pushes, badges remove.
@@ -53,7 +54,7 @@ export function TagsField({
           aria-describedby={isInvalid ? `${field.name}-error` : undefined}
         />
         <Button type='button' variant='secondary' onClick={addTag}>
-          添加
+          <T>添加</T>
         </Button>
       </div>
       {values.length > 0 && (

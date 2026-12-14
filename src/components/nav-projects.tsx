@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Icon } from '@/components/icons';
 
+import { T } from '@/i18n/T';
 export function NavProjects({
   projects
 }: {
@@ -33,12 +34,14 @@ export function NavProjects({
 
   return (
     <SidebarGroup className='group-data-[collapsible=icon]:hidden'>
-      <SidebarGroupLabel>项目</SidebarGroupLabel>
+      <SidebarGroupLabel>
+        <T>项目</T>
+      </SidebarGroupLabel>
       <SidebarMenu>
         {projects.length === 0 && (
           <SidebarMenuItem>
             <p className='text-sidebar-foreground/70 px-2 py-1.5 text-xs'>
-              还没有项目，新建一个就会出现在这里。
+              <T>还没有项目，新建一个就会出现在这里。</T>
             </p>
           </SidebarMenuItem>
         )}
@@ -51,7 +54,9 @@ export function NavProjects({
             <DropdownMenu>
               <DropdownMenuTrigger render={<SidebarMenuAction showOnHover />}>
                 <Icons.dots />
-                <span className='sr-only'>更多</span>
+                <span className='sr-only'>
+                  <T>更多</T>
+                </span>
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 className='w-48 rounded-lg'
@@ -61,18 +66,24 @@ export function NavProjects({
                 <DropdownMenuGroup>
                   <DropdownMenuItem>
                     <Icons.workspace className='text-muted-foreground mr-2 h-4 w-4' />
-                    <span>查看项目</span>
+                    <span>
+                      <T>查看项目</T>
+                    </span>
                   </DropdownMenuItem>
                   <DropdownMenuItem>
                     <Icons.share className='text-muted-foreground mr-2 h-4 w-4' />
-                    <span>分享项目</span>
+                    <span>
+                      <T>分享项目</T>
+                    </span>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
                   <DropdownMenuItem>
                     <Icons.trash className='text-muted-foreground mr-2 h-4 w-4' />
-                    <span>删除项目</span>
+                    <span>
+                      <T>删除项目</T>
+                    </span>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
@@ -82,7 +93,9 @@ export function NavProjects({
         <SidebarMenuItem>
           <SidebarMenuButton className='text-sidebar-foreground/70'>
             <Icons.dots className='text-sidebar-foreground/70' />
-            <span>更多</span>
+            <span>
+              <T>更多</T>
+            </span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>

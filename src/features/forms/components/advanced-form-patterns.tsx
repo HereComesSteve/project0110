@@ -13,6 +13,8 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { useAppForm } from '@/lib/form';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -89,6 +91,7 @@ const advancedSchema = z.object({
 // ---------------------------------------------------------------------------
 
 export default function AdvancedFormPatterns() {
+  const t = useTranslations();
   const form = useAppForm({
     defaultValues: {
       username: '',
@@ -118,9 +121,11 @@ export default function AdvancedFormPatterns() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className='text-2xl font-bold'>团队登记</CardTitle>
+        <CardTitle className='text-2xl font-bold'>
+          <T>团队登记</T>
+        </CardTitle>
         <p className='text-muted-foreground'>
-          演示异步校验、字段联动、嵌套对象、动态数组和监听副作用。
+          <T>演示异步校验、字段联动、嵌套对象、动态数组和监听副作用。</T>
         </p>
       </CardHeader>
       <CardContent>
@@ -133,8 +138,12 @@ export default function AdvancedFormPatterns() {
         >
           {/* ─── Section 1: Account ─── */}
           <div className='space-y-1'>
-            <h3 className='text-lg font-semibold'>账号</h3>
-            <p className='text-muted-foreground text-sm'>异步校验、字段联动</p>
+            <h3 className='text-lg font-semibold'>
+              <T>账号</T>
+            </h3>
+            <p className='text-muted-foreground text-sm'>
+              <T>异步校验、字段联动</T>
+            </p>
           </div>
 
           <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
@@ -153,7 +162,7 @@ export default function AdvancedFormPatterns() {
                 }
               }}
               children={(field) => (
-                <field.TextField label='用户名' required placeholder='起一个用户名' />
+                <field.TextField label={t('用户名')} required placeholder='起一个用户名' />
               )}
             />
 
@@ -161,7 +170,7 @@ export default function AdvancedFormPatterns() {
               name='email'
               children={(field) => (
                 <field.TextField
-                  label='邮箱'
+                  label={t('邮箱')}
                   required
                   type='email'
                   placeholder='you@example.com'
@@ -173,10 +182,10 @@ export default function AdvancedFormPatterns() {
               name='password'
               children={(field) => (
                 <field.TextField
-                  label='密码'
+                  label={t('密码')}
                   required
                   type='password'
-                  placeholder='至少 8 个字符'
+                  placeholder={t('至少 8 个字符')}
                 />
               )}
             />
@@ -209,8 +218,12 @@ export default function AdvancedFormPatterns() {
 
           {/* ─── Section 2: Team Info (nested objects) ─── */}
           <div className='space-y-1'>
-            <h3 className='text-lg font-semibold'>团队信息</h3>
-            <p className='text-muted-foreground text-sm'>用点号路径访问的嵌套对象</p>
+            <h3 className='text-lg font-semibold'>
+              <T>团队信息</T>
+            </h3>
+            <p className='text-muted-foreground text-sm'>
+              <T>用点号路径访问的嵌套对象</T>
+            </p>
           </div>
 
           <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
@@ -239,8 +252,12 @@ export default function AdvancedFormPatterns() {
 
           {/* ─── Section 3: Members (dynamic array rows — raw form.Field) ─── */}
           <div className='space-y-1'>
-            <h3 className='text-lg font-semibold'>成员</h3>
-            <p className='text-muted-foreground text-sm'>可随时增删的行</p>
+            <h3 className='text-lg font-semibold'>
+              <T>成员</T>
+            </h3>
+            <p className='text-muted-foreground text-sm'>
+              <T>可随时增删的行</T>
+            </p>
           </div>
 
           <form.Field
@@ -288,7 +305,7 @@ export default function AdvancedFormPatterns() {
                             <Input
                               id={`member-role-${i}`}
                               name={subField.name}
-                              placeholder='角色'
+                              placeholder={t('角色')}
                               value={subField.state.value}
                               onChange={(e) => subField.handleChange(e.target.value)}
                               onBlur={subField.handleBlur}
@@ -323,7 +340,7 @@ export default function AdvancedFormPatterns() {
                   size='sm'
                   onClick={() => field.pushValue({ name: '', role: '' })}
                 >
-                  <Icons.add className='mr-2 h-4 w-4' /> 添加成员
+                  <Icons.add className='mr-2 h-4 w-4' /> <T>添加成员</T>
                 </Button>
                 {field.state.value.length > 0 && (
                   <div className='flex flex-wrap gap-1'>
@@ -345,9 +362,11 @@ export default function AdvancedFormPatterns() {
 
           {/* ─── Section 4: Preferences (listeners / side effects) ─── */}
           <div className='space-y-1'>
-            <h3 className='text-lg font-semibold'>偏好设置</h3>
+            <h3 className='text-lg font-semibold'>
+              <T>偏好设置</T>
+            </h3>
             <p className='text-muted-foreground text-sm'>
-              监听副作用 —— 改国家会清空省份
+              <T>监听副作用 —— 改国家会清空省份</T>
             </p>
           </div>
 
@@ -364,7 +383,7 @@ export default function AdvancedFormPatterns() {
                   label='国家/地区'
                   required
                   options={countryOptions}
-                  placeholder='请选择国家/地区'
+                  placeholder={t('请选择国家/地区')}
                 />
               )}
             />
@@ -375,7 +394,7 @@ export default function AdvancedFormPatterns() {
                   label='省份/地区'
                   required
                   options={stateOptions}
-                  placeholder={selectedCountry ? '请选择省份/地区' : '请先选择国家/地区'}
+                  placeholder={selectedCountry ? t('请选择省份/地区') : '请先选择国家/地区'}
                 />
               )}
             />
@@ -386,10 +405,12 @@ export default function AdvancedFormPatterns() {
           {/* ─── Submit ─── */}
           <div className='flex gap-4 pt-2'>
             <Button type='button' variant='outline' onClick={() => form.reset()} className='flex-1'>
-              重置
+              <T>重置</T>
             </Button>
             <form.AppForm>
-              <form.SubmitButton className='flex-1'>登记团队</form.SubmitButton>
+              <form.SubmitButton className='flex-1'>
+                <T>登记团队</T>
+              </form.SubmitButton>
             </form.AppForm>
           </div>
         </form>

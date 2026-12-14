@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useTaskStore } from '../utils/store';
 
+import { T } from '@/i18n/T';
 export default function NewTaskDialog() {
   const addTask = useTaskStore((state) => state.addTask);
   const [open, setOpen] = useState(false);
@@ -48,12 +49,16 @@ export default function NewTaskDialog() {
       }}
     >
       <DialogTrigger render={<Button variant='secondary' size='sm' />}>
-        + 新建任务
+        <T>+ 新建任务</T>
       </DialogTrigger>
       <DialogContent className='sm:max-w-[425px]'>
         <DialogHeader>
-          <DialogTitle>新建任务</DialogTitle>
-          <DialogDescription>今天想推进哪件事？</DialogDescription>
+          <DialogTitle>
+            <T>新建任务</T>
+          </DialogTitle>
+          <DialogDescription>
+            <T>今天想推进哪件事？</T>
+          </DialogDescription>
         </DialogHeader>
         <form id='task-form' className='grid gap-4 py-4' onSubmit={handleSubmit}>
           <div className='grid grid-cols-4 items-center gap-4'>

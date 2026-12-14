@@ -1,5 +1,7 @@
 'use client';
 
+import { T } from '@/i18n/T';
+
 import { Badge } from '@/components/ui/badge';
 import { KanbanItem } from '@/components/ui/kanban';
 import type { Task } from '../utils/store';
@@ -24,7 +26,9 @@ export function TaskCard({ task, ...props }: TaskCardProps) {
     >
       <div className='flex flex-col gap-2'>
         <div className='flex items-center justify-between gap-2'>
-          <span className='line-clamp-1 text-sm font-medium'>{task.title}</span>
+          <span className='line-clamp-1 text-sm font-medium'>
+            <T>{task.title}</T>
+          </span>
           <Badge
             variant={
               task.priority === 'high'

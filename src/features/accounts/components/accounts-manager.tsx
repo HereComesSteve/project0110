@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { type SubmitEvent, useState } from 'react';
 import { toast } from 'sonner';
@@ -37,6 +39,7 @@ import {
 } from '@/lib/auth/constants';
 import { accountMutations, accountQueries, type Account } from '../api/queries';
 
+import { T } from '@/i18n/T';
 type FormState = {
   username: string;
   password: string;
@@ -69,6 +72,7 @@ function roleBadgeVariant(role: Role) {
 }
 
 export default function AccountsManager({ currentUserId }: { currentUserId: string }) {
+  const t = useTranslations();
   const { data } = useSuspenseQuery(accountQueries.list());
   const accounts = data.accounts;
   const queryClient = useQueryClient();
@@ -153,23 +157,25 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
     <div className='flex flex-col gap-6'>
       <Card>
         <CardHeader>
-          <CardTitle>角色与权限</CardTitle>
+          <CardTitle>
+            <T>角色与权限</T>
+          </CardTitle>
           <CardDescription>
-            共三种角色，能力逐级递减。权限在服务端校验，前端只负责隐藏不可用的入口。
+            <T>共三种角色，能力逐级递减。权限在服务端校验，前端只负责隐藏不可用的入口。</T>
           </CardDescription>
         </CardHeader>
         <CardContent className='grid gap-3 md:grid-cols-3'>
           {ROLES.map((role) => (
             <div key={role} className='rounded-lg border p-3'>
               <div className='flex items-center gap-2'>
-                <Badge variant={roleBadgeVariant(role)}>{ROLE_LABELS[role]}</Badge>
+                <Badge variant={roleBadgeVariant(role)}>{t(ROLE_LABELS[role])}</Badge>
                 <code className='text-muted-foreground text-xs'>{role}</code>
               </div>
-              <p className='text-muted-foreground mt-2 text-xs'>{ROLE_DESCRIPTIONS[role]}</p>
+              <p className='text-muted-foreground mt-2 text-xs'>{t(ROLE_DESCRIPTIONS[role])}</p>
               <div className='mt-3 flex flex-wrap gap-1'>
                 {ROLE_PERMISSIONS[role].map((permission) => (
                   <Badge key={permission} variant='outline'>
-                    {PERMISSION_LABELS[permission]}
+                    {t(PERMISSION_LABELS[permission])}
                   </Badge>
                 ))}
               </div>
@@ -181,17 +187,23 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
       <Card>
         <CardHeader className='flex flex-row items-start justify-between gap-4'>
           <div>
-            <CardTitle>用户列表</CardTitle>
+            <CardTitle>
+              <T>用户列表</T>
+            </CardTitle>
             <CardDescription>共 {accounts.length} 个账号</CardDescription>
           </div>
-          <Button onClick={openCreate}>新增用户</Button>
+          <Button onClick={openCreate}>
+            <T>新增用户</T>
+          </Button>
         </CardHeader>
 
         {formOpen && (
           <div className='border-t px-(--card-spacing)'>
             <form onSubmit={handleSubmit} className='grid gap-4 py-4 md:grid-cols-2'>
               <div className='flex flex-col gap-1.5'>
-                <Label htmlFor='account-username'>用户名</Label>
+                <Label htmlFor='account-username'>
+                  <T>用户名</T>
+                </Label>
                 <Input
                   id='account-username'
                   placeholder='字母、数字、点、下划线或短横线'
@@ -202,7 +214,9 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
                 />
               </div>
               <div className='flex flex-col gap-1.5'>
-                <Label htmlFor='account-display'>显示名</Label>
+                <Label htmlFor='account-display'>
+                  <T>显示名</T>
+                </Label>
                 <Input
                   id='account-display'
                   placeholder='例如：张检测'
@@ -223,7 +237,9 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
                 />
               </div>
               <div className='flex flex-col gap-1.5'>
-                <Label htmlFor='account-role'>角色</Label>
+                <Label htmlFor='account-role'>
+                  <T>角色</T>
+                </Label>
                 <NativeSelect
                   id='account-role'
                   className='w-full'
@@ -233,13 +249,13 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
                 >
                   {ROLES.map((role) => (
                     <NativeSelectOption key={role} value={role}>
-                      {ROLE_LABELS[role]}
+                      {t(ROLE_LABELS[role])}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
                 {editing?.builtin && (
                   <p className='text-muted-foreground text-xs'>
-                    内置超级管理员的角色不可修改，但可以修改密码。
+                    <T>内置超级管理员的角色不可修改，但可以修改密码。</T>
                   </p>
                 )}
               </div>
@@ -248,7 +264,7 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
                   {saving ? '保存中…' : editing ? '保存修改' : '创建用户'}
                 </Button>
                 <Button type='button' variant='outline' onClick={closeForm}>
-                  取消
+                  <T>取消</T>
                 </Button>
               </div>
             </form>
@@ -259,12 +275,24 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>用户名</TableHead>
-                <TableHead>显示名</TableHead>
-                <TableHead>角色</TableHead>
-                <TableHead>创建时间</TableHead>
-                <TableHead>最后登录</TableHead>
-                <TableHead className='text-right'>操作</TableHead>
+                <TableHead>
+                  <T>用户名</T>
+                </TableHead>
+                <TableHead>
+                  <T>显示名</T>
+                </TableHead>
+                <TableHead>
+                  <T>角色</T>
+                </TableHead>
+                <TableHead>
+                  <T>创建时间</T>
+                </TableHead>
+                <TableHead>
+                  <T>最后登录</T>
+                </TableHead>
+                <TableHead className='text-right'>
+                  <T>操作</T>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -273,13 +301,15 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
                   <TableCell className='font-medium'>
                     {account.username}
                     {account.id === currentUserId && (
-                      <span className='text-muted-foreground ml-1 text-xs'>（我）</span>
+                      <span className='text-muted-foreground ml-1 text-xs'>
+                        <T>（我）</T>
+                      </span>
                     )}
                   </TableCell>
                   <TableCell>{account.displayName}</TableCell>
                   <TableCell>
                     <Badge variant={roleBadgeVariant(account.role)}>
-                      {ROLE_LABELS[account.role]}
+                      {t(ROLE_LABELS[account.role])}
                     </Badge>
                   </TableCell>
                   <TableCell className='text-muted-foreground text-xs'>
@@ -291,7 +321,7 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
                   <TableCell className='text-right'>
                     <div className='flex justify-end gap-1'>
                       <Button variant='ghost' size='sm' onClick={() => openEdit(account)}>
-                        编辑
+                        <T>编辑</T>
                       </Button>
                       {!account.builtin && (
                         <Button
@@ -300,7 +330,7 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
                           className='text-destructive'
                           onClick={() => setPendingDelete(account)}
                         >
-                          删除
+                          <T>删除</T>
                         </Button>
                       )}
                     </div>
@@ -320,15 +350,17 @@ export default function AccountsManager({ currentUserId }: { currentUserId: stri
           <AlertDialogHeader>
             <AlertDialogTitle>删除用户「{pendingDelete?.displayName}」？</AlertDialogTitle>
             <AlertDialogDescription>
-              该操作不可撤销，用户的登录状态会立刻失效。
+              <T>该操作不可撤销，用户的登录状态会立刻失效。</T>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogCancel>
+              <T>取消</T>
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={() => pendingDelete && deleteMutation.mutate(pendingDelete.id)}
             >
-              删除
+              <T>删除</T>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

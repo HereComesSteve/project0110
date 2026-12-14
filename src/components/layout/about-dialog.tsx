@@ -17,6 +17,8 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 const APP_NAME = '纤检对照台';
 const APP_TAGLINE = '纤维成分与检测标准查询助手';
 const REPO_URL = 'https://github.com/Kano-u/fiberboard';
@@ -36,6 +38,7 @@ const FEATURES = [
 ];
 
 export function AboutDialog() {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
   const versionTaps = useRef(0);
 
@@ -44,16 +47,18 @@ export function AboutDialog() {
     if (versionTaps.current < 5) return;
     versionTaps.current = 0;
     unlockDeveloperMode();
-    toast.success('开发者选项已解锁');
+    toast.success(t('开发者选项已解锁'));
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <SidebarMenu>
         <SidebarMenuItem>
-          <SidebarMenuButton tooltip='关于' onClick={() => setOpen(true)}>
+          <SidebarMenuButton tooltip={t('关于')} onClick={() => setOpen(true)}>
             <Icons.info />
-            <span>关于</span>
+            <span>
+              <T>关于</T>
+            </span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
@@ -74,12 +79,16 @@ export function AboutDialog() {
         <button
           type='button'
           onClick={handleVersionClick}
-          aria-label='版本信息'
+          aria-label={t('版本信息')}
           className='hover:bg-muted/50 flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors'
         >
           <div className='flex min-w-0 flex-col gap-0.5'>
-            <span className='text-sm font-medium'>版本信息</span>
-            <span className='text-muted-foreground text-xs'>当前安装版本</span>
+            <span className='text-sm font-medium'>
+              <T>版本信息</T>
+            </span>
+            <span className='text-muted-foreground text-xs'>
+              <T>当前安装版本</T>
+            </span>
           </div>
           <Badge variant='secondary' className='font-mono tabular-nums'>
             v{pkg.version}
@@ -98,7 +107,9 @@ export function AboutDialog() {
         </a>
 
         <div className='flex flex-col gap-2'>
-          <p className='text-muted-foreground text-xs font-medium tracking-wide'>基础功能</p>
+          <p className='text-muted-foreground text-xs font-medium tracking-wide'>
+            <T>基础功能</T>
+          </p>
           <ul className='flex flex-col gap-2'>
             {FEATURES.map(({ icon: Icon, title, description }) => (
               <li key={title} className='flex gap-3 rounded-lg border p-3'>
@@ -116,9 +127,13 @@ export function AboutDialog() {
 
         <Alert className='bg-muted/50'>
           <Icons.warning />
-          <AlertTitle>数据说明</AlertTitle>
+          <AlertTitle>
+            <T>数据说明</T>
+          </AlertTitle>
           <AlertDescription className='text-xs leading-relaxed'>
-            收录的是研发演练数据，不是真实检测标准，仅用于课程演示与产品验证，请勿作为检测依据。
+            <T>
+              收录的是研发演练数据，不是真实检测标准，仅用于课程演示与产品验证，请勿作为检测依据。
+            </T>
           </AlertDescription>
         </Alert>
 

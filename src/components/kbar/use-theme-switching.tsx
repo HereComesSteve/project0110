@@ -3,7 +3,9 @@ import { useTheme } from 'next-themes';
 import { useThemeConfig } from '@/components/themes/active-theme';
 import { THEMES, themeSupportsDark } from '@/components/themes/theme.config';
 
+import { useTranslations } from 'next-intl';
 const useThemeSwitching = () => {
+  const t = useTranslations();
   const { theme, setTheme } = useTheme();
   const { activeTheme, setActiveTheme } = useThemeConfig();
   const supportsDark = themeSupportsDark(activeTheme);
@@ -21,30 +23,30 @@ const useThemeSwitching = () => {
   const themeActions = [
     {
       id: 'cycleTheme',
-      name: '切换主题',
+      name: t('切换主题'),
       shortcut: ['t', 't'],
-      section: '主题',
+      section: t('主题'),
       perform: cycleTheme
     },
     {
       id: 'setLightTheme',
-      name: '使用浅色主题',
-      section: '主题',
+      name: t('使用浅色主题'),
+      section: t('主题'),
       perform: () => setTheme('light')
     },
     ...(supportsDark
       ? [
           {
             id: 'toggleDarkLight',
-            name: '切换深色/浅色模式',
+            name: t('切换深色/浅色模式'),
             shortcut: ['d', 'd'],
-            section: '主题',
+            section: t('主题'),
             perform: toggleDarkLight
           },
           {
             id: 'setDarkTheme',
-            name: '使用深色主题',
-            section: '主题',
+            name: t('使用深色主题'),
+            section: t('主题'),
             perform: () => setTheme('dark')
           }
         ]

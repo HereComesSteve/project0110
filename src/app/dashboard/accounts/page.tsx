@@ -12,25 +12,41 @@ import { getAccounts } from '@/features/accounts/api/data';
 import { accountQueries } from '@/features/accounts/api/queries';
 import AccountsManager from '@/features/accounts/components/accounts-manager';
 
-export const metadata = {
-  title: '用户与权限'
-};
+import { T } from '@/i18n/T';
+import { getTranslations } from 'next-intl/server';
+import { cookies } from 'next/headers';
+import type { Metadata } from 'next';
+import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
+import messagesZh from '@/i18n/messages/zh.json';
+import messagesEn from '@/i18n/messages/en.json';
+import messagesJa from '@/i18n/messages/ja.json';
+const I18N_MESSAGES = { zh: messagesZh, en: messagesEn, ja: messagesJa };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const raw = (await cookies()).get('NEXT_LOCALE')?.value;
+  const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
+  const key = '用户与权限';
+  return { title: I18N_MESSAGES[locale][key] ?? key };
+}
 
 export default async function AccountsPage() {
+  const t = await getTranslations();
   const user = await getSession();
 
   // proxy 之外再做一次服务端权限校验，防止直接请求页面绕过守卫
   if (!user || !hasPermission(user.role, 'manageUsers')) {
     return (
       <PageContainer
-        pageTitle='用户与权限'
+        pageTitle={t('用户与权限')}
         access={false}
         children={null}
         accessFallback={
           <div className='text-center'>
-            <p className='text-lg font-medium'>没有访问权限</p>
+            <p className='text-lg font-medium'>
+              <T>没有访问权限</T>
+            </p>
             <p className='text-muted-foreground mt-2 text-sm'>
-              只有超级管理员可以添加用户、设置权限。
+              <T>只有超级管理员可以添加用户、设置权限。</T>
             </p>
           </div>
         }
@@ -45,8 +61,10 @@ export default async function AccountsPage() {
 
   return (
     <PageContainer
-      pageTitle='用户与权限'
-      pageDescription='添加用户、设置角色与每个角色能看到的页面。变更后，对应用户下一次请求即刻生效。'
+      pageTitle={t('用户与权限')}
+      pageDescription={t(
+        '添加用户、设置角色与每个角色能看到的页面。变更后，对应用户下一次请求即刻生效。'
+      )}
     >
       <HydrationBoundary state={dehydrate(queryClient)}>
         <div className='space-y-4'>

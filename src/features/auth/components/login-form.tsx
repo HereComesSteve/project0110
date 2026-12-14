@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 /** 只接受站内绝对路径：`//evil.com`、`/\evil.com` 会被浏览器当成外站地址。 */
 function safeNextPath(next: string | null): string {
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\'))
@@ -15,6 +17,7 @@ function safeNextPath(next: string | null): string {
   return next;
 }
 export default function LoginForm() {
+  const t = useTranslations();
   const searchParams = useSearchParams();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -34,7 +37,7 @@ export default function LoginForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? '登录失败，请重试');
+        setError(data.error ?? t('登录失败，请重试'));
         return;
       }
 
@@ -42,7 +45,7 @@ export default function LoginForm() {
       const next = searchParams.get('next');
       window.location.href = safeNextPath(next);
     } catch {
-      setError('无法连接服务器，请稍后重试');
+      setError(t('无法连接服务器，请稍后重试'));
     } finally {
       setLoading(false);
     }
@@ -63,7 +66,7 @@ export default function LoginForm() {
       const next = searchParams.get('next');
       window.location.href = safeNextPath(next);
     } catch {
-      setError('无法连接服务器，请稍后重试');
+      setError(t('无法连接服务器，请稍后重试'));
     } finally {
       setGuestLoading(false);
     }
@@ -76,18 +79,24 @@ export default function LoginForm() {
           <div className='bg-primary text-primary-foreground mb-3 flex size-10 items-center justify-center rounded-lg'>
             <Icons.logo className='size-5' />
           </div>
-          <CardTitle className='text-xl'>纤检对照台</CardTitle>
-          <CardDescription>登录后按你的权限使用系统</CardDescription>
+          <CardTitle className='text-xl'>
+            <T>纤检对照台</T>
+          </CardTitle>
+          <CardDescription>
+            <T>登录后按你的权限使用系统</T>
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
             <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='username'>用户名</Label>
+              <Label htmlFor='username'>
+                <T>用户名</T>
+              </Label>
               <Input
                 id='username'
                 name='username'
                 autoComplete='username'
-                placeholder='请输入用户名'
+                placeholder={t('请输入用户名')}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 autoFocus
@@ -95,13 +104,15 @@ export default function LoginForm() {
               />
             </div>
             <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='password'>密码</Label>
+              <Label htmlFor='password'>
+                <T>密码</T>
+              </Label>
               <Input
                 id='password'
                 name='password'
                 type='password'
                 autoComplete='current-password'
-                placeholder='请输入密码'
+                placeholder={t('请输入密码')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -118,7 +129,7 @@ export default function LoginForm() {
             )}
 
             <Button type='submit' className='w-full' disabled={loading || guestLoading}>
-              {loading ? '登录中…' : '登录'}
+              {loading ? t('登录中…') : t('登录')}
             </Button>
             <Button
               type='button'
@@ -127,7 +138,7 @@ export default function LoginForm() {
               disabled={loading || guestLoading}
               onClick={handleGuestLogin}
             >
-              {guestLoading ? '正在进入…' : '以游客身份进入'}
+              {guestLoading ? t('正在进入…') : t('以游客身份进入')}
             </Button>
           </form>
         </CardContent>

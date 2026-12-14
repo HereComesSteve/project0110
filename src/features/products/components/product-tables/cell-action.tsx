@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
+import { T } from '@/i18n/T';
 interface CellActionProps {
   data: Product;
 }
@@ -48,19 +49,23 @@ export function CellAction({ data }: CellActionProps) {
       />
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger render={<Button variant='ghost' className='h-8 w-8 p-0' />}>
-          <span className='sr-only'>打开菜单</span>
+          <span className='sr-only'>
+            <T>打开菜单</T>
+          </span>
           <Icons.ellipsis className='h-4 w-4' />
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end'>
           <DropdownMenuGroup>
-            <DropdownMenuLabel>操作</DropdownMenuLabel>
+            <DropdownMenuLabel>
+              <T>操作</T>
+            </DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuGroup>
             <DropdownMenuItem onClick={() => router.push(`/dashboard/product/${data.id}`)}>
-              <Icons.edit className='mr-2 h-4 w-4' /> 编辑
+              <Icons.edit className='mr-2 h-4 w-4' /> <T>编辑</T>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setOpen(true)}>
-              <Icons.trash className='mr-2 h-4 w-4' /> 删除
+              <Icons.trash className='mr-2 h-4 w-4' /> <T>删除</T>
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>

@@ -15,6 +15,7 @@ import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { IconCircleX, IconCirclePlus } from '@tabler/icons-react';
 
+import { T } from '@/i18n/T';
 interface Range {
   min: number;
   max: number;
@@ -194,7 +195,7 @@ function DataTableSliderFilterContent<TData extends RowData>({
           </p>
           <div className='flex items-center gap-4'>
             <Label htmlFor={`${id}-from`} className='sr-only'>
-              从
+              <T>从</T>
             </Label>
             <div className='relative'>
               <Input
@@ -255,7 +256,7 @@ function DataTableSliderFilterContent<TData extends RowData>({
           />
         </div>
         <Button aria-label={`清除${title}筛选`} variant='outline' onClick={onReset}>
-          清除
+          <T>清除</T>
         </Button>
       </PopoverContent>
     </Popover>

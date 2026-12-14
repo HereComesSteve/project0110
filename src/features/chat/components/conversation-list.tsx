@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import type { Conversation } from '../utils/types';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 const statusDotColor = {
   online: 'bg-green-500',
   offline: 'bg-red-500'
@@ -21,6 +23,7 @@ interface ConversationListProps {
 }
 
 export function ConversationList({ conversations, selectedId, onSelect }: ConversationListProps) {
+  const t = useTranslations();
   const [search, setSearch] = useState('');
 
   const filtered = useMemo(() => {
@@ -35,21 +38,21 @@ export function ConversationList({ conversations, selectedId, onSelect }: Conver
     <div className='border-border/40 bg-background/75 hidden h-full flex-col gap-4 overflow-hidden rounded-2xl border p-3 backdrop-blur lg:col-start-1 lg:col-end-2 lg:flex lg:rounded-3xl lg:p-4'>
       <div className='flex items-center justify-between gap-3'>
         <div>
-          <p className='text-foreground text-sm font-semibold'>消息</p>
-          <p className='text-muted-foreground text-xs'>
-            {conversations.length} 个进行中的会话
+          <p className='text-foreground text-sm font-semibold'>
+            <T>消息</T>
           </p>
+          <p className='text-muted-foreground text-xs'>{conversations.length} 个进行中的会话</p>
         </div>
         <Badge
           variant='outline'
           className='bg-primary/15 text-primary hover:bg-primary/15 hover:text-primary border-border/50 rounded-full border px-3 py-1 text-[0.7rem] tracking-[0.24em] uppercase'
         >
-          在线
+          <T>在线</T>
         </Badge>
       </div>
 
       <label htmlFor='messenger-search' className='sr-only'>
-        搜索会话
+        <T>搜索会话</T>
       </label>
       <div className='relative'>
         <Icons.search
@@ -61,18 +64,16 @@ export function ConversationList({ conversations, selectedId, onSelect }: Conver
           type='search'
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder='搜索会话'
+          placeholder={t('搜索会话')}
           className='border-border/40 bg-background/60 text-foreground placeholder:text-muted-foreground/70 focus-visible:ring-primary/40 w-full rounded-2xl pl-10 text-sm focus-visible:ring-2'
         />
       </div>
 
-      <div
-        className='flex-1 space-y-2 overflow-y-auto pr-1'
-        aria-label='会话列表'
-        role='list'
-      >
+      <div className='flex-1 space-y-2 overflow-y-auto pr-1' aria-label='会话列表' role='list'>
         {filtered.length === 0 ? (
-          <p className='text-muted-foreground py-8 text-center text-xs'>没有匹配的会话</p>
+          <p className='text-muted-foreground py-8 text-center text-xs'>
+            <T>没有匹配的会话</T>
+          </p>
         ) : null}
         {filtered.map((conversation) => {
           const isActive = conversation.id === selectedId;
@@ -102,7 +103,7 @@ export function ConversationList({ conversations, selectedId, onSelect }: Conver
                     'border-background absolute right-0 bottom-0 inline-flex h-3 w-3 rounded-full border-2',
                     statusDotColor[conversation.status]
                   )}
-                  aria-label={conversation.status === 'online' ? '在线' : '离线'}
+                  aria-label={conversation.status === 'online' ? t('在线') : t('离线')}
                 />
               </div>
               <div className='min-w-0 flex-1 space-y-1'>
@@ -122,7 +123,9 @@ export function ConversationList({ conversations, selectedId, onSelect }: Conver
                     {lastMessage.author}: {lastMessage.text}
                   </p>
                 ) : (
-                  <p className='text-muted-foreground text-xs'>还没有消息</p>
+                  <p className='text-muted-foreground text-xs'>
+                    <T>还没有消息</T>
+                  </p>
                 )}
               </div>
               {conversation.unread > 0 && (

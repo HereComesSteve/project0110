@@ -12,7 +12,10 @@ import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
 import { toast } from 'sonner';
 
+import { useTranslations } from 'next-intl';
+import { T } from '@/i18n/T';
 export default function DeveloperPage() {
+  const t = useTranslations();
   const developerMode = useDeveloperMode();
   const { hidden, setVisible, reset } = useNavVisibility();
 
@@ -23,7 +26,7 @@ export default function DeveloperPage() {
 
   return (
     <PageContainer
-      pageTitle='开发者选项'
+      pageTitle={t('开发者选项')}
       pageDescription='内部调试入口，仅在解锁后可见。'
       pageHeaderAction={
         developerMode ? (
@@ -65,9 +68,11 @@ export default function DeveloperPage() {
       ) : (
         <div className='flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-8 text-center'>
           <Icons.code className='text-muted-foreground size-8' />
-          <p className='text-sm font-medium'>开发者选项未解锁</p>
+          <p className='text-sm font-medium'>
+            <T>开发者选项未解锁</T>
+          </p>
           <p className='text-muted-foreground max-w-sm text-xs leading-relaxed'>
-            在“关于”中连续点击版本信息 5 次即可解锁。
+            <T>在“关于”中连续点击版本信息 5 次即可解锁。</T>
           </p>
         </div>
       )}
@@ -86,6 +91,7 @@ function NavVisibilityItem({
   hidden: ReadonlySet<string>;
   setVisible: (key: string, visible: boolean) => void;
 }) {
+  const t = useTranslations();
   const children = item.items ?? [];
   return (
     <>
@@ -124,6 +130,7 @@ function NavVisibilityRow({
   visible: boolean;
   onChange: (visible: boolean) => void;
 }) {
+  const t = useTranslations();
   const Icon = icon ? Icons[icon] : Icons.logo;
   return (
     <div
@@ -139,7 +146,7 @@ function NavVisibilityRow({
         checked={visible}
         onCheckedChange={onChange}
         size='sm'
-        aria-label={`${title} ${visible ? '显示' : '隐藏'}`}
+        aria-label={`${title} ${visible ? '显示' : t('隐藏')}`}
       />
     </div>
   );

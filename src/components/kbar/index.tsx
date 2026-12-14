@@ -8,7 +8,10 @@ import RenderResults from './render-result';
 import useThemeSwitching from './use-theme-switching';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 
+import { T } from '@/i18n/T';
+import { useTranslations } from 'next-intl';
 export default function KBar({ children }: { children: React.ReactNode }) {
+  const t = useTranslations();
   const router = useRouter();
   const filteredGroups = useFilteredNavGroups(navGroups);
 
@@ -30,7 +33,7 @@ export default function KBar({ children }: { children: React.ReactNode }) {
               name: navItem.title,
               shortcut: navItem.shortcut,
               keywords: navItem.title.toLowerCase(),
-              section: '导航',
+              section: t('导航'),
               subtitle: `前往${navItem.title}`,
               perform: () => navigateTo(navItem.url)
             }
@@ -60,6 +63,7 @@ export default function KBar({ children }: { children: React.ReactNode }) {
   );
 }
 const KBarComponent = ({ children }: { children: React.ReactNode }) => {
+  const t = useTranslations();
   useThemeSwitching();
 
   return (
@@ -69,7 +73,7 @@ const KBarComponent = ({ children }: { children: React.ReactNode }) => {
           <KBarAnimator className='bg-popover text-popover-foreground ring-foreground/10 relative mx-auto w-full max-w-[600px] overflow-hidden rounded-xl shadow-lg ring-1'>
             <div className='bg-popover sticky top-0 z-10 border-b'>
               <KBarSearch
-                placeholder='搜索页面、功能或操作…'
+                placeholder={t('搜索页面、功能或操作…')}
                 className='placeholder:text-muted-foreground h-12 w-full border-none bg-transparent px-4 text-base outline-hidden focus:ring-0 focus:outline-hidden md:text-sm'
               />
             </div>
@@ -85,7 +89,7 @@ const KBarComponent = ({ children }: { children: React.ReactNode }) => {
                 <Kbd>↵</Kbd> 打开
               </span>
               <span className='flex items-center gap-1'>
-                <Kbd>esc</Kbd> 关闭
+                <Kbd>esc</Kbd> <T>关闭</T>
               </span>
             </div>
           </KBarAnimator>

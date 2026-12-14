@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
+import { T } from '@/i18n/T';
 const POKEMON_IDS = [25, 1, 4, 7, 6, 150, 133, 39, 143, 94];
 
 export function PokemonInfo() {
@@ -26,9 +27,12 @@ export function PokemonInfo() {
       {/* Pokemon selector */}
       <Card>
         <CardHeader>
-          <CardTitle>选一只宝可梦</CardTitle>
+          <CardTitle>
+            <T>选一只宝可梦</T>
+          </CardTitle>
           <CardDescription>
-            每次切换都会触发 <code>useSuspenseQuery</code>：已缓存的立刻返回，新请求会显示 Suspense 占位。
+            <T>每次切换都会触发</T> <code>useSuspenseQuery</code>
+            <T>：已缓存的立刻返回，新请求会显示 Suspense 占位。</T>
           </CardDescription>
         </CardHeader>
         <CardContent>

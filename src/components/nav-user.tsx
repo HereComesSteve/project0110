@@ -3,6 +3,7 @@
 import { Icons } from '@/components/icons';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { T } from '@/i18n/T';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -76,29 +77,29 @@ export function NavUser({
             <DropdownMenuGroup>
               <DropdownMenuItem>
                 <Icons.sparkles className='mr-2 h-4 w-4' />
-                升级专业版
+                <T>升级专业版</T>
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem>
                 <Icons.circleCheck className='mr-2 h-4 w-4' />
-                账户
+                <T>账户</T>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <Icons.creditCard className='mr-2 h-4 w-4' />
-                账单
+                <T>账单</T>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <Icons.notification className='mr-2 h-4 w-4' />
-                通知中心
+                <T>通知中心</T>
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem>
                 <Icons.logout className='mr-2 h-4 w-4' />
-                退出登录
+                <T>退出登录</T>
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>
