@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { Icons } from '@/components/icons';
 import { copyWithToast } from '@/lib/clipboard';
 import { cn } from '@/lib/utils';
 import { citationText, standardLabel, type ComboGroup } from './matcher';
@@ -94,7 +95,7 @@ export default function ByFiber({
                   setPickedRowId(null);
                 }}
                 className={`flex min-w-0 flex-col gap-0.5 rounded-md px-2 py-1.5 text-left transition-colors ${
-                  active ? 'bg-primary/10 text-foreground' : 'hover:bg-muted/60'
+                  active ? 'fiber-item-active' : 'hover:bg-muted/60'
                 }`}
               >
                 <span className='flex min-w-0 items-center justify-between gap-2'>
@@ -117,10 +118,16 @@ export default function ByFiber({
       </div>
 
       {!group ? (
-        <div className='skin-card flex min-h-[320px] flex-col items-center justify-center gap-3 p-6 text-center'>
-          <p className='text-muted-foreground text-sm'>
-            从左边选一种料子，右边会列出它的三步检测路线
-          </p>
+        <div className='skin-card flex min-h-[360px] flex-col items-center justify-center gap-4 p-8 text-center'>
+          <span className='empty-badge' aria-hidden='true'>
+            <Icons.search className='size-6' />
+          </span>
+          <div className='flex flex-col gap-1'>
+            <p className='text-foreground text-base font-semibold'>选一种料子开始</p>
+            <p className='text-muted-foreground text-sm'>
+              从左边选一种料子，右边会列出它的三步检测路线
+            </p>
+          </div>
           <div className='flex flex-wrap justify-center gap-2'>
             {groups
               .filter((item) => item.complete)

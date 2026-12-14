@@ -41,6 +41,13 @@ export function SettingsDialogShittim() {
   const { activeTheme, setActiveTheme } = useThemeConfig();
   const { resolvedTheme, setTheme } = useTheme();
 
+  // 聊天窗「配置模型」按钮会带 section='ai' 打开，自动定位到 AI 页签
+  const [prevSection, setPrevSection] = useState(section);
+  if (section !== prevSection) {
+    setPrevSection(section);
+    setTab(section === 'ai' ? 'ai' : 'general');
+  }
+
   const supportsDark = themeSupportsDark(activeTheme);
   const activeThemeName = THEMES.find((theme) => theme.value === activeTheme)?.name ?? activeTheme;
   const isDark = resolvedTheme === 'dark';
