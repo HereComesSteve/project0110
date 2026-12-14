@@ -461,3 +461,6 @@ USB-C 十一合一扩展坞|USB-C 11-in-1 docking station|USB-C 11-in-1 ドッ�
 黄|Huang|黃
 ：已缓存的立刻返回，新请求会显示 Suspense 占位。|: cached data returns immediately, new requests show a Suspense placeholder.|：キャッシュ済みは即座に返し、新しいリクエストは Suspense を表示します。
 库存预警|Low stock alert|在庫アラート
+
+纯纺无需定量|No quantification needed for pure-spun fabric|純紡は定量不要
+选一种料子开始|Pick a fiber to begin|繊維を選んで始める

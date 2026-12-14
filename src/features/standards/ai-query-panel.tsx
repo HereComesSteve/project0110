@@ -36,21 +36,25 @@ function StepCard({ step, highlight }: { step: ComboGroup['steps'][number]; high
   return (
     <div
       className={`flex flex-col gap-1.5 ${
-        step.missing
+        step.missing || step.notApplicable
           ? 'border-border bg-muted/30 rounded-md border border-dashed p-3'
           : highlight
-            ? 'skin-card ring-primary/50 ring-1 p-3'
+            ? 'skin-card step-card-highlight p-3'
             : 'skin-card p-3'
       }`}
     >
       <div className='flex items-center justify-between gap-1 text-[10px] text-muted-foreground'>
-        <span>第 {step.step} 步</span>
+        <span className='step-badge'>第 {step.step} 步</span>
         <span className='flex items-center gap-1'>
           {step.multi && <span className='text-primary text-[9px]'>{step.rows.length} 种做法</span>}
           <span className='text-foreground/70'>{step.stage}</span>
         </span>
       </div>
-      {step.missing ? (
+      {step.notApplicable ? (
+        <span className='text-muted-foreground text-xs'>
+          <T>纯纺无需定量</T>
+        </span>
+      ) : step.missing ? (
         <span className='text-muted-foreground text-xs'>
           <T>未收录</T>
         </span>
@@ -95,16 +99,60 @@ function Answer({
 }) {
   const group = result.combo ? groups.find((item) => item.name === result.combo) : null;
   const focus = result.stage;
+  const citedRows = group?.rows.filter((row) => result.citations.includes(row.id)) ?? [];
+
+  const aiAnswer = (
+    <div className='skin-card p-3'>
+      <div className='mb-1.5 flex items-center gap-2'>
+        <span className='bg-primary text-primary-foreground rounded px-1.5 py-0.5 text-[10px]'>
+          AI 回答
+        </span>
+        <span className='text-muted-foreground/70 text-[10px]'>
+          {result.source === 'ai' ? '基于演练数据' : '本地粗筛'}
+        </span>
+      </div>
+      <p className='text-sm leading-relaxed'>{result.answer}</p>
+      {result.nextStep && (
+        <p className='mt-1.5 text-xs leading-relaxed'>
+          <span className='text-primary font-medium'>下一步</span>
+          <span className='text-muted-foreground'> · </span>
+          {result.nextStep}
+        </p>
+      )}
+      {result.pitfalls.length > 0 && (
+        <ul className='mt-1.5 flex flex-col gap-1'>
+          {result.pitfalls.map((item) => (
+            <li key={item} className='text-brand-yellow text-[11px] leading-relaxed'>
+              注意：{item}
+            </li>
+          ))}
+        </ul>
+      )}
+      {result.caveat && (
+        <p className='text-muted-foreground mt-1.5 text-[11px] leading-relaxed'>{result.caveat}</p>
+      )}
+      {citedRows.length > 0 && (
+        <p className='text-muted-foreground/70 mt-1.5 text-[10px]'>
+          依据：{citedRows.map((row) => `${row.method} ${standardLabel(row)}`).join('、')}
+        </p>
+      )}
+    </div>
+  );
 
   if (!group) {
     return (
-      <p className='text-sm'>听懂了「{result.combo ?? '这个料子'}」，但对照表里没有它的条目。</p>
+      <div className='flex flex-col gap-2.5'>
+        {aiAnswer}
+        <p className='text-muted-foreground text-xs'>
+          听懂了「{result.combo ?? '这个料子'}」，但对照表里没有它的条目。
+        </p>
+      </div>
     );
   }
 
   return (
     <div className='flex flex-col gap-2.5'>
-      <p className='text-sm leading-relaxed'>{result.summary}</p>
+      {aiAnswer}
       <p className='text-muted-foreground text-xs'>
         共 {group.steps.length} 步 · {group.rows.length} 条依据
         {!group.complete ? ' · 路线不完整' : ''}
@@ -217,7 +265,7 @@ export default function AiQueryPanel({
       turn.result
         ? [
             { role: 'user' as const, content: turn.question },
-            { role: 'assistant' as const, content: turn.result.summary }
+            { role: 'assistant' as const, content: turn.result.answer }
           ]
         : []
     );
@@ -308,7 +356,7 @@ export default function AiQueryPanel({
                       key={example}
                       type='button'
                       onClick={() => send(example)}
-                      className='skin-card px-3 py-2 text-left text-sm hover:brightness-[0.99]'
+                      className='example-chip'
                     >
                       {example}
                     </button>
@@ -318,17 +366,19 @@ export default function AiQueryPanel({
             )}
 
             {turns.map((turn) => (
-              <div key={turn.id} className='flex flex-col gap-2'>
+              <div key={turn.id} className='chat-turn flex flex-col gap-2'>
                 <div className='flex justify-end'>
                   <div className='chat-user-bubble bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-br-sm px-3 py-1.5 text-sm'>
                     {turn.question}
                   </div>
                 </div>
 
-                <div className='skin-card text-card-foreground max-w-[95%] p-3'>
+                <div className='chat-answer skin-card text-card-foreground max-w-[95%] p-3'>
                   {turn.status === 'loading' && (
-                    <span className='text-muted-foreground animate-pulse text-xs'>
-                      <T>正在理解…</T>
+                    <span className='chat-typing' aria-label={t('正在理解…')}>
+                      <i />
+                      <i />
+                      <i />
                     </span>
                   )}
 
@@ -352,7 +402,13 @@ export default function AiQueryPanel({
                     <>
                       {turn.result.needClarify ? (
                         <div className='flex flex-col gap-2'>
-                          <p className='text-sm'>{turn.result.clarifyQuestion}</p>
+                          {turn.result.answer && (
+                            <p className='text-sm leading-relaxed'>{turn.result.answer}</p>
+                          )}
+                          {turn.result.clarifyQuestion &&
+                            turn.result.clarifyQuestion !== turn.result.answer && (
+                              <p className='text-sm'>{turn.result.clarifyQuestion}</p>
+                            )}
                           <div className='flex flex-wrap gap-1.5'>
                             {suggestCombos(turn.question, groups).map((group) => (
                               <button
@@ -392,7 +448,7 @@ export default function AiQueryPanel({
                       type='button'
                       onClick={() => send(item.question)}
                       disabled={busy}
-                      className='skin-chip hover:brightness-105 disabled:opacity-50'
+                      className='skin-chip followup-chip hover:brightness-105 disabled:opacity-50'
                     >
                       {item.label}
                     </button>

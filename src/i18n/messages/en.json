@@ -866,5 +866,7 @@
   "高": "High",
   "黄": "Huang",
   "：已缓存的立刻返回，新请求会显示 Suspense 占位。": ": cached data returns immediately, new requests show a Suspense placeholder.",
-  "库存预警": "Low stock alert"
+  "库存预警": "Low stock alert",
+  "纯纺无需定量": "No quantification needed for pure-spun fabric",
+  "选一种料子开始": "Pick a fiber to begin"
 }

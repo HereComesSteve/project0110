@@ -73,6 +73,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
           // default 8px) leaves the same 8px gap on both sides of the rail
           className='skin-window md:ring-foreground/10 min-h-0 min-w-0 overflow-hidden outline-none md:ring-1 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-0.5'
         >
+          {/* 基沃托斯皮肤的上飘三角，纯装饰，见 globals.css 的 .scene-deco */}
+          <div aria-hidden className='scene-deco'>
+            {Array.from({ length: 9 }, (_, index) => (
+              <i key={index} />
+            ))}
+          </div>
           <Header />
           <InfobarProvider defaultOpen={false} className='min-h-0'>
             <div
