@@ -6,13 +6,11 @@ import {
   AreaChart,
   Bar,
   BarChart,
-  CartesianGrid,
   Pie,
   PieChart,
   PolarAngleAxis,
   RadialBar,
-  RadialBarChart,
-  XAxis
+  RadialBarChart
 } from 'recharts';
 
 import { Badge } from '@/components/ui/badge';
@@ -25,7 +23,9 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 
-import type { DonutSlice, FiberPoint, FiberStats, MethodStat } from '../types';
+import type { DonutSlice, FiberEdge, FiberPoint, FiberStats, MethodStat } from '../types';
+
+import { RelationGraph } from './relation-graph';
 
 import { T } from '@/i18n/T';
 // ---------- data ----------
@@ -92,10 +92,6 @@ export function Sparkline({
   );
 }
 
-const revenueConfig = {
-  revenue: { label: '纤维成分条目', color: 'var(--chart-1)' }
-} satisfies ChartConfig;
-
 export function RangeToggle({
   value,
   onChange,
@@ -127,74 +123,30 @@ export function RangeToggle({
   );
 }
 
+/** 检测条目总量主图：纤维成分共现关系图，时间档位决定展示的 TOP 成分数量。 */
 export function RevenueChart({
   range,
   series,
-  className,
-  axis = true
+  edges,
+  className
 }: {
   range: Range;
   className?: string;
-  axis?: boolean;
   series: FiberPoint[];
+  edges: FiberEdge[];
 }) {
-  return (
-    <ChartContainer config={revenueConfig} className={cn('aspect-auto w-full', className)}>
-      <AreaChart
-        data={rangeFiber(range, series)}
-        margin={{ top: 8, right: 12, bottom: 0, left: 12 }}
-      >
-        <defs>
-          <linearGradient id='lab-revenue' x1='0' y1='0' x2='0' y2='1'>
-            <stop offset='0%' stopColor='var(--color-revenue)' stopOpacity={0.4} />
-            <stop offset='100%' stopColor='var(--color-revenue)' stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        {axis && <CartesianGrid vertical={false} strokeDasharray='3 3' />}
-        {axis && (
-          <XAxis
-            dataKey='label'
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
-            interval={0}
-            tick={{ fontSize: 11 }}
-            padding={{ left: 8, right: 8 }}
-          />
-        )}
-        <ChartTooltip
-          cursor={{ stroke: 'var(--color-revenue)', strokeDasharray: '4 4' }}
-          content={
-            <ChartTooltipContent
-              indicator='line'
-              labelFormatter={(label) => label}
-              formatter={(value) => <span className='tabular-nums'>纤维成分 {value} 条</span>}
-            />
-          }
-        />
-        <Area
-          dataKey='value'
-          type='monotone'
-          stroke='var(--color-revenue)'
-          strokeWidth={2}
-          fill='url(#lab-revenue)'
-        />
-      </AreaChart>
-    </ChartContainer>
-  );
+  return <RelationGraph series={rangeFiber(range, series)} edges={edges} className={className} />;
 }
 
-/** Revenue headline + range toggle + chart, sharing one range state. */
+/** 指标标题 + 范围切换 + 关系图，共用同一个范围状态。 */
 export function RevenuePanel({
   stats,
   chartClassName,
-  size = 'default',
-  axis = true
+  size = 'default'
 }: {
-  stats: Pick<FiberStats, 'total' | 'current' | 'fiberSeries'>;
+  stats: Pick<FiberStats, 'total' | 'current' | 'fiberSeries' | 'cooccurrence'>;
   chartClassName?: string;
   size?: 'default' | 'hero';
-  axis?: boolean;
 }) {
   const [range, setRange] = useState<Range>('12m');
   return (
@@ -229,8 +181,8 @@ export function RevenuePanel({
       <RevenueChart
         range={range}
         series={stats.fiberSeries}
+        edges={stats.cooccurrence}
         className={chartClassName}
-        axis={axis}
       />
     </div>
   );

@@ -11,6 +11,13 @@ export interface FiberPoint {
   value: number;
 }
 
+/** 两种纤维成分出现在同一标准条目中的共现关系。 */
+export interface FiberEdge {
+  source: string;
+  target: string;
+  weight: number;
+}
+
 export interface DonutSlice {
   key: string;
   name: string;
@@ -28,6 +35,7 @@ export interface FiberStats {
   methodCount: number;
   methodTop: MethodStat[];
   fiberSeries: FiberPoint[];
+  cooccurrence: FiberEdge[];
   comboSeries: number[];
   donut: DonutSlice[];
 }

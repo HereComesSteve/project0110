@@ -36,6 +36,7 @@ export default async function Page({
   const initial = {
     view: VIEW_VALUES.includes(rawView) ? rawView : ('fiber' as View),
     combo: pick(params.combo),
+    fiber: pick(params.fiber),
     status: STATUSES.includes(rawStatus) ? rawStatus : ''
   };
 

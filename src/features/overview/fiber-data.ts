@@ -2,7 +2,7 @@ import 'server-only';
 
 import rawData from '@/data/standards.mock.json';
 
-import type { DonutSlice, FiberPoint, FiberStats, MethodStat } from './types';
+import type { DonutSlice, FiberEdge, FiberPoint, FiberStats, MethodStat } from './types';
 
 /** 纤检对照台数据的实时统计，供仪表盘所有卡片共用；只在服务端计算一次。 */
 type Row = {
@@ -61,6 +61,26 @@ const fiberSeries: FiberPoint[] = [...components.entries()]
 
 const componentTotal = [...components.values()].reduce((sum, n) => sum + n, 0);
 
+/** TOP11 成分的共现关系：同一条目内的成分两两连边，权重为共现条目数。 */
+const topLabels = new Set(fiberSeries.map((point) => point.label));
+const edgeMap = new Map<string, FiberEdge>();
+for (const row of rows) {
+  const labels = [...new Set(row.components.map((name) => SHORT_LABEL[name] ?? name))]
+    .filter((label) => topLabels.has(label))
+    .sort();
+  for (let i = 0; i < labels.length; i++) {
+    for (let j = i + 1; j < labels.length; j++) {
+      const key = `${labels[i]}|${labels[j]}`;
+      const edge = edgeMap.get(key);
+      if (edge) edge.weight += 1;
+      else edgeMap.set(key, { source: labels[i], target: labels[j], weight: 1 });
+    }
+  }
+}
+const cooccurrence: FiberEdge[] = [...edgeMap.values()].sort(
+  (a, b) => b.weight - a.weight || a.source.localeCompare(b.source)
+);
+
 /** 纤维成分占比环形图数据。 */
 const donutRaw = [
   { key: 'cotton', name: '棉', value: components.get('棉') ?? 0, color: 'var(--chart-1)' },
@@ -87,6 +107,7 @@ export const fiberStats: FiberStats = {
   methodCount: methods.size,
   methodTop,
   fiberSeries,
+  cooccurrence,
   comboSeries: [...combos.values()].sort((a, b) => a - b),
   donut
 };

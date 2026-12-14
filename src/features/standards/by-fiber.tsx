@@ -2,11 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icons } from '@/components/icons';
 import { copyWithToast } from '@/lib/clipboard';
 import { cn } from '@/lib/utils';
 import { citationText, normalizeSearch, standardLabel, type ComboGroup } from './matcher';
+import { recordFiberQuery } from './fiber-query-stats';
 import { STATUS_TONE, type StandardRow } from './types';
 
 import { T } from '@/i18n/T';
@@ -46,14 +47,16 @@ function firstRowOf(group: ComboGroup): StandardRow | null {
 export default function ByFiber({
   groups,
   activeKey,
+  initialFiber = '',
   onSelect
 }: {
   groups: ComboGroup[];
   activeKey: string | null;
+  initialFiber?: string;
   onSelect: (key: string) => void;
 }) {
   const t = useTranslations();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialFiber);
   const [pickedRowId, setPickedRowId] = useState<string | null>(null);
 
   const visible = useMemo(() => {
@@ -74,6 +77,18 @@ export default function ByFiber({
     ? (group.rows.find((row) => row.id === pickedRowId) ?? firstRowOf(group))
     : null;
 
+  // 从关系图跳入时，预填纤维名并自动选中第一个匹配的料子。
+  useEffect(() => {
+    if (!initialFiber || activeKey) return;
+    const keyword = normalizeSearch(initialFiber);
+    const match = groups.find((item) =>
+      [item.name, ...item.components, ...item.aliases].some((text) =>
+        normalizeSearch(text).includes(keyword)
+      )
+    );
+    if (match) onSelect(match.key);
+  }, [initialFiber, activeKey, groups, onSelect]);
+
   return (
     <div className='grid min-w-0 gap-4 lg:grid-cols-[290px_minmax(0,1fr)]'>
       <div className='skin-card text-card-foreground flex h-fit min-w-0 flex-col gap-3 p-3 lg:sticky lg:top-4'>
@@ -82,6 +97,9 @@ export default function ByFiber({
           placeholder={t('搜料子，如 涤棉 / 羊绒')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing) recordFiberQuery(query);
+          }}
         />
         <div className='flex items-center justify-between px-1 text-[11px] text-muted-foreground'>
           <span>
