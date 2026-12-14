@@ -13,6 +13,31 @@ export type StandardRow = {
   excludes?: string;
   path_step: number;
   notes?: string;
+  // ---- 标准档案：来自「标准元数据.csv」，记录标准本身的出版信息 ----
+  /** 英文名称 */
+  title_en?: string;
+  /** 发布日期 */
+  published_on?: string;
+  /** 实施日期 */
+  effective_on?: string;
+  /** ICS 分类号 */
+  ics?: string;
+  /** 提出单位 */
+  proposed_by?: string;
+  /** 归口单位 */
+  technical_committee?: string;
+  /** 起草单位 */
+  drafting_units?: string[];
+  /** 主要起草人 */
+  drafters?: string[];
+  /** 原始文件（仅记录文件名，文件本体不入库） */
+  pdf_file?: string;
+  /** 适用配对：标准允许与主体纤维配对的纤维范围（定量标准的关键边界） */
+  applicable_partners?: string;
+  /** 工艺流程：溶解/过滤/称重等操作顺序 */
+  procedure?: string;
+  /** 由标准名称推断、尚未核对原文的字段名 */
+  inferred_fields?: string[];
 };
 
 export type Filters = {

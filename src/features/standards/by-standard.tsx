@@ -124,7 +124,11 @@ export default function ByStandard({
                   <tr key={row.id} className='border-border border-t'>
                     <td className='px-3 py-2 font-medium'>{row.fiber_combo}</td>
                     <td className='text-muted-foreground px-3 py-2'>{row.stage}</td>
-                    <td className='px-3 py-2'>{row.method}</td>
+                    <td className='px-3 py-2'>
+                      <span className='line-clamp-2 block max-w-[220px]' title={row.method}>
+                        {row.method}
+                      </span>
+                    </td>
                     <td className='px-3 py-2 font-mono text-xs'>{standardLabel(row)}</td>
                     <td className='px-3 py-2'>
                       <span
