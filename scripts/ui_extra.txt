@@ -575,3 +575,4 @@ ICS 分类号|ICS classification|ICS分類番号
 字段由名称推断，待核|Fields inferred from the title, pending review|項目は規格名から推定、要確認
 适用配对|Applicable fibre pairs|適用ペア
 工艺流程|Procedure|工程フロー
+内圈 = 成分（大小按条数，只标常用成分，悬停看条数）· 外圈 = 收录料子 · 光晕 = 近30天查询 · 拖动调位置，点击去匹配|Inner ring = fibres (sized by count; only common ones are labelled, hover for counts) · Outer ring = collected blends · Glow = searches in the last 30 days · Drag to reposition, click to match|内周 = 成分（大きさは件数、主要な成分のみ表示、ホバーで件数）· 外周 = 収録生地 · グロー = 過去30日の検索 · ドラッグで移動、クリックで照合

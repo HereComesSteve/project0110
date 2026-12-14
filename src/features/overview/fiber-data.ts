@@ -1,6 +1,7 @@
 import 'server-only';
 
 import rawData from '@/data/standards.mock.json';
+import { FIBER_SHORT } from '@/features/standards/fiber-labels';
 
 import type {
   DonutSlice,
@@ -22,27 +23,11 @@ type Row = {
 
 const rows = rawData as Row[];
 
-/** 16 种纤维成分的全名 → 短标签。关系网、折线、料子节点共用。 */
-const SHORT_LABEL: Record<string, string> = {
-  棉: '棉',
-  聚酯纤维: '聚酯',
-  羊毛: '羊毛',
-  聚酰胺纤维: '锦纶',
-  粘胶纤维: '粘胶',
-  聚丙烯腈纤维: '腈纶',
-  亚麻: '亚麻',
-  山羊绒: '羊绒',
-  桑蚕丝: '蚕丝',
-  聚氨酯弹性纤维: '氨纶',
-  醋酯纤维: '醋酯',
-  聚丙烯纤维: '丙纶',
-  莱赛尔: '莱赛尔',
-  聚乙烯醇缩甲醛纤维: '维纶',
-  莫代尔纤维: '莫代尔',
-  聚氯乙烯纤维: '氯纶'
-};
-
-const shortOf = (name: string) => SHORT_LABEL[name] ?? name;
+/**
+ * 成分全名 → 界面短标签。真源在 features/standards/fiber-labels.ts：
+ * 这里曾自维护一份 16 条的映射，新导入的成分查不到就回退全名，把关系网标签撑爆。
+ */
+const shortOf = (name: string) => FIBER_SHORT[name] ?? name;
 
 function tally(values: string[]) {
   const map = new Map<string, number>();
@@ -72,7 +57,7 @@ const methodTop: MethodStat[] = [...methods.entries()]
 const fiberSeries: FiberPoint[] = [...components.entries()]
   .sort((a, b) => b[1] - a[1])
   .slice(0, 11)
-  .map(([name, count]) => ({ label: SHORT_LABEL[name] ?? name, value: count }))
+  .map(([name, count]) => ({ label: shortOf(name), value: count }))
   .sort((a, b) => a.value - b.value);
 
 const componentTotal = [...components.values()].reduce((sum, n) => sum + n, 0);
@@ -81,7 +66,7 @@ const componentTotal = [...components.values()].reduce((sum, n) => sum + n, 0);
 const topLabels = new Set(fiberSeries.map((point) => point.label));
 const edgeMap = new Map<string, FiberEdge>();
 for (const row of rows) {
-  const labels = [...new Set(row.components.map((name) => SHORT_LABEL[name] ?? name))]
+  const labels = [...new Set(row.components.map((name) => shortOf(name)))]
     .filter((label) => topLabels.has(label))
     .sort();
   for (let i = 0; i < labels.length; i++) {
@@ -98,10 +83,10 @@ const cooccurrence: FiberEdge[] = [...edgeMap.values()].sort(
 );
 
 /**
- * 关系网络：16 种成分 + 49 种收录料子。
+ * 关系网络：全部成分 + 收录料子。
  * - 成分—成分：同一条目内共现，权重为共现条数；
  * - 料子—成分：料子包含该成分（包含关系）。
- * 料子以 fiber_combo 原文为节点，收录的 49 种写法各自成点，与看板「收录料子」口径一致。
+ * 料子以 fiber_combo 原文为节点，收录的每种写法各自成点，与看板「收录料子」口径一致。
  */
 const comboBuckets = new Map<string, { components: string[]; count: number }>();
 const comboNameCount = new Map<string, Map<string, number>>();
@@ -145,7 +130,7 @@ const networkNodes: FiberNode[] = [
 
 const fiberIdOf = (short: string) => `fiber:${short}`;
 
-/** 16 种成分的全量共现边（不受 TOP11 折线口径限制）。 */
+/** 全部成分的全量共现边（不受 TOP11 折线口径限制）。 */
 const allEdgeMap = new Map<string, FiberEdge>();
 for (const row of rows) {
   const labels = [...new Set(row.components.map((name) => shortOf(name)))].sort();
@@ -178,7 +163,7 @@ const networkLinks: FiberLink[] = [
     )
 ];
 
-/** 关系网络：16 种成分 + 49 种收录料子，供首页关系图渲染。 */
+/** 关系网络：全部成分 + 收录料子，供首页关系图渲染。 */
 const network = {
   nodes: networkNodes,
   links: networkLinks
