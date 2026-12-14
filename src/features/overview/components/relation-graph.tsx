@@ -10,6 +10,7 @@ import {
 import { useRouter } from 'next/navigation';
 
 import { cn } from '@/lib/utils';
+import { T } from '@/i18n/T';
 
 import { FIBER_TERMS, readRecentFiberCounts } from '../../standards/fiber-query-stats';
 import type { FiberEdge, FiberPoint } from '../types';
@@ -118,16 +119,13 @@ export function RelationGraph({
     }));
   }, [series]);
 
-  const [positions, setPositions] = useState<Record<string, Point>>(() =>
-    Object.fromEntries(layoutNodes.map((node) => [node.label, { x: node.x, y: node.y }]))
-  );
-
-  // 时间档位切换后重新排布节点。
-  useEffect(() => {
-    setPositions(
-      Object.fromEntries(layoutNodes.map((node) => [node.label, { x: node.x, y: node.y }]))
-    );
-  }, [layoutNodes]);
+  // 拖动偏移按布局签名保存，布局变化后自动回到初始排布。
+  const layoutKey = layoutNodes.map((node) => node.label).join('|');
+  const [dragged, setDragged] = useState<{
+    key: string;
+    positions: Record<string, Point>;
+  }>({ key: '', positions: {} });
+  const positions = dragged.key === layoutKey ? dragged.positions : {};
 
   const nodes = useMemo<GraphNode[]>(
     () =>
@@ -193,11 +191,14 @@ export function RelationGraph({
       drag.moved = true;
     }
     const point = clientToSvg(event.clientX, event.clientY);
-    setPositions((prev) => ({
-      ...prev,
-      [node.label]: {
-        x: Math.min(VIEW_WIDTH - node.r - 12, Math.max(node.r + 12, point.x)),
-        y: Math.min(VIEW_HEIGHT - node.r - 8, Math.max(node.r + 8, point.y))
+    setDragged((prev) => ({
+      key: layoutKey,
+      positions: {
+        ...(prev.key === layoutKey ? prev.positions : {}),
+        [node.label]: {
+          x: Math.min(VIEW_WIDTH - node.r - 12, Math.max(node.r + 12, point.x)),
+          y: Math.min(VIEW_HEIGHT - node.r - 8, Math.max(node.r + 8, point.y))
+        }
       }
     }));
   };
@@ -296,7 +297,7 @@ export function RelationGraph({
                 cy={node.y}
                 r={node.r}
                 fill={node.color}
-                stroke='#fff'
+                className='stroke-background'
                 strokeWidth={2.2}
               />
               <text
@@ -306,10 +307,10 @@ export function RelationGraph({
                 dominantBaseline='middle'
                 fontWeight={600}
                 fontSize={node.r >= 34 ? 16 : node.r >= 26 ? 13 : 11}
-                fill='#445266'
+                className='fill-foreground'
                 pointerEvents='none'
               >
-                {node.label}
+                <T>{node.label}</T>
               </text>
               {node.r >= 26 && (
                 <text
@@ -318,10 +319,10 @@ export function RelationGraph({
                   textAnchor='middle'
                   dominantBaseline='middle'
                   fontSize={10}
-                  fill='#6b7b90'
+                  className='fill-muted-foreground'
                   pointerEvents='none'
                 >
-                  {node.value} 条
+                  {node.value} <T>条</T>
                 </text>
               )}
             </g>
@@ -336,8 +337,7 @@ export function RelationGraph({
               width={210}
               height={26}
               rx={8}
-              fill='#fff'
-              stroke='#dbe5f0'
+              className='fill-popover stroke-border'
             />
             <text
               x={hoveredNode.x}
@@ -345,15 +345,16 @@ export function RelationGraph({
               textAnchor='middle'
               dominantBaseline='middle'
               fontSize={11}
-              fill='#445266'
+              className='fill-popover-foreground'
             >
-              {`${hoveredNode.label} · ${hoveredNode.value} 条 · 近30天查询 ${hoveredNode.queryCount} 次`}
+              {hoveredNode.label} · {hoveredNode.value} <T>条</T> · <T>近30天查询</T>{' '}
+              {hoveredNode.queryCount} <T>次</T>
             </text>
           </g>
         )}
       </svg>
       <div className='text-muted-foreground mt-1 text-[11px]'>
-        主圆 = 条数 · 光晕 = 近30天查询 · 连线 = 共现 · 拖动调位置，点击去匹配
+        <T>主圆 = 条数 · 光晕 = 近30天查询 · 连线 = 共现 · 拖动调位置，点击去匹配</T>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import Link from 'next/link';
 
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +17,20 @@ import { cn } from '@/lib/utils';
 
 import { T } from '@/i18n/T';
 import type { ComboGap, QualityReport, StatusFlag } from '../types';
+
+/** 逐段翻译数据值：纤维组合用 `/` 分隔，环节清单用 ` / ` 分隔。 */
+function Parts({ value, separator = '/' }: { value: string; separator?: string }) {
+  return (
+    <>
+      {value.split(separator).map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 && separator}
+          <T>{part}</T>
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 /** 下钻到对照台：按纤维组合打开「按料子查」视图。 */
 function comboHref(combo: string): string {
@@ -149,13 +164,13 @@ function GapList({
                   href={comboHref(gap.combo)}
                   className='text-primary font-medium hover:underline'
                 >
-                  {gap.combo}
+                  <Parts value={gap.combo} />
                 </Link>
                 <span className='text-muted-foreground'>
-                  <T>已有</T> {gap.hasStepsLabels.join(' / ')}
+                  <T>已有</T> <Parts value={gap.hasStepsLabels.join(' / ')} separator=' / ' />
                 </span>
                 <Badge variant='outline' className='border-destructive/40 text-destructive'>
-                  <T>缺</T> {gap.missingLabels.join(' / ')}
+                  <T>缺</T> <Parts value={gap.missingLabels.join(' / ')} separator=' / ' />
                 </Badge>
                 <span className='text-muted-foreground ml-auto tabular-nums'>
                   {gap.rowCount} <T>条依据</T>
@@ -216,11 +231,15 @@ function StatusFlags({ report }: { report: QualityReport }) {
                   <td className='py-1.5 pr-3 font-mono'>{flag.id}</td>
                   <td className='py-1.5 pr-3'>
                     <Link href={comboHref(flag.combo)} className='text-primary hover:underline'>
-                      {flag.combo}
+                      <Parts value={flag.combo} />
                     </Link>
                   </td>
-                  <td className='py-1.5 pr-3'>{flag.stage}</td>
-                  <td className='py-1.5 pr-3'>{flag.method}</td>
+                  <td className='py-1.5 pr-3'>
+                    <T>{flag.stage}</T>
+                  </td>
+                  <td className='py-1.5 pr-3'>
+                    <T>{flag.method}</T>
+                  </td>
                   <td className='py-1.5 pr-3 font-mono'>{flag.standardNo}</td>
                   <td className='py-1.5'>
                     <Badge

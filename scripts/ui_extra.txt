@@ -525,3 +525,22 @@ usersServerHydration|服务端组件通过 searchParamsCache 读取查询参数�
 状态|Status|状態
 不适用范围|Exclusions|適用除外
 备注|Notes|備考
+含量标识核对|Label verification check|表示内容の確認
+红外光谱法|FTIR spectroscopy|赤外分光法
+硫酸法|Sulfuric acid method|硫酸法
+甲酸/氯化锌法|Formic acid / zinc chloride method|ギ酸/塩化亜鉛法
+次氯酸盐法|Hypochlorite method|次亜塩素酸塩法
+燃烧法|Burn test|燃焼法
+甲酸法|Formic acid method|ギ酸法
+二甲基甲酰胺法|DMF method|ジメチルホルムアミド法
+苯酚/四氯乙烷法|Phenol / tetrachloroethane method|フェノール/四塩化エタン法
+投影显微镜法|Projection microscopy|投影顕微鏡法
+苯甲醇法|Benzyl alcohol method|ベンジルアルコール法
+环己酮法|Cyclohexanone method|シクロヘキサノン法
+化学溶解法|Chemical dissolution method|化学溶解法
+条|items|件
+次|times|回
+近30天查询|queries in the last 30 days|過去30日間のクエリ
+主圆 = 条数 · 光晕 = 近30天查询 · 连线 = 共现 · 拖动调位置，点击去匹配|Circle = entries · Halo = queries in the last 30 days · Line = co-occurrence · Drag to reposition, click to match|円 = 件数 · ハロー = 過去30日間のクエリ · 線 = 共起 · ドラッグで移動、クリックで照合
+腈纶|Acrylic|アクリル
+亚麻|Linen|亜麻
