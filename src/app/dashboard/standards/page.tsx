@@ -1,6 +1,6 @@
 import PageContainer from '@/components/layout/page-container';
 import StandardsWorkbench from '@/features/standards/standards-workbench';
-import type { StandardRow, View } from '@/features/standards/types';
+import { STATUSES, type StandardRow, type View } from '@/features/standards/types';
 import rawData from '@/data/standards.mock.json';
 
 import { getTranslations } from 'next-intl/server';
@@ -32,9 +32,11 @@ export default async function Page({
   const t = await getTranslations();
   const params = await searchParams;
   const rawView = pick(params.view) as View;
+  const rawStatus = pick(params.status);
   const initial = {
     view: VIEW_VALUES.includes(rawView) ? rawView : ('fiber' as View),
-    combo: pick(params.combo)
+    combo: pick(params.combo),
+    status: STATUSES.includes(rawStatus) ? rawStatus : ''
   };
 
   return (

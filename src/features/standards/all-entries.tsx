@@ -20,15 +20,19 @@ const COLUMNS: { key: SortKey | 'year'; label: string; sortable: boolean }[] = [
 
 export default function AllEntries({
   rows,
-  groups
+  groups,
+  status,
+  onStatusChange
 }: {
   rows: StandardRow[];
   groups: ComboGroup[];
+  status: string;
+  onStatusChange: (value: string) => void;
 }) {
   const t = useTranslations();
   const [query, setQuery] = useState('');
   const [stage, setStage] = useState('');
-  const [status, setStatus] = useState('');
+  const setStatus = onStatusChange;
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({
     key: 'fiber_combo',
     desc: false

@@ -15,10 +15,11 @@ export default function StandardsWorkbench({
   initial
 }: {
   rows: StandardRow[];
-  initial: { view: View; combo: string };
+  initial: { view: View; combo: string; status: string };
 }) {
   const t = useTranslations();
   const [view, setView] = useState<View>(initial.view);
+  const [status, setStatus] = useState(initial.status);
   const [activeKey, setActiveKey] = useState<string | null>(() => {
     if (!initial.combo) return null;
     return groupCombos(rows).find((group) => group.name === initial.combo)?.key ?? null;
@@ -33,13 +34,16 @@ export default function StandardsWorkbench({
     if (view !== 'fiber') params.set('view', view);
     const name = groups.find((group) => group.key === activeKey)?.name;
     if (name) params.set('combo', name);
+    // 状态筛选由「全部条目」视图持有，切视图/料子时保留来自下钻链接的 status，
+    // 避免数据质量看板跳入时筛选条件被同步逻辑冲掉。
+    if (status) params.set('status', status);
     const query = params.toString();
     window.history.replaceState(
       null,
       '',
       query ? `${window.location.pathname}?${query}` : window.location.pathname
     );
-  }, [view, activeKey, groups]);
+  }, [view, activeKey, groups, status]);
 
   return (
     <div className='flex flex-col gap-4'>
@@ -94,7 +98,9 @@ export default function StandardsWorkbench({
           }}
         />
       )}
-      {view === 'all' && <AllEntries rows={rows} groups={groups} />}
+      {view === 'all' && (
+        <AllEntries rows={rows} groups={groups} status={status} onStatusChange={setStatus} />
+      )}
     </div>
   );
 }
