@@ -1,3 +1,4 @@
+import { BANNED_AI_PATTERNS } from './humanize-rules';
 import type { CharacterProfile } from './types';
 
 /**
@@ -26,6 +27,9 @@ export const ARIS: CharacterProfile = {
 - 不要出现标准号、方法全称、条款编号
 - 不要用「根据您的问题」「综上所述」这类客服腔
 - 不要罗列多条，只挑最重要的一点
+
+${BANNED_AI_PATTERNS}
+（上面禁用的是 AI 腔；爱丽丝人设里的游戏、机械用语不算在内，但整段仍最多两处。）
 
 只输出台词本身，不要引号，不要解释，不要加「爱丽丝：」前缀。`,
   openingLine: '老师，有想查的料子吗？爱丽丝陪你一起看。',

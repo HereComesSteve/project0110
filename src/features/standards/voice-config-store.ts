@@ -1,18 +1,21 @@
 'use client';
 
 import { create } from 'zustand';
+import { DEFAULT_VOICE_STYLE, isVoiceStyle, type VoiceStyle } from './character/voice-styles';
 
 const STORAGE_KEY = 'fiberboard:voice-config';
 
 export interface VoiceConfig {
-  /** 角色陪伴总开关，关闭后不显示立绘也不说话 */
+  /** 语音提示总开关，关闭后不显示立绘/语音球也不说话 */
   enabled: boolean;
   /** 回答完成后自动合成并播放 */
   autoSpeak: boolean;
-  /** 本地爱丽丝语音服务地址（edge-tts + RVC） */
+  /** 本地语音服务地址（基沃托斯走 edge-tts + RVC，通用主题只走 edge-tts） */
   baseUrl: string;
-  /** Fish Audio 密钥：本地服务连不上时改用它合成，留空则只用本地 */
+  /** Fish Audio 密钥：基沃托斯本地服务连不上时改用它合成，留空则只用本地 */
   fishKey: string;
+  /** 通用主题的播报风格：实验室助手 / 实验室师兄 */
+  style: VoiceStyle;
   /** 播放音量 0-1 */
   volume: number;
 }
@@ -22,6 +25,7 @@ export const DEFAULT_VOICE_CONFIG: VoiceConfig = {
   autoSpeak: true,
   baseUrl: 'http://127.0.0.1:9881',
   fishKey: '',
+  style: DEFAULT_VOICE_STYLE,
   volume: 1
 };
 
@@ -35,6 +39,7 @@ function normalize(input: unknown): VoiceConfig | null {
     autoSpeak: raw.autoSpeak !== false,
     baseUrl,
     fishKey: typeof raw.fishKey === 'string' ? raw.fishKey.trim() : '',
+    style: isVoiceStyle(raw.style) ? raw.style : DEFAULT_VOICE_STYLE,
     volume:
       typeof raw.volume === 'number' && raw.volume >= 0 && raw.volume <= 1
         ? raw.volume
