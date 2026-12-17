@@ -10,6 +10,10 @@ export type Institution = {
   status: InstitutionStatus;
   createdAt: string;
   updatedAt: string;
+  /** 检测资质（入驻申请申报，通过审核后写入；旧档案可缺省） */
+  accreditation?: string[];
+  /** 能力范围（检测领域，入驻申请申报；旧档案可缺省） */
+  capabilities?: string[];
 };
 
 export type InstitutionsResponse = {
@@ -23,4 +27,6 @@ export type InstitutionPayload = {
   phone: string;
   address: string;
   status: InstitutionStatus;
+  accreditation?: string[];
+  capabilities?: string[];
 };

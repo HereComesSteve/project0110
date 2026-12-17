@@ -990,5 +990,18 @@
   "地址": "Address",
   "省 / 市 / 区 / 详细地址": "Province / City / District / Street address",
   "创建检测机构": "Create institution",
-  "内圈 = 成分（大小按条数，只标常用成分，悬停看条数）· 外圈 = 收录料子 · 光晕 = 近30天查询 · 拖动调位置，点击去匹配": "Inner ring = fibres (sized by count; only common ones are labelled, hover for counts) · Outer ring = collected blends · Glow = searches in the last 30 days · Drag to reposition, click to match"
+  "内圈 = 成分（大小按条数，只标常用成分，悬停看条数）· 外圈 = 收录料子 · 光晕 = 近30天查询 · 拖动调位置，点击去匹配": "Inner ring = fibres (sized by count; only common ones are labelled, hover for counts) · Outer ring = collected blends · Glow = searches in the last 30 days · Drag to reposition, click to match",
+  "共 {count} 家机构符合条件": "{count} institutions match your filters",
+  "暂无": "No ",
+  "暂无{status}申请": "No {status} applications",
+  "检测资质": "Accreditation",
+  "能力范围": "Testing Scope",
+  "请选择机构已取得的检测资质，可多选": "Select the accreditations your institution holds (multiple).",
+  "请选择机构可承接的检测领域，可多选": "Select the testing fields your institution can handle (multiple).",
+  "纤维成分": "Fiber Content",
+  "纺织品安全": "Textile Safety",
+  "物理性能": "Physical Properties",
+  "生态环保": "Eco & Environment",
+  "功能检测": "Functional Testing",
+  "羽绒羽毛": "Down & Feather"
 }
