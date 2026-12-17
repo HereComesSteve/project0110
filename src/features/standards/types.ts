@@ -48,8 +48,17 @@ export type Filters = {
   q: string;
 };
 
-export const STAGES = ['定性', '定量', '标识判定'];
-export const STATUSES = ['现行', '待核', '已换版'];
+export const STAGES = [
+  '定性',
+  '定量',
+  '物理性能',
+  '取样',
+  '术语',
+  '安全判定',
+  '产品标准',
+  '标识判定'
+];
+export const STATUSES = ['现行', '即将实施', '待核', '已换版'];
 
 export const EMPTY_FILTERS: Filters = {
   combo: '',
@@ -61,6 +70,7 @@ export const EMPTY_FILTERS: Filters = {
 
 export const STATUS_TONE: Record<string, string> = {
   现行: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+  即将实施: 'bg-sky-500/10 text-sky-700 dark:text-sky-400',
   待核: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
   已换版: 'bg-rose-500/10 text-rose-700 dark:text-rose-400'
 };
