@@ -9,7 +9,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE } from './constants';
-import { findAccountByToken } from './store';
+import { BUILTIN_GUEST_ID, findAccountByToken } from './store';
 
 import type { SessionUser } from './types';
 
@@ -29,6 +29,7 @@ export async function getSession(): Promise<AuthUser | null> {
     id: account.id,
     username: account.username,
     displayName: account.displayName,
-    role: account.role
+    role: account.role,
+    isGuest: account.id === BUILTIN_GUEST_ID
   };
 }

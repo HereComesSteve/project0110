@@ -36,13 +36,17 @@ function NoAccess({ pathname }: { pathname: string }) {
 }
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  // 服务端会话校验：所有 /dashboard/* 页面都要求已登录。
-  // proxy.ts 只做乐观跳转，这里才是真正的鉴权边界。
+  // 服务端会话校验：proxy.ts 只做乐观跳转；这里发现 cookie 失效时重建游客会话。
+  const requestHeaders = await headers();
+  const pathname = requestHeaders.get('x-pathname') ?? '';
   const session = await getSession();
-  if (!session) redirect('/login');
+  if (!session) {
+    const search = requestHeaders.get('x-search') ?? '';
+    const next = pathname ? pathname + search : '/dashboard/overview';
+    redirect(`/api/auth/guest?next=${encodeURIComponent(next)}`);
+  }
 
   // 页面权限同样在这里把关：proxy 把 pathname 写进 x-pathname，layout 才拿得到当前路由。
-  const pathname = (await headers()).get('x-pathname') ?? '';
   const allowed =
     pathname === '/dashboard' || isRouteAllowed(pathname, await getAllowedRoutes(session.role));
 

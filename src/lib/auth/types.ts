@@ -6,4 +6,6 @@ export type SessionUser = {
   username: string;
   displayName: string;
   role: Role;
+  /** 是否为内置游客账号（默认进入系统的未登录身份）。 */
+  isGuest: boolean;
 };

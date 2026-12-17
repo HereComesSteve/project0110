@@ -78,11 +78,16 @@ export function isConfigurableRole(value: unknown): value is ConfigurableRole {
   return typeof value === 'string' && (CONFIGURABLE_ROLES as readonly string[]).includes(value);
 }
 
-/** 默认可见页面：管理员全开，普通用户只看纤检对照台。 */
+/** 默认可见页面：管理员全开，普通用户与游客可看仪表盘、纤检对照台、检测机构与检测服务广场。 */
 export function defaultRouteAccess(): RouteAccess {
   return {
     admin: CONFIGURABLE_ROUTES.map((route) => route.url),
-    user: ['/dashboard/standards', '/dashboard/institutions', '/dashboard/testing-services']
+    user: [
+      '/dashboard/overview',
+      '/dashboard/standards',
+      '/dashboard/institutions',
+      '/dashboard/testing-services'
+    ]
   };
 }
 

@@ -272,7 +272,8 @@ function NavUser() {
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
     } finally {
-      window.location.href = '/login';
+      // 退出真实账号后回到游客模式：/ 无会话会自动走游客登录
+      window.location.href = '/';
     }
   }
 
@@ -309,7 +310,11 @@ function NavUser() {
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel>
-                {user ? `${user.username} · ${t(ROLE_LABELS[user.role])}` : t('账户')}
+                {user
+                  ? user.isGuest
+                    ? t('游客模式')
+                    : `${user.username} · ${t(ROLE_LABELS[user.role])}`
+                  : t('账户')}
               </DropdownMenuLabel>
               <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
                 <Icons.notification />
@@ -323,10 +328,17 @@ function NavUser() {
               )}
             </DropdownMenuGroup>
             <DropdownMenuGroup>
-              <DropdownMenuItem onClick={logout}>
-                <Icons.logout />
-                <T>退出登录</T>
-              </DropdownMenuItem>
+              {user && !user.isGuest ? (
+                <DropdownMenuItem onClick={logout}>
+                  <Icons.logout />
+                  <T>退出登录</T>
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onClick={() => router.push('/login')}>
+                  <Icons.login />
+                  <T>登录</T>
+                </DropdownMenuItem>
+              )}
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>

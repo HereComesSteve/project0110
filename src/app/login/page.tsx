@@ -20,7 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LoginPage() {
   const user = await getSession();
-  if (user) redirect('/dashboard/standards');
+  // 游客也可以打开登录页去登录真实账号；只有真实账号才跳走
+  if (user && !user.isGuest) redirect('/dashboard/standards');
 
   return (
     <Suspense fallback={null}>

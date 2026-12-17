@@ -8,14 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
 
+import { safeNextPath } from '@/lib/auth/next-path';
 import { T } from '@/i18n/T';
 import { useTranslations } from 'next-intl';
-/** 只接受站内绝对路径：`//evil.com`、`/\evil.com` 会被浏览器当成外站地址。 */
-function safeNextPath(next: string | null): string {
-  if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\'))
-    return '/dashboard/standards';
-  return next;
-}
 export default function LoginForm() {
   const t = useTranslations();
   const searchParams = useSearchParams();
@@ -43,7 +38,7 @@ export default function LoginForm() {
 
       // 整页跳转：让 root layout 重新执行，把最新登录态注入 AuthProvider
       const next = searchParams.get('next');
-      window.location.href = safeNextPath(next);
+      window.location.href = safeNextPath(next, '/dashboard/standards');
     } catch {
       setError(t('无法连接服务器，请稍后重试'));
     } finally {
@@ -64,7 +59,7 @@ export default function LoginForm() {
 
       // 与普通登录一样整页跳转，让 root layout 重新注入登录态
       const next = searchParams.get('next');
-      window.location.href = safeNextPath(next);
+      window.location.href = safeNextPath(next, '/dashboard/standards');
     } catch {
       setError(t('无法连接服务器，请稍后重试'));
     } finally {
