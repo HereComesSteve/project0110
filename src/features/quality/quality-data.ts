@@ -1,6 +1,6 @@
 import 'server-only';
 
-import rawData from '@/data/standards.mock.json';
+import { allRows } from '@/features/standards/standards-all';
 
 import type { StandardRow } from '@/features/standards/types';
 import {
@@ -12,7 +12,7 @@ import {
   type StatusFlag
 } from './types';
 
-const rows = rawData as StandardRow[];
+const rows = allRows as StandardRow[];
 
 /**
  * 需要统计填充率的业务字段。

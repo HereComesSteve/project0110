@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import rawData from '@/data/standards.mock.json';
+import { allRows } from '@/features/standards/standards-all';
 import { AI_PROVIDERS, type AiProviderId } from '@/features/standards/ai-providers';
 import { canonicalNames } from '@/features/standards/matcher';
 import { resolveAliases } from '@/features/standards/fiber-aliases';
@@ -11,7 +11,7 @@ import {
 } from '@/features/standards/interpret';
 import type { StandardRow } from '@/features/standards/types';
 
-const rows = rawData as unknown as StandardRow[];
+const rows = allRows as StandardRow[];
 const COMBOS = canonicalNames(rows);
 
 type ChatTurn = { role: 'user' | 'assistant'; content: string };

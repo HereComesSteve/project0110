@@ -1,6 +1,6 @@
 import 'server-only';
 
-import rawData from '@/data/standards.mock.json';
+import { allRows, graphRows, supplementRows } from '@/features/standards/standards-all';
 import { FIBER_SHORT } from '@/features/standards/fiber-labels';
 
 import type {
@@ -21,7 +21,10 @@ type Row = {
   fiber_combo: string;
 };
 
-const rows = rawData as Row[];
+const rows = allRows as Row[];
+/** 关系图专用：补录条目不进入任何节点或连边。 */
+const graphOnlyRows = graphRows as Row[];
+const supplementCount = supplementRows.length;
 
 /**
  * 成分全名 → 界面短标签。真源在 features/standards/fiber-labels.ts：
@@ -88,9 +91,10 @@ const cooccurrence: FiberEdge[] = [...edgeMap.values()].sort(
  * - 料子—成分：料子包含该成分（包含关系）。
  * 料子以 fiber_combo 原文为节点，收录的每种写法各自成点，与看板「收录料子」口径一致。
  */
+const graphComponents = tally(graphOnlyRows.flatMap((row) => row.components));
 const comboBuckets = new Map<string, { components: string[]; count: number }>();
 const comboNameCount = new Map<string, Map<string, number>>();
-for (const row of rows) {
+for (const row of graphOnlyRows) {
   const bucket = comboBuckets.get(row.fiber_combo);
   if (bucket) bucket.count += 1;
   else comboBuckets.set(row.fiber_combo, { components: row.components, count: 1 });
@@ -111,7 +115,7 @@ for (const names of comboNameCount.values()) {
 }
 
 const networkNodes: FiberNode[] = [
-  ...[...components.entries()].map(([name, value]) => ({
+  ...[...graphComponents.entries()].map(([name, value]) => ({
     id: `fiber:${shortOf(name)}`,
     label: shortOf(name),
     kind: 'fiber' as const,
@@ -130,9 +134,9 @@ const networkNodes: FiberNode[] = [
 
 const fiberIdOf = (short: string) => `fiber:${short}`;
 
-/** 全部成分的全量共现边（不受 TOP11 折线口径限制）。 */
+/** 关系网专用：全部成分的全量共现边（不受 TOP11 折线口径限制）。 */
 const allEdgeMap = new Map<string, FiberEdge>();
-for (const row of rows) {
+for (const row of graphOnlyRows) {
   const labels = [...new Set(row.components.map((name) => shortOf(name)))].sort();
   for (let i = 0; i < labels.length; i++) {
     for (let j = i + 1; j < labels.length; j++) {
@@ -188,6 +192,7 @@ const donut: DonutSlice[] = [
 
 export const fiberStats: FiberStats = {
   total,
+  supplementCount,
   current,
   rest: total - current,
   rate: Math.round((current / total) * 100),

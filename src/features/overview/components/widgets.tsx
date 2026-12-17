@@ -29,7 +29,7 @@ import { RelationGraph } from './relation-graph';
 
 import { T } from '@/i18n/T';
 // ---------- data ----------
-// 所有指标均来自纤检对照台 standards.mock.json 的实时统计（服务端算好传入）。
+// 所有指标均来自纤检对照台统一数据源（含缺失清单补录；服务端算好传入）。
 // 时间范围三档只改变关系图里展示的成分点数量，汇总数字固定为库内总量。
 
 export type Range = '7d' | '30d' | '12m';
@@ -146,7 +146,7 @@ export function RevenuePanel({
   chartClassName,
   size = 'default'
 }: {
-  stats: Pick<FiberStats, 'total' | 'current' | 'network'>;
+  stats: Pick<FiberStats, 'total' | 'supplementCount' | 'current' | 'network'>;
   chartClassName?: string;
   size?: 'default' | 'hero';
 }) {
@@ -164,6 +164,7 @@ export function RevenuePanel({
                 'font-semibold tracking-tight tabular-nums',
                 size === 'hero' ? 'text-4xl md:text-5xl' : 'text-3xl'
               )}
+              title={`含 ${stats.supplementCount} 条补充标准（未纳入关系图）`}
             >
               {stats.total}
             </span>

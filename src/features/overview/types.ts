@@ -60,7 +60,10 @@ export interface DonutSlice {
 }
 
 export interface FiberStats {
+  /** 参与关系图及现行率等既有统计的条目数。 */
   total: number;
+  /** 仅计入首页显示总数、不进入关系图和其他统计的补充标准数。 */
+  supplementCount: number;
   current: number;
   rest: number;
   rate: number;

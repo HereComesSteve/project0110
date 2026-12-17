@@ -1,7 +1,7 @@
 import PageContainer from '@/components/layout/page-container';
 import StandardsWorkbench from '@/features/standards/standards-workbench';
-import { STATUSES, type StandardRow, type View } from '@/features/standards/types';
-import rawData from '@/data/standards.mock.json';
+import { STATUSES, type View } from '@/features/standards/types';
+import { allRows } from '@/features/standards/standards-all';
 
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
@@ -40,7 +40,7 @@ export default async function Page({
 
   return (
     <PageContainer pageTitle='纤检对照台'>
-      <StandardsWorkbench rows={rawData as unknown as StandardRow[]} initial={initial} />
+      <StandardsWorkbench rows={allRows} initial={initial} />
     </PageContainer>
   );
 }
