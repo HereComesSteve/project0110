@@ -92,7 +92,6 @@ const DOC_RULES = {
       ]
     },
     { file: 'Dockerfile', lines: ['ARG NEXT_PUBLIC_CLERK'] },
-    { file: 'Dockerfile.bun', lines: ['ARG NEXT_PUBLIC_CLERK'] },
     { file: 'docs/deployment.md', lines: ['NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY', 'CLERK_SECRET_KEY'] },
     { file: 'src/app/about/page.tsx', jsxSections: ['Authentication by Clerk'] },
     { file: 'src/app/privacy-policy/page.tsx', jsxSections: ['Authentication by Clerk'] }
@@ -116,7 +115,6 @@ const DOC_RULES = {
     },
     { file: 'env.example.txt', envSections: ['Error Tracking Configuration (Sentry)'] },
     { file: 'Dockerfile', lines: ['ARG NEXT_PUBLIC_SENTRY'] },
-    { file: 'Dockerfile.bun', lines: ['ARG NEXT_PUBLIC_SENTRY'] },
     { file: 'docs/deployment.md', lines: ['- `SENTRY_*` variables', 'Sentry source maps'] }
   ],
   kanban: [
@@ -424,7 +422,7 @@ class FeatureCleanup {
       }
       console.log('\n✨ Cleanup complete!\n');
       console.log('📋 Next steps:');
-      console.log('  1. Run: bun install (or npm install) to sync dependencies');
+      console.log('  1. Run: npm install to sync dependencies');
       console.log('  2. Review and test your application');
       console.log('  3. To revert: git restore . (or git checkout .)');
       console.log('     Untracked files are not covered by git restore — modified env files');
@@ -435,7 +433,7 @@ class FeatureCleanup {
 
   // The rewrites drop lines by content match, which can leave blank lines and
   // stale wrapping behind. Run the project's own formatter on just the files
-  // this run edited so the result matches `bun format:check`.
+  // this run edited so the result matches `npm run format:check`.
   formatEditedFiles(modifiedBefore) {
     const modifiedNow = gitModifiedFiles();
     if (!modifiedBefore || !modifiedNow) return;
@@ -448,7 +446,7 @@ class FeatureCleanup {
     const bin = path.join(ROOT, 'node_modules', '.bin', 'oxfmt');
     const isWindows = process.platform === 'win32';
     if (!fs.existsSync(isWindows ? `${bin}.cmd` : bin)) {
-      console.log('  ℹ️  oxfmt not installed; run your formatter (bun format) on the edited files');
+      console.log('  ℹ️  oxfmt not installed; run your formatter (npm run format) on the edited files');
       return;
     }
     try {
@@ -459,7 +457,7 @@ class FeatureCleanup {
       });
       console.log(`  🧹 Formatted ${edited.length} edited files with oxfmt`);
     } catch (_) {
-      console.log('  ⚠️  oxfmt failed; run bun format to tidy the edited files');
+      console.log('  ⚠️  oxfmt failed; run npm run format to tidy the edited files');
     }
   }
 

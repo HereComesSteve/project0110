@@ -54,8 +54,8 @@ This file provides essential information for AI coding agents working on this pr
 - **Styling**: Tailwind CSS v4
 - **UI Components**: shadcn/ui (base-nova style, Base UI primitives)
 - **Charts**: Recharts
-- **Containerization**: Docker (Node.js & Bun Dockerfiles)
-- **Package Manager**: Bun (preferred) or npm
+- **Containerization**: Docker (Node.js Dockerfile)
+- **Package Manager**: npm
 
 The project follows a feature-based folder structure designed for scalability in SaaS applications, internal tools, and admin panels.
 
@@ -182,11 +182,10 @@ The project follows a feature-based folder structure designed for scalability in
 │   └── themes.md          # Theme customization guide
 
 /scripts                   # Dev tooling
-    ├── cleanup.js         # Feature removal, run via `bun run cleanup` (templates in cleanup-templates/, typechecked)
+    ├── cleanup.js         # Feature removal, run via `npm run cleanup` (templates in cleanup-templates/, typechecked)
     └── cleanup-templates/ # Replacement files cleanup.js copies into the repo
 
 Dockerfile                 # Node.js production Dockerfile
-Dockerfile.bun             # Bun production Dockerfile
 .dockerignore              # Docker build exclusions
 ```
 
@@ -196,36 +195,36 @@ Dockerfile.bun             # Bun production Dockerfile
 
 ```bash
 # Install dependencies
-bun install
+npm install
 
 # Development server
-bun run dev          # Starts at http://localhost:3000
+npm run dev          # Starts at http://localhost:3000
 
 # Build for production
-bun run build
+npm run build
 
 # Start production server
-bun run start
+npm run start
 
 # Linting
-bun run lint            # oxlint + lint:deprecated
-bun run lint:deprecated # Fails on any use of a @deprecated API (type-aware oxlint)
-bun run lint:fix        # Fix oxlint issues and format
-bun run lint:strict     # Zero warnings tolerance
+npm run lint            # oxlint + lint:deprecated
+npm run lint:deprecated # Fails on any use of a @deprecated API (type-aware oxlint)
+npm run lint:fix        # Fix oxlint issues and format
+npm run lint:strict     # Zero warnings tolerance
 
-bun run typecheck       # tsc --noEmit
+npm run typecheck       # tsc --noEmit
 
 # Formatting
-bun run format          # Format with oxfmt
-bun run format:check    # Check formatting
+npm run format          # Format with oxfmt
+npm run format:check    # Check formatting
 
 # Git hooks
-bun run prepare      # Install Husky hooks
+npm run prepare      # Install Husky hooks
 ```
 
 `lint:deprecated` skips `src/components/ui/**`, `src/components/data-table/**` and `src/hooks/use-data-table.ts`: those are kept identical to upstream shadcn/DiceUI and pick up fixes when re-pulled from their registries (today `ui/chart.tsx` still uses Recharts' deprecated `verticalAlign` and `use-data-table.ts` uses nuqs' deprecated `throttleMs`, both exactly as upstream).
 
-`bun run lint` also runs two design-system rules from [`@shadcn/lint`](https://github.com/shadcn-ui/lint) (an Oxlint JS plugin, configured in `.oxlintrc.json`). After changing UI code, run `bun run lint` and fix every error:
+`npm run lint` also runs two design-system rules from [`@shadcn/lint`](https://github.com/shadcn-ui/lint) (an Oxlint JS plugin, configured in `.oxlintrc.json`). After changing UI code, run `npm run lint` and fix every error:
 
 - `shadcn/no-raw-colors`: no raw palette colors like `bg-sky-500`. Use theme tokens (`bg-primary`, `text-muted-foreground`, `bg-chart-1`...) so every theme in `src/styles/themes/` applies. For a new color, declare `--color-<name>` in the theme instead.
 - `shadcn/no-unknown-classes`: flags classes Tailwind can't generate (typos, undefined utilities or variants). Define custom utilities with `@utility` in `src/styles/globals.css`.
@@ -565,12 +564,7 @@ Ensure these are set in your deployment platform:
 
 ### Docker
 
-Production-ready Dockerfiles are included:
-
-- `Dockerfile` — Node.js-based
-- `Dockerfile.bun` — Bun-based
-
-Both use `output: 'standalone'` in `next.config.ts`. Pass `NEXT_PUBLIC_*` vars as `--build-arg` at build time, and runtime secrets via `-e` at run time.
+A production-ready `Dockerfile` (Node.js) is included. It uses `output: 'standalone'` in `next.config.ts`. Pass `NEXT_PUBLIC_*` vars as `--build-arg` at build time, and runtime secrets via `-e` at run time.
 
 ### Build Considerations
 

@@ -19,18 +19,12 @@ Ensure these are set in your deployment platform:
 
 ## Docker
 
-Two production-ready Dockerfiles are included: `Dockerfile` (Node.js) and `Dockerfile.bun` (Bun). Pass `NEXT_PUBLIC_*` variables as `--build-arg` at build time and runtime secrets via `-e` at run time.
+A production-ready `Dockerfile` (Node.js) is included. Pass `NEXT_PUBLIC_*` variables as `--build-arg` at build time and runtime secrets via `-e` at run time.
 
 Build the image:
 
 ```bash
-# Node.js
-docker build \
-  -t shadcn-dashboard .
-
-# OR Bun
-docker build -f Dockerfile.bun \
-  -t shadcn-dashboard .
+docker build -t shadcn-dashboard .
 ```
 
 Run the container:

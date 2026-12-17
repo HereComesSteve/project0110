@@ -17,7 +17,6 @@ if errorlevel 1 (
 )
 
 set "PM=npm"
-where bun >nul 2>nul && set "PM=bun"
 
 netstat -ano | findstr ":3000" | findstr "LISTENING" >nul 2>nul
 if not errorlevel 1 (
@@ -30,12 +29,8 @@ if not errorlevel 1 (
 )
 
 if not exist "node_modules\next" (
-  echo [1/2] Installing dependencies with %PM%, first run may take a few minutes...
-  if "%PM%"=="bun" (
-    call bun install
-  ) else (
-    call npm install --no-audit --no-fund
-  )
+  echo [1/2] Installing dependencies with npm, first run may take a few minutes...
+  call npm install --no-audit --no-fund
   if errorlevel 1 (
     echo.
     echo [ERROR] Install failed. Check your network or Node.js setup.
