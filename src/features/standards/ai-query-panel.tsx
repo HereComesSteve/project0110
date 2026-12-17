@@ -16,6 +16,9 @@ import { useAiConfigStore } from './ai-config-store';
 import { ARIS } from './character/aris';
 import Companion from './character/companion';
 import type { CharacterMood } from './character/types';
+import VoiceOrb from './character/voice-orb';
+import { VOICE_STYLE_META, type VoiceStyle } from './character/voice-styles';
+import { useVoiceConfigStore } from './voice-config-store';
 import { recordFiberQuery } from './fiber-query-stats';
 import type { InterpretResult } from './interpret';
 import { STATUS_TONE, type StandardRow } from './types';
@@ -220,19 +223,24 @@ export default function AiQueryPanel({
     line: null,
     mood: 'calm'
   });
+  // 通用主题的语音球台词
+  const [orbLine, setOrbLine] = useState<string | null>(null);
   const { activeTheme } = useThemeConfig();
-  // 角色陪伴只属于基沃托斯主题，其他主题保持纯 AI 问答
+  // 基沃托斯主题用爱丽丝立绘；其他主题用通用语音球（仅 edge-tts 原声）
   const withCompanion = activeTheme === 'shittim';
   const config = useAiConfigStore((state) => state.config);
   const ready = useAiConfigStore((state) => state.ready);
   const hydrate = useAiConfigStore((state) => state.hydrate);
+  const voiceConfig = useVoiceConfigStore((state) => state.config);
+  const hydrateVoice = useVoiceConfigStore((state) => state.hydrate);
   const openSettings = useSettingsDialog((state) => state.openSettings);
 
   const usable = !!config?.apiKey || hasServerKey;
 
   useEffect(() => {
     hydrate();
-  }, [hydrate]);
+    hydrateVoice();
+  }, [hydrate, hydrateVoice]);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const groups = useMemo(() => groupCombos(rows), [rows]);
@@ -264,7 +272,11 @@ export default function AiQueryPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function loadLine(result: InterpretResult, question: string) {
+  async function loadLine(
+    result: InterpretResult,
+    question: string,
+    persona: 'aris' | VoiceStyle
+  ): Promise<string | null> {
     try {
       const response = await fetch('/api/character/line', {
         method: 'POST',
@@ -279,17 +291,16 @@ export default function AiQueryPanel({
           provider: config?.provider,
           apiKey: config?.apiKey ?? '',
           model: config?.model ?? '',
-          // 基沃托斯主题下让模型用爱丽丝的身份回答，其他主题保持顾问口吻
-          persona: activeTheme === 'shittim' ? 'aris' : undefined
+          // 基沃托斯主题用爱丽丝；通用主题按设置页选的风格（实验室助手 / 实验室师兄）
+          persona
         })
       });
       const data = await response.json().catch(() => null);
-      if (typeof data?.line === 'string' && data.line.trim()) {
-        setCompanion((prev) => ({ ...prev, line: data.line as string }));
-      }
+      if (typeof data?.line === 'string' && data.line.trim()) return data.line as string;
     } catch {
       // 台词生成失败时保留上一条，不打断问答
     }
+    return null;
   }
 
   async function send(raw: string) {
@@ -348,11 +359,23 @@ export default function AiQueryPanel({
           const mood: CharacterMood =
             result.stage === '定量' ? 'serious' : result.combo ? 'happy' : 'smile';
           setCompanion((prev) => ({ ...prev, mood }));
-          void loadLine(result, question);
+          void loadLine(result, question, 'aris').then((line) => {
+            if (line) setCompanion((prev) => ({ ...prev, line }));
+          });
+        }
+      } else if (voiceConfig.enabled) {
+        // 通用主题：按设置的风格（实验室助手 / 实验室师兄）生成一句话播报
+        if (result.needClarify) {
+          setOrbLine(VOICE_STYLE_META[voiceConfig.style].clarifyLine);
+        } else {
+          void loadLine(result, question, voiceConfig.style).then((line) => {
+            if (line) setOrbLine(line);
+          });
         }
       }
     } catch (error) {
       if (withCompanion) setCompanion({ line: ARIS.errorLine, mood: 'surprised' });
+      else if (voiceConfig.enabled) setOrbLine(VOICE_STYLE_META[voiceConfig.style].errorLine);
       setTurns((prev) =>
         prev.map((turn) =>
           turn.id === id
@@ -539,6 +562,7 @@ export default function AiQueryPanel({
         </div>
       </div>
       {withCompanion && <Companion line={companion.line} mood={companion.mood} />}
+      {!withCompanion && <VoiceOrb line={orbLine} style={voiceConfig.style} />}
     </div>
   );
 }

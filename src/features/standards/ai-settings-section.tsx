@@ -18,12 +18,18 @@ import { StgCard, StgYesNo } from '@/components/layout/settings-shittim-parts';
 import { useAiConfigStore } from './ai-config-store';
 import { AI_PROVIDERS, type AiConfig, type AiProviderId } from './ai-providers';
 import { useVoiceConfigStore, type VoiceConfig } from './voice-config-store';
+import { VOICE_STYLE_META, type VoiceStyle } from './character/voice-styles';
 
 import { T } from '@/i18n/T';
 import { useTranslations } from 'next-intl';
 const PROVIDER_ITEMS = Object.entries(AI_PROVIDERS).map(([value, provider]) => ({
   value,
   label: provider.label
+}));
+
+const VOICE_STYLE_ITEMS = (Object.keys(VOICE_STYLE_META) as VoiceStyle[]).map((value) => ({
+  value,
+  label: VOICE_STYLE_META[value].label
 }));
 
 const DEFAULT_MODELS: string[] = Object.values(AI_PROVIDERS).map(
@@ -51,7 +57,7 @@ export default function AiSettingsSection({
   return (
     <div className='flex flex-col gap-6'>
       <AiSettingsForm key={version} initial={config} variant={variant} />
-      {variant === 'shittim' && <VoiceSettings />}
+      {variant === 'shittim' ? <VoiceSettings /> : <GeneralVoiceSettings />}
     </div>
   );
 }
@@ -307,6 +313,100 @@ function VoiceSettings() {
         <button type='button' className='skin-btn-primary' onClick={() => save(draft)}>
           保存语音设置
         </button>
+      </div>
+    </div>
+  );
+}
+
+/** 通用主题的语音提示设置：Siri 风格光球 + edge-tts 原声 */
+function GeneralVoiceSettings() {
+  const stored = useVoiceConfigStore((state) => state.config);
+  const ready = useVoiceConfigStore((state) => state.ready);
+  const hydrate = useVoiceConfigStore((state) => state.hydrate);
+  const save = useVoiceConfigStore((state) => state.save);
+  const [draft, setDraft] = useState<VoiceConfig>(stored);
+
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
+
+  const [syncedFrom, setSyncedFrom] = useState<VoiceConfig>(stored);
+  if (ready && stored !== syncedFrom) {
+    setSyncedFrom(stored);
+    setDraft(stored);
+  }
+
+  function update(patch: Partial<VoiceConfig>) {
+    setDraft((prev) => ({ ...prev, ...patch }));
+  }
+
+  function handleStyleChange(value: string | null) {
+    if (value !== 'assistant' && value !== 'senior') return;
+    update({ style: value });
+  }
+
+  return (
+    <div className='flex flex-col gap-4'>
+      <div className='flex flex-col gap-1'>
+        <span className='text-sm font-medium'>语音提示</span>
+        <span className='text-muted-foreground text-xs'>
+          在 AI 问答页显示一个语音球，用一句话播报回答结论，直接走 edge-tts 原声，不做变声。
+        </span>
+      </div>
+
+      <div className='flex items-center gap-6 text-sm'>
+        <label className='flex items-center gap-2'>
+          <input
+            type='checkbox'
+            checked={draft.enabled}
+            onChange={(event) => update({ enabled: event.target.checked })}
+          />
+          启用语音提示
+        </label>
+        <label className='flex items-center gap-2'>
+          <input
+            type='checkbox'
+            checked={draft.autoSpeak}
+            onChange={(event) => update({ autoSpeak: event.target.checked })}
+          />
+          回答后自动播报
+        </label>
+      </div>
+
+      <div className='flex flex-col gap-2'>
+        <Label htmlFor='voice-style'>播报风格</Label>
+        <Select items={VOICE_STYLE_ITEMS} value={draft.style} onValueChange={handleStyleChange}>
+          <SelectTrigger id='voice-style' className='w-full'>
+            <SelectValue placeholder='选择播报风格' />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false}>
+            <SelectGroup>
+              <SelectLabel>播报风格</SelectLabel>
+              {VOICE_STYLE_ITEMS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className='flex flex-col gap-2'>
+        <Label htmlFor='voice-base-url'>语音服务地址</Label>
+        <Input
+          id='voice-base-url'
+          value={draft.baseUrl}
+          onChange={(event) => update({ baseUrl: event.target.value })}
+          placeholder='http://127.0.0.1:9881'
+          autoComplete='off'
+        />
+      </div>
+
+      <div className='flex justify-end'>
+        <Button size='sm' onClick={() => save(draft)}>
+          保存语音设置
+        </Button>
       </div>
     </div>
   );

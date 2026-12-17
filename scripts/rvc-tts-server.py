@@ -59,17 +59,34 @@ def ensure_model() -> None:
     ready = True
 
 
-def edge_speech(text: str, voice: str) -> str:
-    async def run() -> bytes:
+def edge_audio(text: str, voice: str) -> bytes:
+    """只调 edge-tts 合成，返回 mp3 字节（不做 RVC 变声）。
+    代理线路经常连不上微软，失败时自动退回直连再试一次。
+    """
+    async def run(proxy_url) -> bytes:
         buf = bytearray()
-        async for chunk in edge_tts.Communicate(text, voice, proxy=proxy).stream():
+        async for chunk in edge_tts.Communicate(text, voice, proxy=proxy_url).stream():
             if chunk["type"] == "audio":
                 buf.extend(chunk["data"])
         return bytes(buf)
 
-    data = asyncio.run(run())
-    if not data:
-        raise RuntimeError("edge-tts 没有返回音频")
+    routes = [proxy, None] if proxy else [None]
+    last_err = None
+    for proxy_url in routes:
+        try:
+            data = asyncio.run(run(proxy_url))
+        except Exception as err:  # noqa: BLE001 - 换下一条线路再试
+            last_err = err
+            print(f"edge-tts 线路 {proxy_url or '直连'} 失败：{err}", flush=True)
+            continue
+        if data:
+            return data
+        last_err = RuntimeError("edge-tts 没有返回音频")
+    raise last_err
+
+
+def edge_speech(text: str, voice: str) -> str:
+    data = edge_audio(text, voice)
     fd, path = tempfile.mkstemp(suffix=".mp3")
     with os.fdopen(fd, "wb") as fh:
         fh.write(data)
@@ -127,11 +144,18 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(400, {"error": "台词为空"})
             return
         voice = str(body.get("voice") or VOICE)
-        f0 = int(body.get("f0", F0_KEY))
+        raw = bool(body.get("raw"))
 
         try:
-            with lock:
-                audio = convert(text, voice, f0)
+            if raw:
+                # 通用主题：只要 edge-tts 原声，不做变声，也不加载 RVC 模型
+                audio = edge_audio(text, voice)
+                content_type = "audio/mpeg"
+            else:
+                f0 = int(body.get("f0", F0_KEY))
+                with lock:
+                    audio = convert(text, voice, f0)
+                content_type = "audio/wav"
         except Exception as err:  # noqa: BLE001 - 任何失败都回 502，前端会提示
             traceback.print_exc()
             received = getattr(err, "received", None)
@@ -141,7 +165,7 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         self.send_response(200)
-        self.send_header("Content-Type", "audio/wav")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(audio)))
         self.end_headers()
         self.wfile.write(audio)

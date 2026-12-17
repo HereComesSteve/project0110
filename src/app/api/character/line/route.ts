@@ -1,6 +1,18 @@
 import { NextResponse } from 'next/server';
 import { AI_PROVIDERS, type AiProviderId } from '@/features/standards/ai-providers';
 import { ARIS } from '@/features/standards/character/aris';
+import {
+  GENERAL_PERSONA_PROMPTS,
+  generalFallbackLine
+} from '@/features/standards/character/general';
+import {
+  isVoiceStyle,
+  VOICE_STYLE_META,
+  type VoiceStyle
+} from '@/features/standards/character/voice-styles';
+
+/** aris = 基沃托斯主题的爱丽丝；assistant / senior = 通用主题的两种播报风格 */
+type Persona = 'aris' | VoiceStyle;
 
 type LineBody = {
   question?: unknown;
@@ -12,10 +24,17 @@ type LineBody = {
   provider?: unknown;
   apiKey?: unknown;
   model?: unknown;
+  persona?: unknown;
 };
 
 function pickText(value: unknown, max: number): string {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
+}
+
+function resolvePersona(value: unknown): Persona {
+  if (value === 'aris') return 'aris';
+  if (isVoiceStyle(value)) return value;
+  return 'aris';
 }
 
 function cleanLine(raw: unknown): string {
@@ -23,21 +42,34 @@ function cleanLine(raw: unknown): string {
   return raw
     .trim()
     .replace(/^[「『"'“]+|[」』"'”]+$/g, '')
-    .replace(/^(爱丽丝|Aris)\s*[:：]\s*/i, '')
+    .replace(/^(爱丽丝|Aris|助手|语音助手|师兄)\s*[:：]\s*/i, '')
     .replace(/\s+/g, ' ')
     .slice(0, 80)
+    .replace(/[,，、；;：:\s]+$/, '')
     .trim();
 }
 
-function fallbackLine(combo: string, nextStep: string, pitfalls: string[]): string {
+function fallbackLine(
+  persona: Persona,
+  combo: string,
+  nextStep: string,
+  pitfalls: string[]
+): string {
+  if (persona !== 'aris') return generalFallbackLine(persona, combo, nextStep, pitfalls);
   if (nextStep) {
     const short = nextStep.replace(/[。；;].*$/, '').slice(0, 26);
-    return `老师，${short}。爱丽丝觉得这样最稳。`;
+    return `老师，${short}。爱丽丝觉得这样就行。`;
   }
   if (pitfalls.length > 0) {
     return `老师，${pitfalls[0].slice(0, 24)}。这里要小心。`;
   }
   return `老师，「${combo || '这个料子'}」爱丽丝记下了，还想看哪一步？`;
+}
+
+function fixedLines(persona: Persona): { opening: string; clarify: string } {
+  if (persona === 'aris') return { opening: ARIS.openingLine, clarify: ARIS.clarifyLine };
+  const meta = VOICE_STYLE_META[persona];
+  return { opening: meta.openingLine, clarify: meta.clarifyLine };
 }
 
 export async function POST(request: Request) {
@@ -48,6 +80,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: '请求格式不对' }, { status: 400 });
   }
 
+  const persona = resolvePersona(body.persona);
   const question = pickText(body.question, 200);
   const answer = pickText(body.answer, 500);
   const nextStep = pickText(body.nextStep, 200);
@@ -59,12 +92,12 @@ export async function POST(request: Request) {
         .slice(0, 2)
     : [];
 
-  // 没听清、没结论时直接用角色固定台词，不浪费一次模型调用
+  // 没听清、没结论时直接用固定台词，不浪费一次模型调用
   if (body.needClarify === true) {
-    return NextResponse.json({ line: ARIS.clarifyLine, source: 'rule' });
+    return NextResponse.json({ line: fixedLines(persona).clarify, source: 'rule' });
   }
   if (!answer) {
-    return NextResponse.json({ line: ARIS.openingLine, source: 'rule' });
+    return NextResponse.json({ line: fixedLines(persona).opening, source: 'rule' });
   }
 
   let provider: AiProviderId = 'deepseek';
@@ -82,18 +115,21 @@ export async function POST(request: Request) {
   }
   if (!apiKey || !model) {
     return NextResponse.json({
-      line: fallbackLine(combo, nextStep, pitfalls),
+      line: fallbackLine(persona, combo, nextStep, pitfalls),
       source: 'rule'
     });
   }
 
+  const isAris = persona === 'aris';
   const userContent = [
-    `老师刚才问：${question}`,
+    isAris ? `老师刚才问：${question}` : `用户刚才问：${question}`,
     `已经查到的结论：${answer}`,
     `下一步：${nextStep || '暂无'}`,
     `容易踩的坑：${pitfalls.join('；') || '暂无'}`,
     '',
-    '只挑最重要的一点，用你自己的话说给老师听，不要全说。'
+    isAris
+      ? '只挑最重要的一点，用你自己的话说给老师听，不要全说。'
+      : '只挑最重要的一点，用你自己的话说给用户听，不要全说；说得像平时聊天，别用 AI 腔和书面套话。'
   ].join('\n');
 
   try {
@@ -106,24 +142,36 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model,
         messages: [
-          { role: 'system', content: ARIS.personaPrompt },
+          {
+            role: 'system',
+            content: isAris ? ARIS.personaPrompt : GENERAL_PERSONA_PROMPTS[persona]
+          },
           { role: 'user', content: userContent }
         ],
-        temperature: 0.8,
-        max_tokens: 120
+        temperature: 0.7,
+        max_tokens: 200
       }),
       signal: AbortSignal.timeout(10000)
     });
     if (!response.ok) {
-      return NextResponse.json({ line: fallbackLine(combo, nextStep, pitfalls), source: 'rule' });
+      return NextResponse.json({
+        line: fallbackLine(persona, combo, nextStep, pitfalls),
+        source: 'rule'
+      });
     }
     const data = await response.json();
     const line = cleanLine(data?.choices?.[0]?.message?.content);
     if (!line) {
-      return NextResponse.json({ line: fallbackLine(combo, nextStep, pitfalls), source: 'rule' });
+      return NextResponse.json({
+        line: fallbackLine(persona, combo, nextStep, pitfalls),
+        source: 'rule'
+      });
     }
     return NextResponse.json({ line, source: 'ai' });
   } catch {
-    return NextResponse.json({ line: fallbackLine(combo, nextStep, pitfalls), source: 'rule' });
+    return NextResponse.json({
+      line: fallbackLine(persona, combo, nextStep, pitfalls),
+      source: 'rule'
+    });
   }
 }

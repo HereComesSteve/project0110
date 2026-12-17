@@ -1468,3 +1468,219 @@
     animation: none;
   }
 }
+
+/* ============================================================
+   通用主题语音提示：Siri 风格光球 + 一句话气泡
+   只在非基沃托斯主题渲染（基沃托斯用爱丽丝立绘）
+   ============================================================ */
+
+.voice-orb {
+  position: fixed;
+  right: 24px;
+  bottom: 32px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.voice-orb-bubble {
+  position: relative;
+  max-width: 260px;
+  padding: 10px 14px 11px;
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 4px 14px;
+  background-color: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / 0.25);
+  pointer-events: auto;
+  animation: voice-orb-bubble-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 指向光球的小三角 */
+.voice-orb-bubble::after {
+  content: '';
+  position: absolute;
+  right: 22px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background-color: color-mix(in srgb, var(--card) 92%, transparent);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+
+.voice-orb-name {
+  display: inline-block;
+  margin-bottom: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+}
+
+.voice-orb-text {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--foreground);
+}
+
+.voice-orb-error {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+
+.voice-orb-btn {
+  position: relative;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.voice-orb-core {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: #1e293b;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.35) inset,
+    0 10px 26px -10px rgb(91 140 255 / 0.75),
+    0 0 22px rgb(123 220 255 / 0.45);
+  transition: transform 0.2s ease;
+  animation: voice-orb-breathe 3.6s ease-in-out infinite;
+}
+
+/* 旋转的彩色光晕，被圆形容器裁掉边角 */
+.voice-orb-core::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, #5b8cff, #7bdcff, #b388ff, #ff8ad4, #5b8cff);
+  animation: voice-orb-spin 9s linear infinite;
+}
+
+/* 顶部高光，做出玻璃球的质感 */
+.voice-orb-core::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgb(255 255 255 / 0.9) 0%,
+    rgb(255 255 255 / 0) 42%
+  );
+  box-shadow: inset 0 0 12px rgb(255 255 255 / 0.35);
+}
+
+.voice-orb-btn:hover .voice-orb-core {
+  transform: scale(1.06);
+}
+
+.voice-orb-btn:active .voice-orb-core {
+  transform: scale(0.96);
+}
+
+.voice-orb[data-speaking='true'] .voice-orb-core {
+  animation: voice-orb-talk 0.8s ease-in-out infinite;
+}
+
+.voice-orb[data-speaking='true'] .voice-orb-core::before {
+  animation-duration: 2.2s;
+}
+
+.voice-orb-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgb(123 220 255 / 0.65);
+  border-radius: 50%;
+  animation: voice-orb-pulse 1.4s ease-out infinite;
+}
+
+@keyframes voice-orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes voice-orb-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.35) inset,
+      0 10px 26px -10px rgb(91 140 255 / 0.75),
+      0 0 22px rgb(123 220 255 / 0.45);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.45) inset,
+      0 12px 30px -10px rgb(91 140 255 / 0.9),
+      0 0 30px rgb(123 220 255 / 0.6);
+  }
+}
+
+@keyframes voice-orb-talk {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes voice-orb-pulse {
+  to {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes voice-orb-bubble-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (max-width: 900px) {
+  .voice-orb {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .voice-orb-btn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .voice-orb-core {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-orb-bubble,
+  .voice-orb-core,
+  .voice-orb-core::before,
+  .voice-orb[data-speaking='true'] .voice-orb-core,
+  .voice-orb-ring {
+    animation: none;
+  }
+}
