@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,13 +17,17 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import { StgCard, StgYesNo } from '@/components/layout/settings-shittim-parts';
-import { useAiConfigStore } from './ai-config-store';
-import { AI_PROVIDERS, type AiConfig, type AiProviderId } from './ai-providers';
+import { useAuth } from '@/components/layout/auth-provider';
+import { hasPermission } from '@/lib/auth/constants';
+import { aiConfigMutations, aiConfigQueries } from './api/queries';
+import type { AiConfigStatus } from './api/types';
+import { AI_PROVIDERS, type AiProviderId } from './ai-providers';
 import { useVoiceConfigStore, type VoiceConfig } from './voice-config-store';
 import { VOICE_STYLE_META, type VoiceStyle } from './character/voice-styles';
 
 import { T } from '@/i18n/T';
 import { useTranslations } from 'next-intl';
+
 const PROVIDER_ITEMS = Object.entries(AI_PROVIDERS).map(([value, provider]) => ({
   value,
   label: provider.label
@@ -43,40 +49,111 @@ export default function AiSettingsSection({
 }: {
   variant?: AiSettingsVariant;
 }) {
-  const t = useTranslations();
-  const config = useAiConfigStore((state) => state.config);
-  const hydrate = useAiConfigStore((state) => state.hydrate);
-
-  useEffect(() => {
-    hydrate();
-  }, [hydrate]);
-
-  // 配置变化（保存或清除）时用 key 重挂载，草稿状态直接从 initial 初始化。
-  const version = config ? `${config.provider}|${config.model}|${config.apiKey}` : 'empty';
+  const user = useAuth();
+  const isSuperadmin = hasPermission(user?.role, 'manageUsers');
 
   return (
     <div className='flex flex-col gap-6'>
-      <AiSettingsForm key={version} initial={config} variant={variant} />
+      {isSuperadmin ? (
+        <SuperadminAiSettings variant={variant} />
+      ) : (
+        <AiConfigNotice variant={variant} />
+      )}
       {variant === 'shittim' ? <VoiceSettings /> : <GeneralVoiceSettings />}
     </div>
   );
+}
+
+/** 非超管看不到模型配置区，只提示由超级管理员统一配置。 */
+function AiConfigNotice({ variant }: { variant: AiSettingsVariant }) {
+  const t = useTranslations();
+  if (variant === 'shittim') {
+    return (
+      <StgCard
+        title={t('AI 问答')}
+        description={t('模型由超级管理员统一配置，所有用户自动使用。')}
+      />
+    );
+  }
+  return (
+    <div className='flex flex-col gap-1'>
+      <span className='text-sm font-medium'>
+        <T>AI 问答</T>
+      </span>
+      <span className='text-muted-foreground text-xs'>
+        <T>模型由超级管理员统一配置，所有用户自动使用。</T>
+      </span>
+    </div>
+  );
+}
+
+function SuperadminAiSettings({ variant }: { variant: AiSettingsVariant }) {
+  const query = useQuery(aiConfigQueries.status());
+
+  if (query.isPending) {
+    return (
+      <p className='text-muted-foreground text-xs'>
+        <T>正在读取配置…</T>
+      </p>
+    );
+  }
+  if (query.isError) {
+    return (
+      <p className='text-destructive text-xs'>
+        <T>读取配置失败</T>：{query.error.message}
+      </p>
+    );
+  }
+
+  const status = query.data;
+  const version = [
+    status.provider ?? '',
+    status.model,
+    status.apiKeyHint ?? '',
+    status.fishKeyHint ?? '',
+    status.voiceKeyConfigured
+  ].join('|');
+
+  return <AiSettingsForm key={version} initial={status} variant={variant} />;
 }
 
 function AiSettingsForm({
   initial,
   variant
 }: {
-  initial: AiConfig | null;
+  initial: AiConfigStatus;
   variant: AiSettingsVariant;
 }) {
   const t = useTranslations();
-  const ready = useAiConfigStore((state) => state.ready);
-  const save = useAiConfigStore((state) => state.save);
-  const clear = useAiConfigStore((state) => state.clear);
+  const queryClient = useQueryClient();
+  const initialProvider = initial.provider ?? 'deepseek';
 
-  const [provider, setProvider] = useState<AiProviderId>(initial?.provider ?? 'deepseek');
-  const [apiKey, setApiKey] = useState(initial?.apiKey ?? '');
-  const [model, setModel] = useState(initial?.model ?? AI_PROVIDERS.deepseek.defaultModel);
+  const [provider, setProvider] = useState<AiProviderId>(initialProvider);
+  const [model, setModel] = useState(initial.model || AI_PROVIDERS[initialProvider].defaultModel);
+  const [apiKey, setApiKey] = useState('');
+  const [fishKey, setFishKey] = useState('');
+
+  const saveMutation = useMutation({
+    ...aiConfigMutations.save(),
+    onSuccess: (status) => {
+      toast.success('统一配置已保存');
+      setApiKey('');
+      setFishKey('');
+      queryClient.setQueryData(aiConfigQueries.status().queryKey, status);
+      queryClient.invalidateQueries({ queryKey: aiConfigQueries.all() });
+    },
+    onError: (error) => toast.error(error.message)
+  });
+
+  const clearMutation = useMutation({
+    ...aiConfigMutations.clear(),
+    onSuccess: (status) => {
+      toast.success('统一配置已清除');
+      queryClient.setQueryData(aiConfigQueries.status().queryKey, status);
+      queryClient.invalidateQueries({ queryKey: aiConfigQueries.all() });
+    },
+    onError: (error) => toast.error(error.message)
+  });
 
   function handleProviderChange(value: string | null) {
     if (!value || !(value in AI_PROVIDERS)) return;
@@ -89,18 +166,33 @@ function AiSettingsForm({
   }
 
   function handleSave() {
-    if (!apiKey.trim() || !model.trim()) return;
-    save({ provider, apiKey: apiKey.trim(), model: model.trim() });
+    const trimmedModel = model.trim();
+    if (!trimmedModel) return;
+    if (!apiKey.trim() && !initial.apiKeyHint) return;
+    saveMutation.mutate({
+      provider,
+      model: trimmedModel,
+      apiKey: apiKey.trim(),
+      fishKey: fishKey.trim()
+    });
   }
 
-  const statusText = !ready
-    ? '正在读取配置…'
-    : initial
-      ? `已保存 · ${AI_PROVIDERS[initial.provider].label} / ${initial.model}`
-      : '当前未保存密钥';
+  function handleClear() {
+    clearMutation.mutate();
+  }
+
+  const hasStoredConfig =
+    initial.configured ||
+    initial.voiceKeyConfigured ||
+    !!initial.apiKeyHint ||
+    !!initial.fishKeyHint;
+  const disabled =
+    !model.trim() || (!apiKey.trim() && !initial.apiKeyHint) || saveMutation.isPending;
+  const statusText = initial.configured
+    ? `已配置 · ${initial.provider ? AI_PROVIDERS[initial.provider].label : ''} / ${initial.model}`
+    : '尚未配置模型';
 
   const isShittim = variant === 'shittim';
-  const disabled = !apiKey.trim() || !model.trim();
 
   const providerSelect = (
     <Select items={PROVIDER_ITEMS} value={provider} onValueChange={handleProviderChange}>
@@ -143,7 +235,23 @@ function AiSettingsForm({
       type='password'
       value={apiKey}
       onChange={(event) => setApiKey(event.target.value)}
-      placeholder='粘贴你的密钥'
+      placeholder={
+        initial.apiKeyHint ? `已保存 ${initial.apiKeyHint}，留空保持不变` : '粘贴 API Key'
+      }
+      autoComplete='off'
+    />
+  );
+
+  const fishKeyInput = (
+    <Input
+      id='ai-fish-key'
+      className={isShittim ? 'stg-input' : undefined}
+      type='password'
+      value={fishKey}
+      onChange={(event) => setFishKey(event.target.value)}
+      placeholder={
+        initial.fishKeyHint ? `已保存 ${initial.fishKeyHint}，留空保持不变` : '粘贴 Fish Audio 密钥'
+      }
       autoComplete='off'
     />
   );
@@ -159,28 +267,39 @@ function AiSettingsForm({
         </StgCard>
         <StgCard
           title='API Key'
-          description={t('只存在当前标签页的 sessionStorage，关闭标签页即失效。')}
+          description={t('由超级管理员统一配置，所有用户自动使用；密钥只保存在服务端。')}
         >
-          <div className='stg-ai-key-row'>
-            {keyInput}
-            <div className='stg-ai-key-actions'>
-              {initial && (
-                <button type='button' className='skin-btn-secondary' onClick={clear}>
-                  <T>清除</T>
-                </button>
-              )}
+          {keyInput}
+        </StgCard>
+        <StgCard
+          title={t('Fish Audio 密钥')}
+          description={t('用于云端语音兜底；留空时只使用本地语音服务。')}
+        >
+          {fishKeyInput}
+        </StgCard>
+        <div className='stg-ai-key-row'>
+          <span className='stg-ai-status stg-ai-status-inline'>{statusText}</span>
+          <div className='stg-ai-key-actions'>
+            {hasStoredConfig && (
               <button
                 type='button'
-                className='skin-btn-primary'
-                onClick={handleSave}
-                disabled={disabled}
+                className='skin-btn-secondary'
+                onClick={handleClear}
+                disabled={clearMutation.isPending}
               >
-                <T>保存</T>
+                <T>清除</T>
               </button>
-            </div>
+            )}
+            <button
+              type='button'
+              className='skin-btn-primary'
+              onClick={handleSave}
+              disabled={disabled}
+            >
+              <T>保存</T>
+            </button>
           </div>
-          <span className='stg-ai-status stg-ai-status-inline'>{statusText}</span>
-        </StgCard>
+        </div>
       </div>
     );
   }
@@ -192,7 +311,7 @@ function AiSettingsForm({
           <T>AI 问答</T>
         </span>
         <span className='text-muted-foreground text-xs'>
-          用你自己的密钥调用模型；没配密钥时使用服务器默认密钥（如已配置）。
+          <T>模型配置由超级管理员统一设置，管理员和游客自动使用，密钥只保存在服务端。</T>
         </span>
       </div>
 
@@ -217,16 +336,31 @@ function AiSettingsForm({
         <Label htmlFor='ai-key'>API Key</Label>
         {keyInput}
         <span className='text-muted-foreground text-xs'>
-          <T>只存在当前标签页的 sessionStorage，关闭标签页即失效。</T>
+          <T>已保存时留空表示保持不变；密钥只保存在服务端，不会下发浏览器。</T>
+        </span>
+      </div>
+
+      <div className='flex flex-col gap-2'>
+        <Label htmlFor='ai-fish-key'>
+          <T>Fish Audio 密钥</T>
+        </Label>
+        {fishKeyInput}
+        <span className='text-muted-foreground text-xs'>
+          <T>用于云端语音兜底；留空时只使用本地语音服务。</T>
         </span>
       </div>
 
       <div className='flex items-center justify-between gap-3'>
         <span className='text-muted-foreground text-xs'>{statusText}</span>
         <div className='flex items-center gap-2'>
-          {initial && (
-            <Button variant='outline' size='sm' onClick={clear}>
-              清除配置
+          {hasStoredConfig && (
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={handleClear}
+              disabled={clearMutation.isPending}
+            >
+              <T>清除配置</T>
             </Button>
           )}
           <Button size='sm' onClick={handleSave} disabled={disabled}>
@@ -288,7 +422,7 @@ function VoiceSettings() {
 
       <StgCard
         title='爱丽丝语音服务'
-        description='本地 RVC 服务地址；连不上时改用云端爱丽丝模型（填了密钥才生效）'
+        description='本地 RVC 服务地址；连不上时改用云端爱丽丝模型（由超级管理员配置密钥后生效）'
       >
         <div className='flex flex-col gap-2'>
           <input
@@ -296,14 +430,6 @@ function VoiceSettings() {
             value={draft.baseUrl}
             onChange={(event) => update({ baseUrl: event.target.value })}
             placeholder='http://127.0.0.1:9881'
-            autoComplete='off'
-          />
-          <input
-            className='stg-input'
-            type='password'
-            value={draft.fishKey}
-            onChange={(event) => update({ fishKey: event.target.value })}
-            placeholder='Fish Audio 密钥（云端兜底，留空则只用本地）'
             autoComplete='off'
           />
         </div>

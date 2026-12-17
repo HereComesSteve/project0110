@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/components/layout/auth-provider';
+import { hasPermission } from '@/lib/auth/constants';
 import { useThemeConfig } from '@/components/themes/active-theme';
 import { useSettingsDialog } from '@/lib/settings-dialog-store';
 import { copyWithToast } from '@/lib/clipboard';
@@ -12,7 +15,8 @@ import {
   suggestCombos,
   type ComboGroup
 } from './matcher';
-import { useAiConfigStore } from './ai-config-store';
+import { aiConfigQueries } from './api/queries';
+import type { AiConfigStatus } from './api/types';
 import { ARIS } from './character/aris';
 import Companion from './character/companion';
 import type { CharacterMood } from './character/types';
@@ -209,12 +213,40 @@ function Answer({
   );
 }
 
+async function loadLine(
+  result: InterpretResult,
+  question: string,
+  persona: 'aris' | VoiceStyle
+): Promise<string | null> {
+  try {
+    const response = await fetch('/api/character/line', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question,
+        answer: result.answer,
+        nextStep: result.nextStep,
+        pitfalls: result.pitfalls,
+        combo: result.combo,
+        needClarify: result.needClarify,
+        // 基沃托斯主题用爱丽丝；通用主题按设置页选的风格（实验室助手 / 实验室师兄）
+        persona
+      })
+    });
+    const data = await response.json().catch(() => null);
+    if (typeof data?.line === 'string' && data.line.trim()) return data.line as string;
+  } catch {
+    // 台词生成失败时保留上一条，不打断问答
+  }
+  return null;
+}
+
 export default function AiQueryPanel({
   rows,
-  hasServerKey
+  initialStatus
 }: {
   rows: StandardRow[];
-  hasServerKey: boolean;
+  initialStatus: AiConfigStatus;
 }) {
   const t = useTranslations();
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -228,19 +260,21 @@ export default function AiQueryPanel({
   const { activeTheme } = useThemeConfig();
   // 基沃托斯主题用爱丽丝立绘；其他主题用通用语音球（仅 edge-tts 原声）
   const withCompanion = activeTheme === 'shittim';
-  const config = useAiConfigStore((state) => state.config);
-  const ready = useAiConfigStore((state) => state.ready);
-  const hydrate = useAiConfigStore((state) => state.hydrate);
+  const user = useAuth();
+  const isSuperadmin = hasPermission(user?.role, 'manageUsers');
+  const { data: aiConfig } = useQuery({
+    ...aiConfigQueries.status(),
+    initialData: initialStatus
+  });
   const voiceConfig = useVoiceConfigStore((state) => state.config);
   const hydrateVoice = useVoiceConfigStore((state) => state.hydrate);
   const openSettings = useSettingsDialog((state) => state.openSettings);
 
-  const usable = !!config?.apiKey || hasServerKey;
+  const usable = aiConfig.configured;
 
   useEffect(() => {
-    hydrate();
     hydrateVoice();
-  }, [hydrate, hydrateVoice]);
+  }, [hydrateVoice]);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const groups = useMemo(() => groupCombos(rows), [rows]);
@@ -271,37 +305,6 @@ export default function AiQueryPanel({
     // 只在首屏读一次 ?q=，之后交给用户输入
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  async function loadLine(
-    result: InterpretResult,
-    question: string,
-    persona: 'aris' | VoiceStyle
-  ): Promise<string | null> {
-    try {
-      const response = await fetch('/api/character/line', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question,
-          answer: result.answer,
-          nextStep: result.nextStep,
-          pitfalls: result.pitfalls,
-          combo: result.combo,
-          needClarify: result.needClarify,
-          provider: config?.provider,
-          apiKey: config?.apiKey ?? '',
-          model: config?.model ?? '',
-          // 基沃托斯主题用爱丽丝；通用主题按设置页选的风格（实验室助手 / 实验室师兄）
-          persona
-        })
-      });
-      const data = await response.json().catch(() => null);
-      if (typeof data?.line === 'string' && data.line.trim()) return data.line as string;
-    } catch {
-      // 台词生成失败时保留上一条，不打断问答
-    }
-    return null;
-  }
 
   async function send(raw: string) {
     const question = raw.trim();
@@ -335,9 +338,6 @@ export default function AiQueryPanel({
           question,
           history,
           context: { combo: lastCombo },
-          provider: config?.provider,
-          apiKey: config?.apiKey ?? '',
-          model: config?.model ?? '',
           // 基沃托斯主题下让模型用爱丽丝的身份回答，其他主题保持顾问口吻
           persona: activeTheme === 'shittim' ? 'aris' : undefined
         })
@@ -399,13 +399,13 @@ export default function AiQueryPanel({
           </span>
           <div className='chat-frame-tools'>
             <span className='chat-frame-status text-muted-foreground text-xs'>
-              {!ready
-                ? ''
-                : config
-                  ? `已保存 · ${config.model}`
-                  : hasServerKey
-                    ? '使用服务器默认密钥'
-                    : '未配置密钥，AI 问答不可用'}
+              {aiConfig.configured ? (
+                `已配置 · ${aiConfig.model}`
+              ) : isSuperadmin ? (
+                <T>尚未配置模型</T>
+              ) : (
+                <T>未配置模型，请联系超级管理员</T>
+              )}
             </span>
             {turns.length > 0 && (
               <button
@@ -417,7 +417,7 @@ export default function AiQueryPanel({
               </button>
             )}
             <button type='button' onClick={() => openSettings('ai')} className='chat-btn-blue'>
-              {config ? '模型设置' : '配置模型'}
+              {isSuperadmin ? (aiConfig.configured ? '模型设置' : '配置模型') : 'AI 设置'}
             </button>
           </div>
         </div>

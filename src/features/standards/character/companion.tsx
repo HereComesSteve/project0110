@@ -130,8 +130,7 @@ export default function Companion({ line, mood }: { line: string | null; mood: C
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             text,
-            baseUrl: config.baseUrl,
-            fishKey: config.fishKey
+            baseUrl: config.baseUrl
           })
         });
         if (!response.ok || !response.body) throw new Error('tts failed');

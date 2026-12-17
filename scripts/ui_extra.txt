@@ -26,7 +26,6 @@ productImageType|仅支持 .jpg、.jpeg、.png、.webp 格式。|Only .jpg, .jpe
 任务说明…|Task description…|タスクの説明…
 伦敦|London|ロンドン
 伯明翰|Birmingham|バーミンガム
-使用服务器默认密钥|Use the server's default key|サーバーの既定キーを使用
 例如 deepseek-v4-flash|e.g. deepseek-v4-flash|例：deepseek-v4-flash
 例如：张检测|e.g. Zhang Jianche|例：張検査
 例如：涤棉混纺的含量怎么测|e.g. How is the fiber content of a polyester-cotton blend measured?|例：ポリエステル綿混紡の含有率はどう測定しますか
@@ -144,7 +143,6 @@ productImageType|仅支持 .jpg、.jpeg、.png、.webp 格式。|Only .jpg, .jpe
 服务端预取 + 客户端水合|Server prefetch + client hydration|サーバー事前取得＋クライアントハイドレーション
 服装鞋帽|Clothing & shoes|衣料・靴
 未分组|Ungrouped|未分類
-未配置密钥，AI 问答不可用|No key configured, AI Q&A is unavailable|キーが未設定のため AI 質問応答は利用できません
 本地解析|Local parse|ローカル解析
 条目详情|Entry details|項目の詳細
 查看并管理你的全部通知。|View and manage all your notifications.|すべての通知を確認・管理します。
@@ -576,3 +574,14 @@ ICS 分类号|ICS classification|ICS分類番号
 适用配对|Applicable fibre pairs|適用ペア
 工艺流程|Procedure|工程フロー
 内圈 = 成分（大小按条数，只标常用成分，悬停看条数）· 外圈 = 收录料子 · 光晕 = 近30天查询 · 拖动调位置，点击去匹配|Inner ring = fibres (sized by count; only common ones are labelled, hover for counts) · Outer ring = collected blends · Glow = searches in the last 30 days · Drag to reposition, click to match|内周 = 成分（大きさは件数、主要な成分のみ表示、ホバーで件数）· 外周 = 収録生地 · グロー = 過去30日の検索 · ドラッグで移動、クリックで照合
+模型由超级管理员统一配置，所有用户自动使用。|Models are configured centrally by the superadmin and used by all users.|モデルはスーパー管理者が一元的に設定し、すべてのユーザーが自動的に使用します。
+读取配置失败|Failed to load configuration|設定の読み込みに失敗しました
+由超级管理员统一配置，所有用户自动使用；密钥只保存在服务端。|Configured centrally by the superadmin and used by all users; keys are stored only on the server.|スーパー管理者が一元的に設定し、すべてのユーザーが自動的に使用します。キーはサーバーにのみ保存されます。
+Fish Audio 密钥|Fish Audio key|Fish Audio キー
+用于云端语音兜底；留空时只使用本地语音服务。|Used as a cloud voice fallback; leave empty to use only the local voice service.|クラウド音声のフォールバックに使用します。空欄の場合はローカル音声サービスのみを使用します。
+模型配置由超级管理员统一设置，管理员和游客自动使用，密钥只保存在服务端。|Model settings are managed centrally by the superadmin; admins and guests use them automatically, and keys are stored only on the server.|モデル設定はスーパー管理者が一元的に設定し、管理者とゲストは自動的に使用します。キーはサーバーにのみ保存されます。
+已保存时留空表示保持不变；密钥只保存在服务端，不会下发浏览器。|Leave blank to keep the saved key; keys are stored only on the server and are never sent to the browser.|保存済みのキーを変更しない場合は空欄のままにしてください。キーはサーバーにのみ保存され、ブラウザには送信されません。
+清除配置|Clear configuration|設定をクリア
+尚未配置模型|Model not configured|モデルが未設定です
+未配置模型，请联系超级管理员|Model not configured; contact the superadmin|モデルが未設定です。スーパー管理者にお問い合わせください
+本地 RVC 服务地址；连不上时改用云端爱丽丝模型（由超级管理员配置密钥后生效）|Local RVC service URL; falls back to the cloud Alice model if unreachable (requires a key configured by the superadmin)|ローカル RVC サービスのアドレス。接続できない場合はクラウドのアリスモデルに切り替わります（スーパー管理者がキーを設定した場合に有効）。

@@ -170,7 +170,6 @@ English|English|英語
 模型服务商|Model provider|モデルプロバイダー
 模型名称|Model name|モデル名
 已填默认值，可改成该服务商的其他模型|Default value filled in; you can use another model from this provider|デフォルト値が入力されています。このプロバイダーの他のモデルに変更できます
-只存在当前标签页的 sessionStorage，关闭标签页即失效。|Stored only in this tab's sessionStorage; cleared when the tab is closed.|このタブのsessionStorageにのみ保存され、タブを閉じると無効になります。
 平台|Platform|プラットフォーム
 项目|Project|プロジェクト
 还没有项目，新建一个就会出现在这里。|No projects yet — create one and it will appear here.|プロジェクトはまだありません。作成するとここに表示されます。

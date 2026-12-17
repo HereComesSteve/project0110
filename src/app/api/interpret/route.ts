@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { allRows } from '@/features/standards/standards-all';
-import { AI_PROVIDERS, type AiProviderId } from '@/features/standards/ai-providers';
+import { AI_PROVIDERS } from '@/features/standards/ai-providers';
+import { getAiConfig } from '@/features/standards/api/data';
 import { canonicalNames } from '@/features/standards/matcher';
 import { resolveAliases } from '@/features/standards/fiber-aliases';
 import {
@@ -35,10 +36,7 @@ export async function POST(request: Request) {
   let question = '';
   let history: ChatTurn[] = [];
   let contextCombo: string | null = null;
-  let provider: AiProviderId = 'deepseek';
   let persona: 'aris' | undefined;
-  let apiKey = '';
-  let model = '';
 
   try {
     const body = await request.json();
@@ -46,11 +44,6 @@ export async function POST(request: Request) {
     history = readHistory(body?.history);
     const combo = body?.context?.combo;
     if (typeof combo === 'string' && COMBOS.includes(combo)) contextCombo = combo;
-    if (typeof body?.provider === 'string' && body.provider in AI_PROVIDERS) {
-      provider = body.provider as AiProviderId;
-    }
-    if (typeof body?.apiKey === 'string') apiKey = body.apiKey.trim().slice(0, 300);
-    if (typeof body?.model === 'string') model = body.model.trim().slice(0, 80);
     if (body?.persona === 'aris') persona = 'aris';
   } catch {
     return NextResponse.json({ error: '没读到问题' }, { status: 400 });
@@ -65,18 +58,11 @@ export async function POST(request: Request) {
     return NextResponse.json(ruleInterpret(question, COMBOS, contextCombo, rows));
   }
 
-  const serverKey = process.env.DEEPSEEK_API_KEY?.trim();
-  if (!apiKey && !serverKey) {
-    return NextResponse.json({ error: '请先配置密钥' }, { status: 401 });
+  const aiConfig = await getAiConfig();
+  if (!aiConfig?.apiKey || !aiConfig.model) {
+    return NextResponse.json({ error: '超级管理员尚未配置模型，AI 问答暂不可用' }, { status: 401 });
   }
-  if (!apiKey && serverKey) {
-    apiKey = serverKey;
-    provider = 'deepseek';
-    model = process.env.DEEPSEEK_MODEL?.trim() || AI_PROVIDERS.deepseek.defaultModel;
-  }
-  if (!model) {
-    return NextResponse.json({ error: '请先选择模型' }, { status: 400 });
-  }
+  const { provider, apiKey, model } = aiConfig;
 
   // 粗筛相关条目，把完整字段喂给模型，让它基于数据做判断而不是只翻译条件
   const evidenceRows = pickRelevantRows(question, rows, COMBOS, contextCombo);

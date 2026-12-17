@@ -1,4 +1,7 @@
 import PageContainer from '@/components/layout/page-container';
+import { hasPermission } from '@/lib/auth/constants';
+import { getSession } from '@/lib/auth/session';
+import { getAiConfigStatus } from '@/features/standards/api/data';
 import AiQueryPanel from '@/features/standards/ai-query-panel';
 import { allRows } from '@/features/standards/standards-all';
 import { cookies } from 'next/headers';
@@ -17,10 +20,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: I18N_MESSAGES[locale][key] ?? key };
 }
 
-export default function Page() {
+export default async function Page() {
+  const user = await getSession();
+  const isSuperadmin = hasPermission(user?.role, 'manageUsers');
+  const initialStatus = await getAiConfigStatus(isSuperadmin);
+
   return (
     <PageContainer flush>
-      <AiQueryPanel rows={allRows} hasServerKey={!!process.env.DEEPSEEK_API_KEY} />
+      <AiQueryPanel rows={allRows} initialStatus={initialStatus} />
     </PageContainer>
   );
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ProxyAgent, fetch as proxyFetch } from 'undici';
+import { getAiConfig } from '@/features/standards/api/data';
 import { VOICE_STYLE_META } from '@/features/standards/character/voice-styles';
 
 /**
@@ -10,7 +11,6 @@ import { VOICE_STYLE_META } from '@/features/standards/character/voice-styles';
  */
 const DEFAULT_BASE_URL = process.env.RVC_TTS_URL?.trim() || 'http://127.0.0.1:9881';
 const FISH_URL = 'https://api.fish.audio/v1/tts';
-const FISH_KEY = process.env.FISH_AUDIO_API_KEY?.trim() || '';
 const FISH_VOICE =
   process.env.FISH_AUDIO_REFERENCE_ID?.trim() || 'b9dab6345b0f460794bf37232e0ce14a';
 const FISH_MODEL = process.env.FISH_AUDIO_MODEL?.trim() || 's3-pro-free';
@@ -127,14 +127,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: '连不上语音服务' }, { status: 502 });
   }
 
-  // 设置页填的密钥优先，没填才用服务端环境变量
-  const fishKey =
-    typeof body.fishKey === 'string' && body.fishKey.trim() ? body.fishKey.trim() : FISH_KEY;
-
   const local = await synthesizeLocally(text, baseUrl);
   if (local) return local;
 
-  const cloud = await synthesizeWithFish(text, fishKey);
+  // 云端兜底密钥由超级管理员统一配置
+  const aiConfig = await getAiConfig();
+  const cloud = await synthesizeWithFish(text, aiConfig?.fishKey ?? '');
   if (cloud) return cloud;
 
   return NextResponse.json({ error: '连不上语音服务' }, { status: 502 });

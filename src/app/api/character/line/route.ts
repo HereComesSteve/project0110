@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { AI_PROVIDERS, type AiProviderId } from '@/features/standards/ai-providers';
+import { AI_PROVIDERS } from '@/features/standards/ai-providers';
+import { getAiConfig } from '@/features/standards/api/data';
 import { ARIS } from '@/features/standards/character/aris';
 import {
   GENERAL_PERSONA_PROMPTS,
@@ -21,9 +22,6 @@ type LineBody = {
   pitfalls?: unknown;
   combo?: unknown;
   needClarify?: unknown;
-  provider?: unknown;
-  apiKey?: unknown;
-  model?: unknown;
   persona?: unknown;
 };
 
@@ -100,25 +98,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ line: fixedLines(persona).opening, source: 'rule' });
   }
 
-  let provider: AiProviderId = 'deepseek';
-  if (typeof body.provider === 'string' && body.provider in AI_PROVIDERS) {
-    provider = body.provider as AiProviderId;
-  }
-  let apiKey = pickText(body.apiKey, 300);
-  let model = pickText(body.model, 80);
-
-  const serverKey = process.env.DEEPSEEK_API_KEY?.trim();
-  if (!apiKey && serverKey) {
-    apiKey = serverKey;
-    provider = 'deepseek';
-    model = process.env.DEEPSEEK_MODEL?.trim() || AI_PROVIDERS.deepseek.defaultModel;
-  }
-  if (!apiKey || !model) {
+  const aiConfig = await getAiConfig();
+  if (!aiConfig?.apiKey || !aiConfig.model) {
     return NextResponse.json({
       line: fallbackLine(persona, combo, nextStep, pitfalls),
       source: 'rule'
     });
   }
+  const { provider, apiKey, model } = aiConfig;
 
   const isAris = persona === 'aris';
   const userContent = [
