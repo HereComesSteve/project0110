@@ -95,6 +95,23 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
+        title: '检测服务广场',
+        url: '/dashboard/testing-services',
+        icon: 'badgeCheck',
+        shortcut: ['t', 't'],
+        isActive: false,
+        items: []
+      },
+      {
+        title: '入驻申请审核',
+        url: '/dashboard/onboarding-review',
+        icon: 'badgeCheck',
+        shortcut: ['r', 'r'],
+        isActive: false,
+        items: [],
+        access: { role: 'superadmin' }
+      },
+      {
         title: '任务看板',
         url: '/dashboard/kanban',
         icon: 'kanban',
