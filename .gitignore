@@ -63,3 +63,5 @@ next-env.d.ts
 .dev-start.log
 .dev-start.err.log
 *.pptx
+
+.zcode
