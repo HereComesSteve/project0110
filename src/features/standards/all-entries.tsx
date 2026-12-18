@@ -191,6 +191,7 @@ export default function AllEntries({
                       </th>
                     );
                   })}
+                  <th className='w-24 px-3 py-2 text-right font-medium'>{t('文档')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -223,6 +224,17 @@ export default function AllEntries({
                       >
                         {row.status}
                       </span>
+                    </td>
+                    <td className='px-3 py-1.5 text-right'>
+                      {row.pdf_file ? (
+                        <a
+                          href={`/dashboard/documents?q=${encodeURIComponent(row.standard_no)}`}
+                          onClick={(event) => event.stopPropagation()}
+                          className='skin-btn-secondary whitespace-nowrap text-xs'
+                        >
+                          {t('查看文档')}
+                        </a>
+                      ) : null}
                     </td>
                   </tr>
                 ))}
