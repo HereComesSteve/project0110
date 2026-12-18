@@ -55,6 +55,14 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
+        title: '标准监控',
+        url: '/dashboard/standard-monitor',
+        icon: 'clock',
+        shortcut: ['m', 'm'],
+        isActive: false,
+        items: []
+      },
+      {
         title: '文档管理',
         url: '/dashboard/documents',
         icon: 'fileTypePdf',

@@ -895,6 +895,8 @@
   "usersServerHydration": "The server component reads search params through searchParamsCache, builds the filters, and calls queryClient.query(); the dehydrated state goes to HydrationBoundary, so the client starts with a warm cache. The client calls useSuspenseQuery with the same params.",
   "本页演示 React Query 的客户端取数，配合 nuqs 把筛选条件写进地址栏，和商品页的服务端取数是两种写法。两页共用同一套 DataTable、useDataTable 和 nuqs 状态。": "This page demonstrates client-side fetching with React Query, using nuqs to keep filters in the URL — a different approach from the products page's server-side fetching. Both pages share the same DataTable, useDataTable, and nuqs state.",
   "数据质量看板": "Data quality dashboard",
+  "标准监控": "Standards monitor",
+  "每日凌晨自动检测纤维检测标准更新，汇总标准状态变化与相关资讯。": "Automatically checks for fiber testing standard updates every night, summarizing status changes and related news.",
   "字段填充率、检测路线缺口与待核换版条目一屏可见，帮助判断演练数据的完整度。": "Field fill rates, testing-route gaps, and items pending re-version review in one view, to judge how complete the drill data is.",
   "字段填充率": "Field fill rate",
   "各字段在全部条目中有值的比例；可选字段留空不等于漏填": "Share of all entries where each field has a value; leaving an optional field blank is not a gap.",
