@@ -85,6 +85,7 @@ export function defaultRouteAccess(): RouteAccess {
     user: [
       '/dashboard/overview',
       '/dashboard/standards',
+      '/dashboard/documents',
       '/dashboard/institutions',
       '/dashboard/testing-services'
     ]

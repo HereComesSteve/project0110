@@ -287,7 +287,17 @@ export default function AllEntries({
                     <dt className='text-muted-foreground'>
                       <T>{label}</T>
                     </dt>
-                    <dd className='break-words'>{value}</dd>
+                    <dd className='break-words'>
+                      {value}
+                      {label === '原文文件' && selected.standard_no && (
+                        <a
+                          href={`/dashboard/documents?q=${encodeURIComponent(selected.standard_no)}`}
+                          className='text-primary ml-2 inline-block hover:underline'
+                        >
+                          {t('查看文档')}
+                        </a>
+                      )}
+                    </dd>
                   </div>
                 ))}
               </dl>

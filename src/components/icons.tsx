@@ -30,6 +30,7 @@ import {
   IconCommand,
   IconCreditCard,
   IconDeviceLaptop,
+  IconDownload,
   IconDots,
   IconDotsVertical,
   IconEdit,
@@ -170,6 +171,7 @@ export const Icons = {
 
   // Actions
   add: IconPlus,
+  download: IconDownload,
   edit: IconEdit,
   upload: IconUpload,
   share: IconShare,

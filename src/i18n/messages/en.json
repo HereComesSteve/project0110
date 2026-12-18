@@ -1096,5 +1096,17 @@
   "清除配置": "Clear configuration",
   "尚未配置模型": "Model not configured",
   "未配置模型，请联系超级管理员": "Model not configured; contact the superadmin",
-  "本地 RVC 服务地址；连不上时改用云端爱丽丝模型（由超级管理员配置密钥后生效）": "Local RVC service URL; falls back to the cloud Alice model if unreachable (requires a key configured by the superadmin)"
+  "本地 RVC 服务地址；连不上时改用云端爱丽丝模型（由超级管理员配置密钥后生效）": "Local RVC service URL; falls back to the cloud Alice model if unreachable (requires a key configured by the superadmin)",
+  "文档管理": "Document management",
+  "查看文档": "View document",
+  "搜索标准号、名称或文件名": "Search standard number, title, or filename",
+  "份文档": "documents",
+  "暂无文档": "No documents",
+  "未找到匹配的文档": "No matching documents",
+  "试试其他标准号、名称或文件名。": "Try another standard number, title, or filename.",
+  "当前文档": "Current document",
+  "新窗口打开": "Open in new window",
+  "下载": "Download",
+  "从左侧选择一份文档开始阅读。": "Select a document from the left to start reading.",
+  "查看、搜索和下载国家标准原文（OCR 版）": "View, search, and download national standards (OCR edition)"
 }

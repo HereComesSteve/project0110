@@ -48,6 +48,7 @@ type AuthDb = {
   accounts: AccountRecord[];
   sessions: SessionRecord[];
   routeAccess: RouteAccess;
+  routeAccessVersion?: number;
 };
 
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -55,7 +56,8 @@ const DB_FILE = path.join(DATA_DIR, 'auth.json');
 const BUILTIN_ADMIN_ID = 'builtin-admin';
 
 export const BUILTIN_GUEST_ID = 'builtin-guest';
-
+// 路由权限一次性迁移版本：升级后把新增页面补入已有 data/auth.json，但不覆盖之后的手动调整。
+const ROUTE_ACCESS_VERSION = 2;
 /** 内置游客：没有可用密码，只能走「游客登录」；角色恒为普通用户。 */
 function createGuestAccount(): AccountRecord {
   return {
@@ -90,8 +92,28 @@ function seedDb(): AuthDb {
       createGuestAccount()
     ],
     sessions: [],
-    routeAccess: defaultRouteAccess()
+    routeAccess: defaultRouteAccess(),
+    routeAccessVersion: ROUTE_ACCESS_VERSION
   };
+}
+
+function migrateRouteAccess(db: AuthDb): boolean {
+  let changed = false;
+  if (!db.routeAccess) {
+    db.routeAccess = defaultRouteAccess();
+    changed = true;
+  }
+  if ((db.routeAccessVersion ?? 0) < ROUTE_ACCESS_VERSION) {
+    for (const role of CONFIGURABLE_ROLES) {
+      if (!db.routeAccess[role].includes('/dashboard/documents')) {
+        db.routeAccess[role] = [...db.routeAccess[role], '/dashboard/documents'];
+        changed = true;
+      }
+    }
+    db.routeAccessVersion = ROUTE_ACCESS_VERSION;
+    changed = true;
+  }
+  return changed;
 }
 
 // 只读 / 无状态部署环境（例如某些托管沙箱）无法写文件，此时降级为进程内存模式。
@@ -124,11 +146,8 @@ async function loadDb(): Promise<AuthDb> {
   if (!Array.isArray(parsed?.accounts) || !Array.isArray(parsed?.sessions))
     throw new Error('data/auth.json 结构不正确：accounts 与 sessions 必须是数组');
 
-  // 老文件里没有 routeAccess 时补上默认值
-  if (!parsed.routeAccess) {
-    parsed.routeAccess = defaultRouteAccess();
-    await persistDb(parsed);
-  }
+  // 老文件补默认权限，并按版本做一次性新增页面迁移
+  if (migrateRouteAccess(parsed)) await persistDb(parsed);
 
   // 老文件里没有内置游客账号时补上，保证升级后也能游客登录
   if (!parsed.accounts.some((account) => account.id === BUILTIN_GUEST_ID)) {

@@ -55,6 +55,14 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
+        title: '文档管理',
+        url: '/dashboard/documents',
+        icon: 'fileTypePdf',
+        shortcut: ['w', 'w'],
+        isActive: false,
+        items: []
+      },
+      {
         title: '数据质量看板',
         url: '/dashboard/data-quality',
         icon: 'circleCheck',
