@@ -288,22 +288,22 @@ function VoiceSettings() {
 
       <StgCard
         title='爱丽丝语音服务'
-        description='本地 RVC 服务地址；连不上时改用云端爱丽丝模型（填了密钥才生效）'
+        description='填了 Fish Audio 密钥就直接合成爱丽丝音色；不填时改用本机 RVC 服务（需要自己启动）'
       >
         <div className='flex flex-col gap-2'>
-          <input
-            className='stg-input'
-            value={draft.baseUrl}
-            onChange={(event) => update({ baseUrl: event.target.value })}
-            placeholder='http://127.0.0.1:9881'
-            autoComplete='off'
-          />
           <input
             className='stg-input'
             type='password'
             value={draft.fishKey}
             onChange={(event) => update({ fishKey: event.target.value })}
-            placeholder='Fish Audio 密钥（云端兜底，留空则只用本地）'
+            placeholder='Fish Audio 密钥（填了就能用）'
+            autoComplete='off'
+          />
+          <input
+            className='stg-input'
+            value={draft.baseUrl}
+            onChange={(event) => update({ baseUrl: event.target.value })}
+            placeholder='http://127.0.0.1:9881'
             autoComplete='off'
           />
         </div>
@@ -350,7 +350,8 @@ function GeneralVoiceSettings() {
       <div className='flex flex-col gap-1'>
         <span className='text-sm font-medium'>语音提示</span>
         <span className='text-muted-foreground text-xs'>
-          在 AI 问答页显示一个语音球，用一句话播报回答结论，直接走 edge-tts 原声，不做变声。
+          在 AI 问答页显示一个语音球，用一句话播报回答结论，服务端直接合成 edge-tts
+          原声，不用装本地服务。
         </span>
       </div>
 
@@ -390,17 +391,6 @@ function GeneralVoiceSettings() {
             </SelectGroup>
           </SelectContent>
         </Select>
-      </div>
-
-      <div className='flex flex-col gap-2'>
-        <Label htmlFor='voice-base-url'>语音服务地址</Label>
-        <Input
-          id='voice-base-url'
-          value={draft.baseUrl}
-          onChange={(event) => update({ baseUrl: event.target.value })}
-          placeholder='http://127.0.0.1:9881'
-          autoComplete='off'
-        />
       </div>
 
       <div className='flex justify-end'>
