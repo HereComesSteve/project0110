@@ -38,7 +38,7 @@ export function matches(
     const haystack = [
       nameOf(row),
       row.method,
-      row.standard_no,
+      standardLabel(row),
       row.standard_title ?? '',
       row.applicable_partners ?? '',
       ...row.components
@@ -259,8 +259,10 @@ export function lookupStandard(
 ): StandardLookup | null {
   const keyword = query.trim().replace(/\s+/g, '').toUpperCase();
   if (!keyword) return null;
+  // 编号和年份可能分存两个字段（如 standard_no="FZ/T 9104"、standard_year="2021"），
+  // 用界面展示的完整编号（编号-年份）来匹配，输入带不带年份都能查到
   const hits = rows.filter((row) =>
-    row.standard_no.replace(/\s+/g, '').toUpperCase().includes(keyword)
+    standardLabel(row).replace(/\s+/g, '').toUpperCase().includes(keyword)
   );
   const keys = new Set(hits.map(comboKeyOf));
   return {

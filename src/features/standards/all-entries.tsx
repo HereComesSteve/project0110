@@ -56,7 +56,7 @@ export default function AllEntries({
       return [
         nameOf(row),
         row.method,
-        row.standard_no,
+        standardLabel(row),
         row.standard_title ?? '',
         // 适用配对里往往写着可搭配的纤维，搜「聚丙烯」也应命中
         row.applicable_partners ?? '',
