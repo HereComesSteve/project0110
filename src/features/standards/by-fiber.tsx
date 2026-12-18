@@ -276,28 +276,38 @@ export default function ByFiber({
 
           {activeRow && (
             <div className='skin-card text-card-foreground p-3'>
-              <div className='mb-3 flex items-center justify-between'>
+              <div className='mb-3 flex flex-wrap items-center justify-between gap-2'>
                 <span className='text-sm font-medium'>
                   依据 · {activeRow.method} {standardLabel(activeRow)}
                 </span>
-                <button
-                  type='button'
-                  onClick={() =>
-                    copyWithToast(
-                      [
-                        `${group.name} ${activeRow.stage}：${activeRow.method} ${standardLabel(activeRow)}（${activeRow.status}）`,
-                        activeRow.reagent ? `试剂：${activeRow.reagent}` : '',
-                        activeRow.excludes ? `不适用：${activeRow.excludes}` : '',
-                        `来源：${activeRow.source}`
-                      ]
-                        .filter(Boolean)
-                        .join('\n')
-                    )
-                  }
-                  className='text-muted-foreground hover:text-foreground text-xs underline'
-                >
-                  复制这条
-                </button>
+                <div className='flex items-center gap-2'>
+                  {activeRow.pdf_file && (
+                    <a
+                      href={`/dashboard/documents?q=${encodeURIComponent(activeRow.standard_no)}`}
+                      className='skin-btn-secondary text-xs'
+                    >
+                      {t('查看文档')}
+                    </a>
+                  )}
+                  <button
+                    type='button'
+                    onClick={() =>
+                      copyWithToast(
+                        [
+                          `${group.name} ${activeRow.stage}：${activeRow.method} ${standardLabel(activeRow)}（${activeRow.status}）`,
+                          activeRow.reagent ? `试剂：${activeRow.reagent}` : '',
+                          activeRow.excludes ? `不适用：${activeRow.excludes}` : '',
+                          `来源：${activeRow.source}`
+                        ]
+                          .filter(Boolean)
+                          .join('\n')
+                      )
+                    }
+                    className='text-muted-foreground hover:text-foreground text-xs underline'
+                  >
+                    复制这条
+                  </button>
+                </div>
               </div>
               <dl className='grid grid-cols-2 gap-x-4 gap-y-3 text-xs md:grid-cols-3'>
                 {[

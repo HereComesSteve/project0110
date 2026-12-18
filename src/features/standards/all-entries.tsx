@@ -292,7 +292,7 @@ export default function AllEntries({
                       {label === '原文文件' && selected.standard_no && (
                         <a
                           href={`/dashboard/documents?q=${encodeURIComponent(selected.standard_no)}`}
-                          className='text-primary ml-2 inline-block hover:underline'
+                          className='skin-btn-secondary ml-2 inline-block text-[11px]'
                         >
                           {t('查看文档')}
                         </a>

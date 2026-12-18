@@ -83,6 +83,14 @@ export default function ByStandard({
               <span className='text-muted-foreground text-xs'>
                 {t('覆盖')} {result.groups.length} {t('种料子')} · {result.hits.length} {t('条')}
               </span>
+              {result.hits[0].pdf_file && (
+                <a
+                  href={`/dashboard/documents?q=${encodeURIComponent(result.hits[0].standard_no)}`}
+                  className='skin-btn-secondary text-xs'
+                >
+                  {t('查看文档')}
+                </a>
+              )}
             </div>
             <div className='flex flex-wrap gap-1.5'>
               {result.groups.map((group) => (
